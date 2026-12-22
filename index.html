@@ -785,6 +785,121 @@
     .team-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .team-col .card { margin-bottom: 0; }
 
+    /* ---------- 우리팀 월간 달력 (id 198~199) ---------- */
+    .team-page { display: flex; flex-direction: column; gap: 12px; }
+    .team-layout { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .team-month-wrap { min-width: 0; }
+    .team-month-wrap .card { margin-bottom: 0; }
+    .team-cal-card { padding: 10px 8px; }
+    .team-cal-nav { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .team-cal-label { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+    .team-cal-label b { font-variant-numeric: tabular-nums; }
+    .team-cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; margin: 0 2px 7px; font-size: 9.5px; font-weight: 700; color: var(--muted); line-height: 1.25; }
+    .team-cal-legend .tl-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .team-cal-legend .tl-sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: 0 0 auto; }
+    .team-cal-legend .tl-sw.lv-full { background: #ffdbe2; }
+    .team-cal-legend .tl-sw.lv-am { background: #fde68a; }
+    .team-cal-legend .tl-sw.lv-pm { background: #fed7aa; }
+    .team-cal-legend .tl-sw.solo { background: #c7d2fe; }
+    .team-cal-legend .dm { color: #15803d; font-style: normal; font-weight: 800; }
+    .team-cal-legend .dn { color: #1d4ed8; font-style: normal; font-weight: 800; }
+    .tcal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .tcal-head-row, .tcal-week-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: inherit; }
+    .tcal-dow { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+    .tcal-dow.sun { color: #dc2626; }
+    .tcal-dow.sat { color: #2563eb; }
+    .tcal-cell {
+      position: relative; display: flex; flex-direction: column; gap: 2px; align-items: stretch;
+      min-height: 60px; min-width: 0; padding: 3px 2px; border-radius: 9px;
+      border: 1px solid var(--border); background: #fff; cursor: pointer;
+      text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
+    }
+    .tcal-cell.blank { border: none; background: transparent; cursor: default; pointer-events: none; }
+    .tcal-cell.premonth { background: #f8fafc; border-style: dashed; opacity: 0.62; }
+    .tcal-cell.today { border-color: var(--primary); background: #f1f5ff; }
+    .tcal-cell.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); z-index: 2; }
+    .tcal-cell:active { filter: brightness(0.97); }
+    .tcal-top { display: flex; align-items: center; justify-content: space-between; gap: 1px; min-height: 14px; }
+    .tcal-d { font-size: 11px; font-weight: 800; color: #334155; line-height: 1.15; padding: 0 2px; border-radius: 6px; }
+    .tcal-cell.sel .tcal-d { color: var(--primary); }
+    .tcal-cell.today .tcal-d { background: var(--primary); color: #fff; }
+    .tcal-duty { font-size: 9.5px; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -0.2px; }
+    .tcal-duty .dm { color: #15803d; font-style: normal; }
+    .tcal-duty .ds { color: #94a3b8; font-weight: 700; }
+    .tcal-duty .dn { color: #1d4ed8; font-style: normal; }
+    .tcal-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .tcal-chip {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; max-width: 100%;
+      padding: 1px 2px; border-radius: 5px; font-size: 9px; font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.35px; white-space: nowrap;
+    }
+    .tcal-chip .tcn { display: block; max-width: 100%; white-space: nowrap; color: #0f172a; font-weight: 700; }
+    .tcal-chip .tsub { display: block; max-width: 100%; white-space: nowrap; }
+    .tcal-chip .tcs { display: inline; white-space: nowrap; color: #1d4ed8; font-weight: 700; }
+    .tcal-chip .tcal-slash { color: #94a3b8; font-weight: 700; }
+    .tcal-chip .tcal-unsub { display: inline-block; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid #f59e0b; background: #fffbeb; margin-left: 2px; vertical-align: middle; }
+    .tcal-chip.lv-full { background: #ffe4e6; }
+    .tcal-chip.lv-am { background: #fef3c7; }
+    .tcal-chip.lv-pm { background: #ffedd5; }
+    .tcal-chip.lv-full.nosub { background: #fff1f2; }
+    .tcal-chip.lv-am.nosub { background: #fffbeb; }
+    .tcal-chip.lv-pm.nosub { background: #fff7ed; }
+    .tcal-chip.solo { background: #eef2ff; }
+    .tcal-chip.solo .tcs { color: #475569; }
+    .tcal-chip.solo.ot .tcn, .tcal-chip.solo.ot .tcs { color: #1d4ed8; }
+    .tcal-chip.solo.edu .tcn, .tcal-chip.solo.edu .tcs { color: #6d28d9; }
+    .tcal-chip.solo.time .tcn { color: #0f172a; }
+    .tcal-chip.solo.time .tcs { color: #64748b; }
+    .tcal-chip.solo.time { background: #e2e8f0; }
+    .tcal-more { align-self: flex-start; font-size: 8.5px; font-weight: 800; color: #475569; background: #e2e8f0; border-radius: 5px; padding: 0 3px; line-height: 1.35; white-space: nowrap; }
+    .team-cal-foot { margin: 7px 2px 0; font-size: 10px; font-weight: 600; color: var(--muted); text-align: center; word-break: keep-all; }
+    .team-cal-foot b { color: #334155; font-weight: 800; }
+    /* 우리팀에서 다른 사람 휴가·대근 입력 */
+    .team-quick-add {
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      border: 1.5px dashed #93c5fd; background: var(--accent-soft); color: var(--accent);
+      border-radius: 12px; padding: 9px 10px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .team-quick-add span { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .team-quick-add:active { background: #dbeafe; }
+    .tc-mem { font-family: inherit; cursor: pointer; }
+    .tc-mem:active { filter: brightness(0.95); }
+    .day-member-select { width: 100%; max-width: none; flex: 1 1 100%; font-size: 13.5px; font-weight: 800; padding: 10px 10px; border-color: #93c5fd; background: #f8fbff; }
+    /* 오늘 근무인원 패널 (우리팀 선택일 상세) */
+    .team-roster-card { padding: 10px 10px 12px; }
+    .team-roster-card .team-datenav { margin-bottom: 8px; }
+    .team-roster-card .team-hero-card { padding: 0; }
+    .team-roster-card .team-hero-top { flex-wrap: wrap; gap: 8px 10px; }
+    .hero-ct { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+    .team-quick-add.in-hero { width: auto; margin-left: auto; padding: 8px 10px; font-size: 12px; border-radius: 10px; white-space: nowrap; flex: 0 0 auto; }
+    .team-roster-sec { border-radius: 12px; padding: 8px 9px; margin-top: 9px; border: 1px solid var(--border); }
+    .team-roster-sec.m { background: #f0fdf4; border-color: #bbf7d0; }
+    .team-roster-sec.n { background: #eff6ff; border-color: #bfdbfe; }
+    .tr-head { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tr-head .team-chip { margin: 0; }
+    .tr-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: auto; white-space: nowrap; }
+    .tr-members { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tr-members .tc-mem { display: inline-flex; align-items: center; gap: 2px; }
+    .tc-mem.absent { background: #fff; border-color: #fecdd3; color: #64748b; }
+    .tr-strike { text-decoration: line-through; text-decoration-color: #9f1239; text-decoration-thickness: 1.5px; color: #94a3b8; font-weight: 700; }
+    .tr-leave-tag { font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: #ffe4e6; color: #9f1239; }
+    .tr-leave-tag.lv-am { background: #fef3c7; color: #92400e; }
+    .tr-leave-tag.lv-pm { background: #ffedd5; color: #c2410c; }
+    .tr-sub-name { font-style: normal; font-size: 10px; font-weight: 800; color: #1d4ed8; }
+    .tr-sub-name.none { color: #b45309; background: #fef3c7; border-radius: 5px; padding: 0 4px; }
+    .tc-mem.tr-sub-in { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 800; }
+    .tc-mem.tr-sub-in i { font-style: normal; font-size: 9.5px; color: #1d4ed8; }
+    .tc-mem.tr-sub-in .team-mini { font-size: 9px; padding: 0 4px; }
+    .team-roster-off { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+    .team-roster-off .team-chip.o { flex: 0 0 auto; }
+    .tr-off-names { font-size: 10.5px; font-weight: 600; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .tr-off-names b { font-weight: 800; color: #475569; }
+    @media (max-width: 379px) {
+      .tcal-chip { font-size: 8.5px; letter-spacing: -0.45px; padding: 1px 1.5px; }
+      .tcal-d { font-size: 10.5px; padding: 0 1px; }
+      .tcal-duty { font-size: 9px; }
+    }
+
     /* ---------- 데스크탑 ---------- */
     @media (min-width: 720px) {
       .sheet-backdrop { align-items: center; padding: 20px; }
@@ -793,15 +908,29 @@
     }
     @media (min-width: 1024px) {
       body { padding-bottom: 20px; }
-      main { padding: 16px 20px 32px; }
-      header.app-head .head-inner { padding: 11px 20px 8px; }
-      .head-title { font-size: 18px; }
-      .head-tabs { display: flex; max-width: 1400px; margin: 0 auto; padding: 0 20px; gap: 4px; }
+      main { padding: 10px 20px 26px; }
+      /* PC 헤더: 한 줄 통합 바 [타이틀] [내 현황 | 우리팀 | 전체표] [배지·이름·설정] */
+      header.app-head .head-inner { padding: 0 20px; height: 46px; gap: 14px; }
+      header.app-head .head-brand { gap: 6px; }
+      header.app-head .brand-ico { font-size: 17px; }
+      .head-title { font-size: 15.5px; }
+      .head-sub { display: none; }
+      .head-tabs { display: flex; align-items: stretch; align-self: stretch; gap: 2px; margin: 0; padding: 0; max-width: none; flex: 1 1 auto; min-width: 0; }
       .htab {
         border: none; background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 700;
-        padding: 8px 14px 10px; cursor: pointer; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0;
+        padding: 0 12px; cursor: pointer; border-bottom: 3px solid transparent; border-radius: 0;
+        display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
       }
       .htab.on { color: #fff; border-bottom-color: #fbbf24; }
+      .head-right { margin-left: auto; gap: 6px; }
+      .head-right .mode-badge { padding: 3px 8px; }
+      .head-right .user-chip, .head-right .head-gear { padding: 4px 9px; }
+      /* PC 월 이동 바 슬림 */
+      .month-nav { gap: 4px; margin-bottom: 6px; }
+      .mnav-btn { width: 30px; height: 30px; font-size: 17px; border-radius: 8px; }
+      .mnav-label { font-size: 15.5px; min-width: 102px; }
+      .mnav-today { padding: 5px 10px; font-size: 11.5px; }
+      .home-main { gap: 8px; }
       nav.bottom-nav { display: none !important; }
       .only-desktop { display: block; }
       .only-mobile { display: none; }
@@ -809,7 +938,7 @@
       .toast { bottom: 22px; }
       /* PC 내 현황: 왼쪽 2fr(월 이동+요약+달력) : 오른쪽 1fr(수정 내역 상시 패널) */
       .home-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-      .home-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+      .home-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
       .home-main .month-nav { margin-bottom: 0; }
       .home-main .card { margin-bottom: 0; }
       .home-side { min-width: 0; }
@@ -853,13 +982,47 @@
       .cc-duty { font-size: 13px; letter-spacing: 0; margin-top: 2px; }
       .cal-cell { min-height: 70px; }
       .cal-cell .cc-hours { font-size: 17px; }
-      /* PC 우리팀 현황판: 왼쪽(날짜·근무조·조 카드) : 오른쪽(변동 현황·이번 달) 2열 */
-      .team-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      /* PC 우리팀: 왼쪽 2fr(월 이동 + 우리팀 월간 달력) : 오른쪽 1fr(선택일 근무조·조 카드·변동 현황) */
+      .team-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
       .team-hero-pair { font-size: 56px; }
       .team-hero-title { font-size: 14.5px; }
       .team-grid { gap: 10px; }
       .tnav-label { font-size: 16px; }
-      .tm-list { max-height: 520px; overflow-y: auto; padding-right: 2px; }
+      .tm-list { max-height: 420px; overflow-y: auto; padding-right: 2px; }
+      .team-cal-card { padding: 12px; }
+      .team-cal-nav { margin-bottom: 4px; }
+      .team-cal-label { font-size: 16px; }
+      .team-cal-legend { font-size: 10.5px; gap: 4px 10px; margin: 0 2px 6px; }
+      .tcal-grid { gap: 4px; }
+      .tcal-dow { font-size: 11.5px; }
+      .tcal-cell { min-height: 96px; padding: 5px 4px; border-radius: 10px; gap: 3px; }
+      .tcal-d { font-size: 13px; }
+      .tcal-cell.today .tcal-d { padding: 1px 5px; }
+      .tcal-duty { font-size: 12px; }
+      .tcal-chips { gap: 2px; }
+      .tcal-chip { font-size: 9.5px; padding: 2px 4px; border-radius: 6px; flex-direction: row; align-items: center; gap: 1px; }
+      .tcal-more { font-size: 9.5px; padding: 0 4px; }
+      .team-cal-foot { font-size: 11px; }
+    }
+    @media (min-width: 1200px) {
+      .tcal-chip { font-size: 10.5px; padding: 2px 5px; }
+    }
+    /* PC 전체표 컴팩트 툴바: [< 월 > 이번 달] [전체 1~4조] [24명] [CSV] 한 줄 */
+    @media (min-width: 1024px) {
+      .table-toolbar { padding: 8px 12px; margin-bottom: 10px; }
+      .table-toolbar-row { display: flex; align-items: center; gap: 10px; }
+      .table-toolbar .tt-nav { flex: 0 0 auto; }
+      .table-toolbar .tt-nav .month-nav { margin-bottom: 0; gap: 4px; }
+      .table-toolbar .tt-nav .mnav-btn { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
+      .table-toolbar .tt-nav .mnav-label { font-size: 14.5px; min-width: 96px; }
+      .table-toolbar .tt-nav .mnav-today { margin-left: 0; padding: 5px 9px; font-size: 11.5px; }
+      .table-toolbar .tt-chips { flex: 1 1 auto; min-width: 0; }
+      .table-toolbar .tt-chips .chip-row { gap: 4px; padding-bottom: 0; overflow: visible; }
+      .table-toolbar .tt-chips .fchip { padding: 4px 10px; font-size: 11.5px; }
+      .table-toolbar .tbl-actions { margin-top: 0; flex: 0 0 auto; gap: 8px; }
+      .table-toolbar .tbl-count { margin-right: 0; white-space: nowrap; }
+      .table-toolbar .btn-outline { padding: 6px 10px; font-size: 12px; }
+      .table-toolbar .table-hint { margin-top: 4px; font-size: 10px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
   </style>
 </head>
@@ -929,9 +1092,9 @@
           <div class="head-sub">8일 사이클 · 대근 · 64시간 한도</div>
         </div>
       </div>
+      <nav class="head-tabs" id="headTabs" aria-label="주요 탭"></nav>
       <div class="head-right" id="headRight"></div>
     </div>
-    <nav class="head-tabs" id="headTabs" aria-label="주요 탭"></nav>
   </header>
 
   <main id="app"></main>
@@ -1397,6 +1560,7 @@
     user: null,
     tab: 'home',
     teamDate: todayKey(),
+    teamViewYear: nowInit.getFullYear(), teamViewMonth: nowInit.getMonth() + 1,
     viewYear: nowInit.getFullYear(), viewMonth: nowInit.getMonth() + 1,
     teamFilter: null,
     expandedMemberId: null,
@@ -2071,6 +2235,17 @@
     html += '</select>';
     return html;
   }
+  /* 우리팀 편집 시트 상단 — 전원(24명) 중 대상자 선택 */
+  function dayMemberSelectHtml(selectedId) {
+    let html = '<select id="draftMemberSelect" class="member-select day-member-select" data-change="day-member" data-testid="day-member-select" aria-label="대상자 선택">';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = state.members.filter(m => Number(m.team) === t);
+      if (!ms.length) return;
+      html += '<optgroup label="' + t + '조">' + ms.map(m => '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? ' selected' : '') + '>' + esc(m.name) + ' (' + t + '조)</option>').join('') + '</optgroup>';
+    });
+    html += '</select>';
+    return html;
+  }
 
   /* ============================================================
      6. 화면 렌더 — 헤더 · 탭
@@ -2311,16 +2486,183 @@
     soloRows.sort(byTeamName);
     return { dateKey, infos, leaveRows, soloRows, hasChanges: leaveRows.length + soloRows.length > 0 };
   }
-  /* 선택한 날짜가 속한 달의 모든 휴가·반차·대근·교육 변동 (날짜순) */
-  function teamMonthRows(year, month) {
+  /* 그 달의 모든 날짜(그리드 선행일 포함) 변동 모델 + 이번 달 목록용 행(날짜순) — 달력·목록이 한 번의 계산을 공유합니다 */
+  function teamMonthModel(year, month) {
     const meta = getMonthMeta(year, month);
+    const dayModels = {};
+    for (let k = meta.gridStart; k <= meta.last; k = addDaysKey(k, 1)) dayModels[k] = teamDayModel(k);
     const rows = [];
     meta.weeks.forEach(w => w.days.forEach(dk => {
-      const dm = teamDayModel(dk);
+      const dm = dayModels[dk];
       dm.leaveRows.forEach(r => rows.push(r));
       dm.soloRows.forEach(r => rows.push(r));
     }));
-    return { meta, rows };
+    return { meta, dayModels, rows };
+  }
+  function teamNormalizeView() {
+    if (!state.teamViewYear || !state.teamViewMonth) {
+      const base = /^\d{4}-\d{2}-\d{2}$/.test(String(state.teamDate || '')) ? state.teamDate : todayKey();
+      state.teamViewYear = Number(base.slice(0, 4));
+      state.teamViewMonth = Number(base.slice(5, 7));
+    }
+  }
+  function teamSyncViewToDate(dk) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dk || ''))) return;
+    state.teamViewYear = Number(dk.slice(0, 4));
+    state.teamViewMonth = Number(dk.slice(5, 7));
+  }
+  function teamShiftMonth(delta) {
+    teamNormalizeView();
+    let m = state.teamViewMonth + delta, y = state.teamViewYear;
+    while (m < 1) { m += 12; y -= 1; }
+    while (m > 12) { m -= 12; y += 1; }
+    state.teamViewYear = y; state.teamViewMonth = m;
+    const dk = state.teamDate || todayKey();
+    if (Number(dk.slice(0, 4)) !== y || Number(dk.slice(5, 7)) !== m) {
+      const tk = todayKey();
+      state.teamDate = (Number(tk.slice(0, 4)) === y && Number(tk.slice(5, 7)) === m) ? tk : (y + '-' + pad2(m) + '-01');
+    }
+    render();
+  }
+  function teamViewThisMonth() {
+    const tk = todayKey();
+    state.teamDate = tk;
+    teamSyncViewToDate(tk);
+    render();
+  }
+  function teamLeaveChipCls(info) {
+    if (info && info.quickType === '전반차') return 'am';
+    if (info && info.quickType === '후반차') return 'pm';
+    return 'full';
+  }
+  function teamSoloChipInfo(r) {
+    const info = r.info;
+    if (info.quickType) {
+      if (info.quickType === '교육') return { label: '교육', cls: 'edu' };
+      if (isTeamOvertimeInfo(info)) return { label: teamShortOtLabel(info.quickType), cls: 'ot' };
+      return { label: teamSubTypeLabel(info), cls: '' };
+    }
+    if (r.note) {
+      const nm = String(r.note).trim();
+      const short = nm.length > 4 ? nm.slice(0, 4) : nm;
+      return { label: short, cls: /교육|훈련|세미나/.test(nm) ? 'edu' : '' };
+    }
+    if (Number(info.hours) !== Number(info.defaultHours)) return { label: fmtNum(info.hours) + 'h', cls: 'time' };
+    const lab = r.typeLabel || '변동';
+    return { label: lab, cls: lab === '교육' ? 'edu' : '' };
+  }
+  function teamShortOtLabel(qt) {
+    if (qt === '대근(M)') return '대근M';
+    if (qt === '대근(N)') return '대근N';
+    if (qt === '전반차 대근') return '전대근';
+    if (qt === '후반차 대근') return '후대근';
+    return '대근';
+  }
+  /* 하루치 달력 칩 모델 — 휴가/반차(검은 이름) / 대근자(파란 이름 · '/' 구분) + 단독 변동(대근·교육·시간 수정) */
+  function teamDayChips(dm) {
+    const chips = [];
+    dm.leaveRows.forEach(r => {
+      const lt = teamLeaveTypeLabel(r.info);
+      const lc = teamLeaveChipCls(r.info);
+      if (r.sub) {
+        const full = r.member.name + ' ' + lt + ' ' + fmtNum(r.info.hours) + 'h / 대근 ' + r.sub.name + ' ' + teamSubTypeLabel(r.subInfo) + ' ' + fmtNum(r.subInfo.hours) + 'h';
+        chips.push({
+          kind: 'leave', matched: true,
+          testid: 'tcal-chip-' + r.dateKey + '-leave-' + r.member.name,
+          cls: 'lv lv-' + lc + ' matched', name: r.member.name, sub: r.sub.name, full
+        });
+      } else {
+        const full = r.member.name + ' ' + lt + ' ' + fmtNum(r.info.hours) + 'h' + (r.subMissing ? ' (메모의 대근자 ' + r.subName + ' 명단에 없음)' : ' 대근 미지정');
+        chips.push({
+          kind: 'leave', matched: false,
+          testid: 'tcal-chip-' + r.dateKey + '-leave-' + r.member.name,
+          cls: 'lv lv-' + lc + ' nosub', name: r.member.name, sub: '', full
+        });
+      }
+    });
+    dm.soloRows.forEach(r => {
+      const si = teamSoloChipInfo(r);
+      const full = r.member.name + ' ' + r.typeLabel + ' ' + fmtNum(r.info.hours) + 'h' + (r.note ? ' · ' + r.note : '');
+      chips.push({
+        kind: 'solo',
+        testid: 'tcal-chip-' + r.dateKey + '-solo-' + r.member.name,
+        cls: 'solo' + (si.cls ? ' ' + si.cls : ''), name: r.member.name, sub: si.label, full
+      });
+    });
+    return chips;
+  }
+  function teamCalChipHtml(c) {
+    let inner;
+    if (c.kind === 'leave') {
+      inner = '<span class="tcn">' + esc(c.name) + (c.matched ? '' : '<i class="tcal-unsub" aria-hidden="true"></i>') + '</span>' +
+        (c.matched ? '<span class="tsub"><span class="tcal-slash">/</span><span class="tcs">' + esc(c.sub) + '</span></span>' : '');
+    } else {
+      inner = '<span class="tcn">' + esc(c.name) + '</span><span class="tsub"><span class="tcs">' + esc(c.sub) + '</span></span>';
+    }
+    return '<span class="tcal-chip ' + c.cls + '" data-testid="' + esc(c.testid) + '" title="' + esc(c.full) + '">' + inner + '</span>';
+  }
+  /* 우리팀 월간 달력 — 날짜 칸마다 날짜 + 4/1 근무조 + 그날 휴가·반차·대근·교육 칩 */
+  function teamCalendarCardHtml(vy, vm, mm) {
+    const sel = state.teamDate;
+    const today = todayKey();
+    const limit = isDesktop() ? 4 : 2;
+    const meta = mm.meta;
+    const totalMonth = mm.rows.length;
+    let html = '<div class="card team-cal-card" data-testid="team-cal-card">' +
+      '<div class="team-cal-nav" data-testid="team-month-nav">' +
+        '<button class="tnav-btn" data-act="team-month-prev" data-testid="team-month-prev" aria-label="이전 달">‹</button>' +
+        '<div class="team-cal-label" data-testid="team-month-label" data-year="' + vy + '" data-month="' + vm + '"><b>' + vy + '년 ' + vm + '월</b></div>' +
+        '<button class="tnav-btn" data-act="team-month-next" data-testid="team-month-next" aria-label="다음 달">›</button>' +
+        '<button class="tnav-today" data-act="team-month-today" data-testid="team-month-today">이번 달</button>' +
+      '</div>' +
+      '<div class="team-cal-legend" data-testid="team-cal-legend">' +
+        '<span class="tl-item"><b class="dm">4</b><span class="ds">/</span><b class="dn">1</b> 모닝/야간조</span>' +
+        '<span class="tl-item"><b style="color:#0f172a">이름</b><span style="color:#94a3b8">/</span><b style="color:#1d4ed8">대근</b></span>' +
+        '<span class="tl-item"><span class="tl-sw lv-full"></span>휴가</span>' +
+        '<span class="tl-item"><span class="tl-sw lv-am"></span>전반차</span>' +
+        '<span class="tl-item"><span class="tl-sw lv-pm"></span>후반차</span>' +
+        '<span class="tl-item"><span class="tl-sw solo"></span>대근·교육</span>' +
+        '<span class="tl-item"><i class="tcal-unsub" style="margin-left:0"></i>대근 미지정</span>' +
+      '</div>' +
+      '<div class="tcal-grid" data-testid="team-calendar" data-year="' + vy + '" data-month="' + vm + '">' +
+      '<div class="tcal-head-row">' + WEEKDAYS.map((d, i) => '<div class="tcal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('') + '</div>';
+    meta.weeks.forEach(w => {
+      html += '<div class="tcal-week-row" data-testid="tcal-week-' + w.index + '">';
+      for (let i = 0; i < 7; i++) {
+        const dk = addDaysKey(w.start, i);
+        if (dk > meta.last) { html += '<div class="tcal-cell blank"></div>'; continue; }
+        const dm = mm.dayModels[dk] || teamDayModel(dk);
+        const chips = teamDayChips(dm);
+        const duty = dutyTeamsFor(dk);
+        const isToday = dk === today;
+        const isSel = dk === sel;
+        const isPre = dk < meta.first;
+        const dayNum = Number(dk.slice(8, 10));
+        let cls = 'tcal-cell';
+        if (isPre) cls += ' premonth';
+        if (isToday) cls += ' today';
+        if (isSel) cls += ' sel';
+        const shown = chips.slice(0, limit);
+        const extra = chips.length - shown.length;
+        const aria = Number(dk.slice(5, 7)) + '월 ' + dayNum + '일 (' + WEEKDAYS[weekdayOf(dk)] + ')' +
+          (duty.m && duty.n ? ' · 모닝 ' + duty.m + '조 / 야간 ' + duty.n + '조' : '') +
+          (chips.length ? ' · 변동 ' + chips.length + '건: ' + chips.map(c => c.full).join(', ') : ' · 변동 없음');
+        html += '<button class="' + cls + '" data-act="team-select" data-date="' + dk + '" data-testid="team-cal-cell-' + dk + '" data-selected="' + (isSel ? '1' : '0') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
+          '<span class="tcal-top"><span class="tcal-d">' + dayNum + '</span>' +
+            (duty.m && duty.n ? '<span class="tcal-duty" data-testid="tcal-duty-' + dk + '"><i class="dm">' + duty.m + '</i><span class="ds">/</span><i class="dn">' + duty.n + '</i></span>' : '') +
+          '</span>' +
+          (shown.length ? '<span class="tcal-chips">' + shown.map(teamCalChipHtml).join('') +
+            (extra > 0 ? '<span class="tcal-more" data-testid="tcal-more-' + dk + '">+' + extra + '</span>' : '') + '</span>' : '') +
+          '</button>';
+      }
+      html += '</div>';
+    });
+    html += '</div>' +
+      '<div class="team-cal-foot" data-testid="team-cal-foot">' +
+        (totalMonth ? '이 달 휴가·대근 변동 <b>' + totalMonth + '건</b> · 날짜를 누르면 선택일 상세가 바뀝니다.' : '이 달에는 휴가·대근 변동이 없습니다.') +
+      '</div>' +
+      '</div>';
+    return html;
   }
   function teamNamesFor(team, infos) {
     if (!team) return '-';
@@ -2391,16 +2733,108 @@
       '<span class="tm-body">' + who + '<span class="tchg-type solo">' + esc(r.typeLabel) + '</span><span class="tchg-hours">' + fmtNum(r.info.hours) + 'h</span>' +
       (meta.length ? '<span class="tchg-note">' + esc(meta.join(' · ')) + '</span>' : '') + '</span>' + editBtn + '</div>';
   }
+  /* 대근(단독 변동)이 어느 근무조(모닝 M / 야간 N)에 투입되는지 판정 */
+  function teamOtShiftLetter(r, dk) {
+    const qt = r.info && r.info.quickType;
+    if (qt === '대근(M)') return 'M';
+    if (qt === '대근(N)') return 'N';
+    if (qt === '전반차 대근' || qt === '후반차 대근') {
+      if (r.originName) {
+        const om = state.members.find(x => x.name === r.originName);
+        if (om) return patternLetterFor(om.team, dk);
+      }
+      return patternLetterFor(r.member.team, dk);
+    }
+    return '';
+  }
+  /* 오늘 근무인원 모델 — 각 근무조의 조원(휴가자는 결근 처리) + 대근 투입 인원 */
+  function teamRosterModel(day, dk, duty) {
+    const members = state.members.slice().sort(teamMemberSort);
+    const leaveBy = {}, seenSolo = {};
+    day.leaveRows.forEach(r => { leaveBy[r.member.id] = r; });
+    day.soloRows.forEach(r => { seenSolo[r.member.id] = r; });
+    const build = (letter, team) => {
+      const rows = { team, letter, members: [], extras: [] };
+      if (!team) return rows;
+      const seen = {};
+      members.filter(m => Number(m.team) === Number(team)).forEach(m => {
+        const inf = day.infos[m.id];
+        rows.members.push({ member: m, info: inf, leaveRow: leaveBy[m.id] || null, absent: isTeamLeaveInfo(inf) });
+        seen[m.id] = true;
+      });
+      // 1) 휴가·반차 대근자 투입 (그 근무조의 휴가자에게 매칭된 대근자)
+      day.leaveRows.forEach(r => {
+        if (!r.sub || Number(r.member.team) !== Number(team)) return;
+        if (seen[r.sub.id]) return;
+        seen[r.sub.id] = true;
+        rows.extras.push({ member: r.sub, info: day.infos[r.sub.id], from: r.member.name, kind: 'sub' });
+      });
+      // 2) 다른 조 사람이 단독 대근(M/N)으로 그 근무조에 투입된 경우
+      day.soloRows.forEach(r => {
+        if (!isTeamOvertimeInfo(r.info)) return;
+        if (Number(r.member.team) === Number(team)) return;
+        if (teamOtShiftLetter(r, dk) !== letter) return;
+        if (seen[r.member.id]) return;
+        seen[r.member.id] = true;
+        rows.extras.push({ member: r.member, info: r.info, from: r.originName || '', kind: 'ot' });
+      });
+      return rows;
+    };
+    return { m: build('M', duty.m), n: build('N', duty.n), duty };
+  }
+  function teamRosterSectionHtml(letter, model, day, dk) {
+    const cls = letter === 'M' ? 'm' : 'n';
+    const team = model.team;
+    const label = letter === 'M' ? '모닝' : '야간';
+    const teamCount = model.members.length;
+    const workCount = model.members.filter(x => !x.absent).length;
+    const exCount = model.extras.length;
+    const chipTxt = label + ' ' + (team ? team + '조' : '-') + ' · ' + teamCount + '명';
+    const subTxt = '실제 근무 ' + workCount + '명' + (exCount ? ' + 대근 ' + exCount + '명' : '');
+    const chipHtml = model.members.map(x => {
+      const m = x.member;
+      if (x.absent) {
+        const lr = x.leaveRow;
+        const lt = teamLeaveTypeLabel(x.info);
+        const lc = teamLeaveChipCls(x.info);
+        const subTxt2 = lr && lr.sub ? '대근: ' + lr.sub.name : (lr && lr.subName ? '대근: ' + lr.subName + '?' : '대근 미지정');
+        return '<button type="button" class="tc-mem absent" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name + ' ' + lt + ' ' + fmtNum(x.info.hours) + 'h · ' + subTxt2) + '">' +
+          '<s class="tr-strike">' + esc(m.name) + '</s><i class="tr-leave-tag lv-' + lc + '">' + esc(lt) + '</i><em class="tr-sub-name' + (lr && lr.sub ? '' : ' none') + '">' + esc(subTxt2) + '</em></button>';
+      }
+      const tag = x.info && x.info.isOverride ? teamShortTag(x.info) : '';
+      return '<button type="button" class="tc-mem' + (tag ? ' ov' : '') + '" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name) + ' 휴가·대근 입력">' + esc(m.name) + (tag ? '<i>' + esc(tag) + '</i>' : '') + '</button>';
+    }).join('');
+    const extraHtml = model.extras.map(x => {
+      const m = x.member;
+      const tag = x.kind === 'sub' ? '대근' : teamShortOtLabel(x.info.quickType);
+      return '<button type="button" class="tc-mem tr-sub-in" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-roster-' + letter.toLowerCase() + '-sub-' + esc(m.name) + '" title="' + esc(m.name + ' 대근 투입' + (x.from ? ' · ' + x.from + ' 대신' : '')) + '">' +
+        esc(m.name) + '<span class="team-mini t' + m.team + '">' + m.team + '조</span><i>' + esc(tag) + '</i></button>';
+    }).join('');
+    return '<div class="team-roster-sec ' + cls + '" data-testid="team-roster-' + letter.toLowerCase() + '" data-team="' + (team || '') + '" data-shift="' + letter + '">' +
+      '<div class="tr-head"><span class="team-chip ' + cls + '" data-testid="team-chip-' + letter.toLowerCase() + '">' + chipTxt + '</span>' +
+        '<span class="tr-sub" data-testid="team-roster-' + letter.toLowerCase() + '-count">' + subTxt + '</span></div>' +
+      '<div class="tr-members">' + (chipHtml || '<span class="tchg-note">인원 없음</span>') + extraHtml + '</div></div>';
+  }
+  function teamRosterOffHtml(offTeams, offNames, teamCount) {
+    const total = offTeams.reduce((s, t) => s + teamCount(t), 0);
+    const names = offTeams.map(t => '<b>' + t + '조</b> ' + state.members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort).map(m => esc(m.name)).join(', ')).join(' / ');
+    const plain = offTeams.map(t => t + '조 ' + state.members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort).map(m => m.name).join(', ')).join(' / ');
+    return '<div class="team-roster-off" data-testid="team-roster-o" data-teams="' + offTeams.join(',') + '">' +
+      '<span class="team-chip o" data-testid="team-chip-o">오프 ' + esc(offNames) + ' · ' + total + '명</span>' +
+      '<span class="tr-off-names" title="' + esc(plain) + '">' + names + '</span></div>';
+  }
   function renderTeam() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.teamDate || ''))) state.teamDate = todayKey();
     const dk = state.teamDate;
+    teamNormalizeView();
+    const vy = state.teamViewYear, vm = state.teamViewMonth;
     const wd = WEEKDAYS[weekdayOf(dk)];
-    const y = Number(dk.slice(0, 4)), mo = Number(dk.slice(5, 7));
     const duty = dutyTeamsFor(dk);
     const teamShifts = {};
     [1, 2, 3, 4].forEach(t => { teamShifts[t] = patternLetterFor(t, dk); });
     const offTeams = [1, 2, 3, 4].filter(t => teamShifts[t] === 'O');
-    const day = teamDayModel(dk);
+    const mm = teamMonthModel(vy, vm);
+    const day = mm.dayModels[dk] || teamDayModel(dk);
     const members = state.members;
     const teamCount = t => members.filter(m => Number(m.team) === Number(t)).length;
     const teamMs = t => members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort);
@@ -2411,48 +2845,28 @@
       '<button class="tnav-btn" data-act="team-next" data-testid="team-next" aria-label="다음 날짜">다음날 ›</button>' +
       '<button class="tnav-today" data-act="team-today" data-testid="team-today">오늘</button>' +
       '</div>';
+    const addBtn = '<button type="button" class="team-quick-add in-hero" data-act="team-quick-add" data-testid="team-quick-add" title="다른 사람의 휴가·대근도 바로 입력">＋ 휴가·대근 입력</button>';
 
     const mTeam = duty.m, nTeam = duty.n;
     const offNames = offTeams.map(t => t + '조').join('·');
+    const roster = teamRosterModel(day, dk, duty);
     const hero = '<div class="team-hero-card" data-testid="team-duty-summary" data-date="' + esc(dk) + '" data-m="' + (mTeam || '') + '" data-n="' + (nTeam || '') + '">' +
       '<div class="team-hero-top">' +
         '<div class="team-hero-pair" data-testid="team-duty-pair"><b class="m" data-testid="team-duty-m">' + (mTeam || '-') + '</b><span class="slash">/</span><b class="n" data-testid="team-duty-n">' + (nTeam || '-') + '</b></div>' +
         '<div class="team-hero-caption">' +
-          '<div class="team-hero-title">모닝 <span style="color:#15803d">' + (mTeam ? mTeam + '조' : '-') + '</span> · 야간 <span style="color:#1d4ed8">' + (nTeam ? nTeam + '조' : '-') + '</span></div>' +
+          '<div class="team-hero-title">오늘 근무인원 <span class="hero-ct">모닝 <span style="color:#15803d">' + (mTeam ? mTeam + '조' : '-') + '</span> · 야간 <span style="color:#1d4ed8">' + (nTeam ? nTeam + '조' : '-') + '</span></span></div>' +
           '<div class="team-hero-sub">오프 ' + esc(offNames) + ' · ' + esc(dk) + ' (' + wd + ') 근무조</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="team-chips">' +
-        '<span class="team-chip m" data-testid="team-chip-m">모닝 ' + (mTeam ? mTeam + '조' : '-') + ' · ' + (mTeam ? teamCount(mTeam) : 0) + '명</span>' +
-        '<span class="team-chip n" data-testid="team-chip-n">야간 ' + (nTeam ? nTeam + '조' : '-') + ' · ' + (nTeam ? teamCount(nTeam) : 0) + '명</span>' +
-        '<span class="team-chip o" data-testid="team-chip-o">오프 ' + esc(offNames) + ' · ' + offTeams.reduce((s, t) => s + teamCount(t), 0) + '명</span>' +
+        addBtn +
       '</div>' +
       '</div>';
 
-    const orderedTeams = [mTeam, nTeam].concat(offTeams).filter(Boolean);
-    const teamCards = '<div class="team-grid" data-testid="team-team-cards">' + orderedTeams.map(t => {
-      const sh = teamShifts[t];
-      const stCls = sh === 'M' ? 'm' : sh === 'N' ? 'n' : 'o';
-      const shLabel = sh === 'M' ? '모닝 M' : sh === 'N' ? '야간 N' : '오프 O';
-      const workLabel = sh === 'M' || sh === 'N' ? ' · 근무' : ' · 휴무';
-      const ms = teamMs(t);
-      const memHtml = ms.length
-        ? ms.map(m => {
-            const inf = day.infos[m.id];
-            return '<span class="tc-mem' + (inf && inf.isOverride ? ' ov' : '') + '" data-testid="team-mem-' + esc(m.name) + '">' + esc(m.name) + (inf && inf.isOverride ? '<i>' + esc(teamShortTag(inf)) + '</i>' : '') + '</span>';
-          }).join('')
-        : '<span class="tchg-note">인원 없음</span>';
-      return '<div class="team-card ' + stCls + '" data-testid="team-card-' + t + '" data-team="' + t + '" data-shift="' + sh + '">' +
-        '<div class="tc-head"><span class="tc-name">' + t + '조</span>' +
-        '<span class="tc-badge ' + stCls + '">' + shLabel + workLabel + '</span>' +
-        '<span class="tc-count">' + ms.length + '명</span></div>' +
-        '<div class="tc-members">' + memHtml + '</div>' +
-        '</div>';
-    }).join('') + '</div>';
-
-    const teamsCard = '<div class="card" data-testid="team-teams-card">' +
-      '<div class="team-sec-title">' + esc(dk) + ' (' + wd + ') 근무조 <span class="ct-sub">모닝 ' + (mTeam ? mTeam + '조' : '-') + ' · 야간 ' + (nTeam ? nTeam + '조' : '-') + ' · 오프 ' + esc(offNames) + '</span></div>' +
-      hero + teamCards + '</div>';
+    const teamsCard = '<div class="card team-roster-card" data-testid="team-teams-card">' +
+      dateNav + hero +
+      teamRosterSectionHtml('M', roster.m, day, dk) +
+      teamRosterSectionHtml('N', roster.n, day, dk) +
+      teamRosterOffHtml(offTeams, offNames, teamCount) +
+      '</div>';
 
     let changes = '';
     if (!day.hasChanges) {
@@ -2476,20 +2890,20 @@
       '<div class="team-sec-title">오늘의 변동 현황 <span class="ct-sub">' + shortMD(dk) + ' (' + wd + ') · 휴가·반차·대근·교육</span></div>' +
       changes + '</div>';
 
-    const mm = teamMonthRows(y, mo);
     const monthCard = '<div class="card" data-testid="team-month-ov">' +
-      '<div class="team-sec-title">' + mo + '월 휴가·대근 전체 모아보기 <span class="ct-sub" data-testid="team-month-count">' + mm.rows.length + '건</span></div>' +
+      '<div class="team-sec-title">' + vm + '월 휴가·대근 전체 모아보기 <span class="ct-sub" data-testid="team-month-count">' + mm.rows.length + '건</span></div>' +
       '<div class="tm-list" data-testid="team-month-list">' +
       (mm.rows.length ? mm.rows.map(teamMonthRowHtml).join('') : '<div class="tchg-empty" data-testid="team-month-empty">이 달에는 휴가·대근 변동이 없습니다.</div>') +
       '</div></div>';
+    const calCard = teamCalendarCardHtml(vy, vm, mm);
 
-    if (isDesktop()) {
-      return '<div class="team-layout" data-testid="team-layout">' +
-        '<div class="team-col" data-testid="team-col-left">' + dateNav + teamsCard + '</div>' +
-        '<div class="team-col" data-testid="team-col-right">' + todayCard + monthCard + '</div>' +
-        '</div>';
-    }
-    return '<div data-testid="team-layout">' + dateNav + teamsCard + todayCard + monthCard + '</div>';
+    return '<div class="team-page" data-testid="team-page">' +
+      '<div class="team-layout" data-testid="team-layout">' +
+        '<div class="team-col team-cal-col" data-testid="team-col-left">' + calCard + '</div>' +
+        '<div class="team-col team-detail-col" data-testid="team-col-right">' + teamsCard + todayCard + '</div>' +
+      '</div>' +
+      '<div class="team-month-wrap" data-testid="team-month-wrap">' + monthCard + '</div>' +
+      '</div>';
   }
 
   /* ============================================================
@@ -2580,14 +2994,19 @@
     const members = state.members.filter(m => eff === 'all' || String(m.team) === String(eff));
     const maxWeekLabel = meta.weeks.length + '주계';
 
-    let html = '<div class="card">' + monthNavHtml() +
-      '<div class="chip-row">' +
-        '<button class="fchip' + (eff === 'all' ? ' on' : '') + '" data-act="team-filter" data-team="all" data-testid="team-chip-all">전체</button>' +
-        [1, 2, 3, 4].map(t => '<button class="fchip' + (eff === String(t) ? ' on' : '') + '" data-act="team-filter" data-team="' + t + '" data-testid="team-chip-' + t + '">' + t + '조</button>').join('') +
-      '</div>' +
-      '<div class="tbl-actions">' +
-        '<span class="tbl-count">' + (eff === 'all' ? '전체 ' + members.length + '명' : eff + '조 ' + members.length + '명') + '</span>' +
-        '<button class="btn-outline" data-act="csv-download" data-testid="csv-btn">⬇ CSV 내려받기</button>' +
+    let html = '<div class="card table-toolbar" data-testid="table-toolbar">' +
+      '<div class="table-toolbar-row" data-testid="table-toolbar-row">' +
+        '<div class="tt-nav">' + monthNavHtml() + '</div>' +
+        '<div class="tt-chips">' +
+          '<div class="chip-row">' +
+            '<button class="fchip' + (eff === 'all' ? ' on' : '') + '" data-act="team-filter" data-team="all" data-testid="team-chip-all">전체</button>' +
+            [1, 2, 3, 4].map(t => '<button class="fchip' + (eff === String(t) ? ' on' : '') + '" data-act="team-filter" data-team="' + t + '" data-testid="team-chip-' + t + '">' + t + '조</button>').join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="tbl-actions">' +
+          '<span class="tbl-count">' + (eff === 'all' ? '전체 ' + members.length + '명' : eff + '조 ' + members.length + '명') + '</span>' +
+          '<button class="btn-outline" data-act="csv-download" data-testid="csv-btn">⬇ CSV 내려받기</button>' +
+        '</div>' +
       '</div>' +
       '<div class="table-hint">셀을 누르면 그 날 시간을 바로 수정 · <span class="pre-tag">전월</span> 칸을 누르면 전월 이월 보정 · PC(1024px 이상)에서는 엑셀과 같은 <b>4조 전체 월간표</b>로 보입니다.</div>' +
       '</div>';
@@ -3027,7 +3446,7 @@
   function lockApp() {
     state.user = null; state.simDates = []; state.expandedMemberId = null; state.editingMemberId = null;
     state.tab = 'home'; state.returnTab = 'home'; state.historyQuery = ''; state.historyType = 'all';
-    state.teamDate = todayKey();
+    state.teamDate = todayKey(); teamSyncViewToDate(state.teamDate);
     clearSession();
     closeSheet();
     render();
@@ -3145,7 +3564,8 @@
     const draft = {
       memberId, dateKey, hours: info.hours, kind: info.kind, memo: draftMemo,
       quickType: info.quickType, memoOpen: !!draftMemo,
-      subId, subHours, subType, origId
+      subId, subHours, subType, origId,
+      teamMode: state.tab === 'team'
     };
     if (subHours === null) draft.subHours = defaultSubHoursForSub(draft, subId ? memberById(subId) : null, dateKey);
     if (subId && !autoSubTypeFor(m, dateKey) && !draft.subType) draft.subType = '대근(M)';
@@ -3297,6 +3717,9 @@
     }).join('');
     const subHtml = subSectionHtml(d, m) + originSectionHtml(d, m);
     const memoOpen = d.memoOpen || !!String(d.memo || '').trim();
+    const memberPicker = d.teamMode
+      ? '<div class="field" data-testid="day-member-field"><label for="draftMemberSelect">대상자 선택 <span style="font-weight:600">— 우리팀에서 다른 사람의 휴가·대근도 바로 입력</span></label>' + dayMemberSelectHtml(d.memberId) + '</div>'
+      : '';
     const memoField = memoOpen
       ? '<div class="field"><label for="draftMemoInput">메모 (선택)</label>' +
         '<input id="draftMemoInput" type="text" maxlength="80" placeholder="예: 승강기 점검, 오전 교육" value="' + esc(d.memo) + '" data-testid="day-memo-input" /></div>'
@@ -3306,6 +3729,7 @@
         '<div class="sheet-title">' + esc(m.name) + ' <span class="team-mini t' + m.team + '">' + m.team + '조</span></div>' +
         '<div class="sheet-sub">' + Number(d.dateKey.slice(5, 7)) + '월 ' + Number(d.dateKey.slice(8, 10)) + '일 (' + wd + ') · 기본 ' + patternFull(letter) + (ov ? ' · <b style="color:#b45309">예외 저장됨</b>' : '') + '</div>' +
       '</div><button class="sheet-x" data-act="sheet-close" data-testid="sheet-close" aria-label="닫기">✕</button></div>' +
+      memberPicker +
       '<div class="field"><label>빠른 유형 <span style="font-weight:600">— 누르면 유형과 기본 시간이 바로 채워져요</span></label>' +
         '<div class="quick-types">' + quickBtns + '</div>' +
         (isOffDay ? '<div class="qt-off-guide" data-testid="qt-off-guide">오프(O)날은 휴가·반차를 선택할 수 없습니다.</div>' : '') +
@@ -3521,12 +3945,14 @@
   let calSwipe = null;
   let lastCalSwipeAt = 0;
   function onCalTouchStart(e) {
-    if (state.tab !== 'home') return;
     if (document.getElementById('sheetBackdrop').classList.contains('open')) return;
-    if (!e.touches || !e.touches[0]) return;
-    if (!e.target || !e.target.closest || !e.target.closest('[data-testid="home-calendar"]')) return;
+    if (!e.touches || !e.touches[0] || !e.target || !e.target.closest) return;
+    let kind = null;
+    if (state.tab === 'home' && e.target.closest('[data-testid="home-calendar"]')) kind = 'home';
+    else if (state.tab === 'team' && e.target.closest('[data-testid="team-calendar"]')) kind = 'team';
+    if (!kind) return;
     const p = e.touches[0];
-    calSwipe = { x: p.clientX, y: p.clientY, horizontal: null };
+    calSwipe = { x: p.clientX, y: p.clientY, horizontal: null, kind };
   }
   function onCalTouchMove(e) {
     if (!calSwipe || !e.touches || !e.touches[0]) return;
@@ -3547,8 +3973,13 @@
     const horiz = Math.abs(dx) >= 12 && Math.abs(dx) > Math.abs(dy) * 1.4;
     if (horiz) lastCalSwipeAt = Date.now();
     if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      changeMonth(dx < 0 ? 1 : -1);
-      toast((dx < 0 ? '다음 달' : '이전 달') + ' · ' + state.viewYear + '년 ' + state.viewMonth + '월', 'info', 1200);
+      if (sw.kind === 'team') {
+        teamShiftMonth(dx < 0 ? 1 : -1);
+        toast((dx < 0 ? '다음 달' : '이전 달') + ' · ' + state.teamViewYear + '년 ' + state.teamViewMonth + '월', 'info', 1200);
+      } else {
+        changeMonth(dx < 0 ? 1 : -1);
+        toast((dx < 0 ? '다음 달' : '이전 달') + ' · ' + state.viewYear + '년 ' + state.viewMonth + '월', 'info', 1200);
+      }
     }
   }
   function goTodayMonth() {
@@ -3620,10 +4051,20 @@
       case 'gate-back': state.gate.step = 1; renderGate(); break;
 
       case 'tab': setTab(el.getAttribute('data-tab')); break;
-      case 'team-prev': state.teamDate = addDaysKey(state.teamDate || todayKey(), -1); render(); break;
-      case 'team-next': state.teamDate = addDaysKey(state.teamDate || todayKey(), 1); render(); break;
-      case 'team-today': state.teamDate = todayKey(); render(); break;
-      case 'team-jump': state.teamDate = el.getAttribute('data-date') || todayKey(); render(); window.scrollTo(0, 0); break;
+      case 'team-prev': state.teamDate = addDaysKey(state.teamDate || todayKey(), -1); teamSyncViewToDate(state.teamDate); render(); break;
+      case 'team-next': state.teamDate = addDaysKey(state.teamDate || todayKey(), 1); teamSyncViewToDate(state.teamDate); render(); break;
+      case 'team-today': teamViewThisMonth(); break;
+      case 'team-jump': state.teamDate = el.getAttribute('data-date') || todayKey(); teamSyncViewToDate(state.teamDate); render(); window.scrollTo(0, 0); break;
+      case 'team-select': state.teamDate = el.getAttribute('data-date') || todayKey(); teamSyncViewToDate(state.teamDate); render(); break;
+      case 'team-month-prev': teamShiftMonth(-1); break;
+      case 'team-month-next': teamShiftMonth(1); break;
+      case 'team-month-today': teamViewThisMonth(); break;
+      case 'team-quick-add': {
+        const tm = myMember() || state.members.slice().sort(teamMemberSort)[0];
+        if (tm) openDaySheet(tm.id, state.teamDate || todayKey());
+        break;
+      }
+      case 'team-member-open': openDaySheet(el.getAttribute('data-member'), el.getAttribute('data-date') || state.teamDate || todayKey()); break;
       case 'go-sim': if (MAIN_TAB_IDS.includes(state.tab)) state.returnTab = state.tab; setTab('sim'); break;
       case 'go-settings': if (MAIN_TAB_IDS.includes(state.tab)) state.returnTab = state.tab; setTab('settings'); break;
       case 'go-back': setTab(state.returnTab || 'home'); break;
@@ -3734,6 +4175,7 @@
     if (!el) return;
     const ch = el.getAttribute('data-change');
     if (ch === 'member-move') moveMember(el.getAttribute('data-member'), Number(el.value));
+    else if (ch === 'day-member') { if (state.dayDraft) openDaySheet(el.value, state.dayDraft.dateKey); }
     else if (ch === 'sim-member') { state.simMemberId = el.value; state.simDates = []; render(); }
     else if (ch === 'sim-hours') { state.simHours = clampExtraHours(el.value); render(); }
   }
@@ -3824,7 +4266,8 @@
     buildCsv, snapshot: () => JSON.parse(JSON.stringify({
       members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
       user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
-      viewYear: state.viewYear, viewMonth: state.viewMonth, simDates: state.simDates, simHours: state.simHours
+      viewYear: state.viewYear, viewMonth: state.viewMonth, simDates: state.simDates, simHours: state.simHours,
+      teamDate: state.teamDate, teamViewYear: state.teamViewYear, teamViewMonth: state.teamViewMonth
     })),
     state
   };
