@@ -146,6 +146,10 @@
     }
     .card-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 8px; }
     .card-title .ct-sub { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); }
+    /* 모바일: 제목은 한 줄 유지, 안내 문구는 아래로 쌓기 */
+    .card-title.cal-title { flex-direction: column; align-items: flex-start; gap: 3px; }
+    .card-title.cal-title .ct-main { white-space: nowrap; }
+    .card-title.cal-title .ct-sub { margin-left: 0; font-size: 10.5px; line-height: 1.4; word-break: keep-all; }
     .muted { color: var(--muted); }
     .small { font-size: 11px; }
 
@@ -235,31 +239,50 @@
     .lg-chip.ov { background: #fef3c7; color: #92400e; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .cal-grid.with-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 46px; }
+    .cal-grid.with-wk { position: relative; grid-template-columns: repeat(7, minmax(0, 1fr)) 46px; }
+    /* 주계(8번째 열)는 날짜 카드와 다른 요약 레일: 헤더~마지막 주까지 이어지는 옅은 세로 배경 */
+    .cal-grid.with-wk::after {
+      content: ""; position: absolute; z-index: 0; top: -3px; bottom: -3px; right: 0; width: 46px;
+      background: #eef2f7; border-radius: 10px; pointer-events: none;
+    }
+    .cal-grid.with-wk > * { position: relative; z-index: 1; }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 3px 0; }
     .cal-dow.sun { color: #dc2626; }
     .cal-dow.sat { color: #2563eb; }
-    .cal-dow.wk-head { color: var(--primary); }
-    /* 주계(8번째 열): 주별 합계를 달력 오른쪽에 바로 표시, 65h↑ 빨강 · 60~64h 주의 */
+    .cal-dow.wk-head {
+      margin-left: 6px; padding: 2px 0; font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px;
+      color: #475569; background: #e2e8f0; border-radius: 6px;
+    }
+    /* 주계: 날짜 카드형 테두리·그림자 없는 flat 요약 열, 65h↑ 빨강 · 60~64h 주의 */
     .cal-wk {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      min-width: 0; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
-      padding: 3px 1px; text-align: center; line-height: 1.1; overflow: hidden;
+      min-width: 0; margin-left: 6px; border: none; border-radius: 8px; background: #f1f5f9; color: #475569;
+      padding: 3px 0; text-align: center; line-height: 1.1; overflow: hidden;
     }
-    .cal-wk.cur { box-shadow: 0 0 0 2px #93c5fd; border-color: #60a5fa; }
-    .cal-wk .cwk-label { font-size: 8px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-    .cal-wk .cwk-hours { font-size: 13.5px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .cal-wk .cwk-hours i { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
-    .cal-wk .cwk-status { font-size: 8px; font-weight: 800; white-space: nowrap; }
-    .cal-wk.st-warn { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
-    .cal-wk.st-warn .cwk-label, .cal-wk.st-warn .cwk-status, .cal-wk.st-warn .cwk-hours i { color: #b45309; }
-    .cal-wk.st-over { background: #fee2e2; border: 2px solid #ef4444; color: #b91c1c; }
-    .cal-wk.st-over .cwk-label, .cal-wk.st-over .cwk-status, .cal-wk.st-over .cwk-hours, .cal-wk.st-over .cwk-hours i { color: #b91c1c; }
+    .cal-wk::before, .cal-dow.wk-head::before {
+      content: ""; position: absolute; left: -7px; top: -2px; bottom: -2px; width: 1.5px; border-radius: 1px;
+      background: #cbd5e1; pointer-events: none;
+    }
+    .cal-dow.wk-head::before { top: 0; }
+    .cal-wk:last-child::before { bottom: 0; }
+    .cal-wk.cur { box-shadow: inset 3px 0 0 #3b82f6; }
+    .cal-wk.cur .cwk-hours { color: #1d4ed8; }
+    .cal-wk .cwk-hours {
+      font-size: 13px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap;
+      font-variant-numeric: tabular-nums; color: #475569;
+    }
+    .cal-wk .cwk-hours i { font-style: normal; font-size: 8.5px; font-weight: 700; color: #64748b; margin-left: 1px; }
+    .cal-wk .cwk-status { font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+    .cal-wk.st-warn { background: #fef3c7; border: 1.5px solid #f59e0b; color: #b45309; }
+    .cal-wk.st-warn .cwk-status, .cal-wk.st-warn .cwk-hours, .cal-wk.st-warn .cwk-hours i { color: #b45309; }
+    .cal-wk.st-over { background: #fee2e2; border: 1.5px solid #f87171; color: #dc2626; }
+    .cal-wk.st-over .cwk-status, .cal-wk.st-over .cwk-hours, .cal-wk.st-over .cwk-hours i { color: #dc2626; }
+    .cal-wk.st-over .cwk-hours { font-weight: 900; }
     .lg-chip.wk-lg { background: #fee2e2; color: #b91c1c; }
     .cal-cell {
       position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between;
       min-height: 58px; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #fff;
-      padding: 3px 4px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
+      padding: 3px 2px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
     }
     .cal-cell.empty, .cal-cell.blank { border: none; background: transparent; cursor: default; pointer-events: none; }
     .cal-cell.p-M { background: #eff6ff; border-color: #bfdbfe; }
@@ -278,8 +301,8 @@
     .p-M .cc-tag { background: #dbeafe; color: #1d4ed8; }
     .p-N .cc-tag { background: #e0e7ff; color: #4338ca; }
     .p-O .cc-tag { background: #e5e7eb; color: #64748b; }
-    .cc-hours { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; text-align: center; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .cc-hours i { font-style: normal; font-size: 9px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+    .cc-hours { font-size: 13.5px; font-weight: 800; letter-spacing: -0.4px; text-align: center; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cc-hours i { font-style: normal; font-size: 8px; font-weight: 700; color: var(--muted); margin-left: 0.5px; }
     .cc-hours.after { color: var(--accent); }
     .cc-badge {
       font-size: 8.5px; font-weight: 800; text-align: center; color: #92400e; background: #fef3c7;
@@ -294,7 +317,7 @@
     .cc-badge.q-leave { color: #9f1239; background: #ffe4e6; }
     .cc-base { font-size: 8px; color: var(--muted); text-align: center; line-height: 1.1; white-space: nowrap; }
     .cal-cell.compact { min-height: 48px; }
-    .cal-cell.compact .cc-hours { font-size: 13px; }
+    .cal-cell.compact .cc-hours { font-size: 12px; }
 
     /* ---------- 대근 시뮬 ---------- */
     .sim-desc { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 9px; word-break: keep-all; }
@@ -625,9 +648,15 @@
       .home-col-weeks { grid-area: weeks; }
       .home-stack { display: flex; flex-direction: column; gap: 12px; }
       .home-stack .card { margin-bottom: 0; }
+      .card-title.cal-title { flex-direction: row; align-items: center; gap: 6px; }
+      .card-title.cal-title .ct-sub { margin-left: auto; font-size: 11px; }
       .cal-grid.with-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 64px; }
-      .cal-wk .cwk-hours { font-size: 17px; }
-      .cal-wk .cwk-label, .cal-wk .cwk-status { font-size: 9.5px; }
+      .cal-grid.with-wk::after { width: 64px; }
+      .cal-grid.with-wk .cal-dow.wk-head, .cal-grid.with-wk .cal-wk { margin-left: 8px; }
+      .cal-wk::before, .cal-dow.wk-head::before { left: -9px; }
+      .cal-dow.wk-head { font-size: 10.5px; }
+      .cal-wk .cwk-hours { font-size: 16px; }
+      .cal-wk .cwk-status { font-size: 9.5px; }
       .history-card { max-width: 980px; margin-left: auto; margin-right: auto; }
       .history-controls { flex-direction: row; align-items: center; }
       .history-search { max-width: 380px; }
@@ -1684,15 +1713,16 @@
           '</button>';
       }
       if (showWk) {
-        // 8번째 열: 그 주 합계 (1주계는 전월 이월 포함). 65h↑ 빨강(st-over), 60~64h 주의(st-warn)
+        // 8번째 열: 날짜 카드와 구분되는 주간 합계 요약 열(사이드 레일). 65h↑ 빨강(st-over), 60~64h 주의(st-warn)
+        // 정상 주는 숫자만, 주의·초과 주만 작은 라벨을 붙인다 (전월 이월·주 번호는 title/aria에 유지)
         const wkCalc = calc.weeks[wi] || { total: 0, index: w.index, preHours: 0 };
         const st = statusOf(wkCalc.total);
         const isCur = !!curWeekObj && curWeekObj.index === w.index;
         const wkTitle = w.index + '주계 ' + fmtNum(wkCalc.total) + 'h · ' + statusLabel(st) + (wkCalc.preHours ? ' · 전월 ' + fmtNum(wkCalc.preHours) + 'h 포함' : '');
+        const stShort = st === 'warn' ? '주의' : st === 'over' ? '초과' : '';
         html += '<div class="cal-wk st-' + st + (isCur ? ' cur' : '') + '" data-testid="cal-week-' + w.index + '" data-hours="' + fmtNum(wkCalc.total) + '" data-status="' + st + '" title="' + esc(wkTitle) + '" aria-label="' + esc(wkTitle) + '">' +
-          '<span class="cwk-label">' + w.index + '주계</span>' +
           '<span class="cwk-hours">' + fmtNum(wkCalc.total) + '<i>h</i></span>' +
-          '<span class="cwk-status">' + statusLabel(st) + '</span>' +
+          (stShort ? '<span class="cwk-status">' + stShort + '</span>' : '') +
           '</div>';
       }
     });
@@ -1838,7 +1868,7 @@
       '</div>';
 
     const calCard = '<div class="card" data-testid="home-calendar">' +
-      '<div class="card-title">내 근무 달력 <span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)</span></div>' +
+      '<div class="card-title cal-title"><span class="ct-main">내 근무 달력</span><span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)</span></div>' +
       '<div class="cal-legend">' +
         '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
         '<span class="lg-chip p-N">N 야간 · 12h</span>' +
