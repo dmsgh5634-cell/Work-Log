@@ -1,9 +1,9 @@
-# shift-hours · 4조 2교대 근무시간 관리
+# Work-Log · 4조 2교대 근무시간 관리
 
 4조 2교대(8일 사이클) 근무표를 모바일·PC에서 편하게 보고, 대근·예외 시간을 기록하며, **주간 64시간 한도 / 65시간 초과** 여부를 바로 확인하는 현장 공용 웹앱입니다.
 
-- 라이브 URL: https://dmsgh5634-cell.github.io/shift-hours/
-- 저장소: https://github.com/dmsgh5634-cell/shift-hours
+- 라이브 URL: https://dmsgh5634-cell.github.io/Work-Log/
+- 저장소: https://github.com/dmsgh5634-cell/Work-Log
 
 ## 8일 사이클 규칙
 
