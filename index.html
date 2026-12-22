@@ -235,9 +235,27 @@
     .lg-chip.ov { background: #fef3c7; color: #92400e; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-grid.with-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 46px; }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 3px 0; }
     .cal-dow.sun { color: #dc2626; }
     .cal-dow.sat { color: #2563eb; }
+    .cal-dow.wk-head { color: var(--primary); }
+    /* 주계(8번째 열): 주별 합계를 달력 오른쪽에 바로 표시, 65h↑ 빨강 · 60~64h 주의 */
+    .cal-wk {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      min-width: 0; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
+      padding: 3px 1px; text-align: center; line-height: 1.1; overflow: hidden;
+    }
+    .cal-wk.cur { box-shadow: 0 0 0 2px #93c5fd; border-color: #60a5fa; }
+    .cal-wk .cwk-label { font-size: 8px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .cal-wk .cwk-hours { font-size: 13.5px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cal-wk .cwk-hours i { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+    .cal-wk .cwk-status { font-size: 8px; font-weight: 800; white-space: nowrap; }
+    .cal-wk.st-warn { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+    .cal-wk.st-warn .cwk-label, .cal-wk.st-warn .cwk-status, .cal-wk.st-warn .cwk-hours i { color: #b45309; }
+    .cal-wk.st-over { background: #fee2e2; border: 2px solid #ef4444; color: #b91c1c; }
+    .cal-wk.st-over .cwk-label, .cal-wk.st-over .cwk-status, .cal-wk.st-over .cwk-hours, .cal-wk.st-over .cwk-hours i { color: #b91c1c; }
+    .lg-chip.wk-lg { background: #fee2e2; color: #b91c1c; }
     .cal-cell {
       position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between;
       min-height: 58px; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #fff;
@@ -605,6 +623,11 @@
       .home-col-sum { grid-area: sum; }
       .home-col-cal { grid-area: cal; }
       .home-col-weeks { grid-area: weeks; }
+      .home-stack { display: flex; flex-direction: column; gap: 12px; }
+      .home-stack .card { margin-bottom: 0; }
+      .cal-grid.with-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 64px; }
+      .cal-wk .cwk-hours { font-size: 17px; }
+      .cal-wk .cwk-label, .cal-wk .cwk-status { font-size: 9.5px; }
       .history-card { max-width: 980px; margin-left: auto; margin-right: auto; }
       .history-controls { flex-direction: row; align-items: center; }
       .history-search { max-width: 380px; }
@@ -1629,10 +1652,13 @@
     opts = opts || {};
     const testPrefix = opts.testPrefix || 'day-cell';
     const compact = !!opts.compact;
+    const showWk = !!opts.weekCol;
     const today = todayKey();
-    let html = '<div class="cal-grid' + (compact ? ' compact' : '') + '"' + (opts.testId ? ' data-testid="' + esc(opts.testId) + '"' : '') + '>';
+    const curWeekObj = meta.weeks.find(w2 => w2.days.includes(today)) || null;
+    let html = '<div class="cal-grid' + (showWk ? ' with-wk' : '') + (compact ? ' compact' : '') + '"' + (opts.testId ? ' data-testid="' + esc(opts.testId) + '"' : '') + '>';
     html += WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
-    meta.weeks.forEach(w => {
+    if (showWk) html += '<div class="cal-dow wk-head">주계</div>';
+    meta.weeks.forEach((w, wi) => {
       for (let i = 0; i < 7; i++) {
         const dk = addDaysKey(w.start, i);
         if (dk > meta.last) { html += '<div class="cal-cell blank"></div>'; continue; }
@@ -1656,6 +1682,18 @@
           '<span class="cc-hours">' + fmtNum(info.hours) + '<i>h</i></span>' +
           (badge ? '<span class="cc-badge' + badgeCls + '">' + esc(badge) + '</span>' : '') +
           '</button>';
+      }
+      if (showWk) {
+        // 8번째 열: 그 주 합계 (1주계는 전월 이월 포함). 65h↑ 빨강(st-over), 60~64h 주의(st-warn)
+        const wkCalc = calc.weeks[wi] || { total: 0, index: w.index, preHours: 0 };
+        const st = statusOf(wkCalc.total);
+        const isCur = !!curWeekObj && curWeekObj.index === w.index;
+        const wkTitle = w.index + '주계 ' + fmtNum(wkCalc.total) + 'h · ' + statusLabel(st) + (wkCalc.preHours ? ' · 전월 ' + fmtNum(wkCalc.preHours) + 'h 포함' : '');
+        html += '<div class="cal-wk st-' + st + (isCur ? ' cur' : '') + '" data-testid="cal-week-' + w.index + '" data-hours="' + fmtNum(wkCalc.total) + '" data-status="' + st + '" title="' + esc(wkTitle) + '" aria-label="' + esc(wkTitle) + '">' +
+          '<span class="cwk-label">' + w.index + '주계</span>' +
+          '<span class="cwk-hours">' + fmtNum(wkCalc.total) + '<i>h</i></span>' +
+          '<span class="cwk-status">' + statusLabel(st) + '</span>' +
+          '</div>';
       }
     });
     html += '</div>';
@@ -1799,41 +1837,21 @@
       '<button class="btn-primary home-sim-btn" data-act="go-sim" data-testid="go-sim-btn" title="대근 시뮬레이션">➕ 대근 시뮬레이션</button>' +
       '</div>';
 
-    const weeksCard = '<div class="card" data-testid="home-weeks">' +
-      '<div class="card-title">주별 합계 <span class="ct-sub">일요일~토요일 · 1주계에 전월 이월 포함</span></div>' +
-      '<div class="week-list">' +
-      calc.weeks.map(w => {
-        const st = statusOf(w.total);
-        const isCur = cwIdx === w.index;
-        return '<div class="week-row' + (isCur ? ' cur' : '') + '" data-testid="week-row-' + w.index + '" data-hours="' + fmtNum(w.total) + '" data-status="' + st + '">' +
-          '<div class="wr-left"><b>' + w.index + '주계</b>' + (isCur ? '<span class="pill-cur">이번 주</span>' : '') +
-            '<span class="wr-range">' + weekRangeLabel(w) + '</span>' +
-            (w.preHours ? '<span class="wr-pre">전월 ' + fmtNum(w.preHours) + 'h 포함</span>' : '') +
-          '</div>' +
-          '<div class="wr-bar"><i style="width:' + Math.max(0, Math.min(100, w.total / MAX_HOURS * 100)) + '%"></i></div>' +
-          '<div class="wr-right"><b class="st-text-' + st + '">' + fmtNum(w.total) + 'h</b><small class="st-text-' + st + '">' + statusLabel(st) + '</small></div>' +
-          '</div>';
-      }).join('') +
-      '</div></div>';
-
     const calCard = '<div class="card" data-testid="home-calendar">' +
-      '<div class="card-title">내 근무 달력 <span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프</span></div>' +
+      '<div class="card-title">내 근무 달력 <span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)</span></div>' +
       '<div class="cal-legend">' +
         '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
         '<span class="lg-chip p-N">N 야간 · 12h</span>' +
         '<span class="lg-chip p-O">O 오프 · 휴무 0h</span>' +
         '<span class="lg-chip ov">노란 테두리 = 예외(대근·반차·휴가·수정)</span>' +
+        '<span class="lg-chip wk-lg">주계 65h↑ 빨강</span>' +
         '<span class="lg-chip">↔ 좌우로 밀어 달 이동</span>' +
       '</div>' +
-      calendarHtml(calc, meta, { testPrefix: 'day-cell', testId: 'home-cal-grid' }) +
+      calendarHtml(calc, meta, { testPrefix: 'day-cell', testId: 'home-cal-grid', weekCol: true }) +
       '<div class="table-hint">' + PATTERN_LEGEND + '</div>' +
       '</div>';
 
-    html += '<div class="home-grid">' +
-      '<div class="home-grid-col home-col-sum">' + summaryCard + '</div>' +
-      '<div class="home-grid-col home-col-cal">' + calCard + '</div>' +
-      '<div class="home-grid-col home-col-weeks">' + weeksCard + '</div>' +
-      '</div>';
+    html += '<div class="home-stack">' + summaryCard + calCard + '</div>';
     return html;
   }
 
