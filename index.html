@@ -343,10 +343,10 @@
     .cc-tag { font-size: 9px; font-weight: 800; padding: 0 3px; border-radius: 4px; line-height: 1.4; }
     .p-M .cc-tag { background: #dcfce7; color: #15803d; }
     .p-N .cc-tag { background: #dbeafe; color: #1d4ed8; }
-    /* 날짜 칸 모닝조/야간조 미니 표시: 예) 4/1 (앞=모닝조 초록, / 회색, 뒤=야간조 파랑) */
-    .cc-duty { display: block; text-align: center; font-size: 7.5px; font-weight: 800; line-height: 1; letter-spacing: -0.15px; white-space: nowrap; margin-top: 1px; }
+    /* 날짜 칸 모닝조/야간조 미니 표시: 예) 4/1 (앞=모닝조 초록, / 회색, 뒤=야간조 파랑) — 모바일도 또렷하게 10px */
+    .cc-duty { display: block; text-align: center; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: 0; white-space: nowrap; margin-top: 1px; }
     .cc-duty .dm { color: #15803d; font-style: normal; }
-    .cc-duty .ds { color: #94a3b8; font-weight: 700; margin: 0 0.5px; }
+    .cc-duty .ds { color: #64748b; font-weight: 700; margin: 0 0.5px; }
     .cc-duty .dn { color: #1d4ed8; font-style: normal; }
     .p-O .cc-tag { background: #e5e7eb; color: #64748b; }
     .cc-hours { font-size: 13.5px; font-weight: 800; letter-spacing: -0.4px; text-align: center; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -433,7 +433,7 @@
     .xtable td:last-child, .xtable th:last-child { border-right: none; }
     .xtable thead th { background: var(--primary); color: #fff; font-weight: 700; font-size: 11px; border-right-color: #2c4470; border-bottom-color: #2c4470; }
     .xtable thead th.h-pre { background: var(--gold-line); color: #3b2a06; font-weight: 800; }
-    .xtable thead th.h-wk { background: #9f2a45; }
+    .xtable thead th.h-wk { background: #9f2a45; border-left: 1px solid #7c2037; }
     .xtable thead th.h-max { background: #223a63; }
     .xtable thead th.sun { color: #fecaca; }
     .xtable thead th.sat { color: #bfdbfe; }
@@ -466,7 +466,8 @@
     .xtable td.col-day.p-N { background: #eff6ff; }
     .xtable td.col-day.ov { background: #fef9c3; font-weight: 800; position: relative; }
     .xtable td.col-day.ov::after { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; }
-    .xtable td.col-wk { font-weight: 800; }
+    .xtable td.col-wk { font-weight: 800; border-left: 1px solid #cbd5e1; }
+    .xtable .pat-row td.col-wk-blank { border-left: 1px solid #dfe5ee; }
     .xtable td.col-wk.w-normal { background: #f1f5f9; color: #047857; }
     .xtable td.col-wk.w-warn { background: #fef3c7; color: #92400e; }
     .xtable td.col-wk.w-over { background: #fee2e2; color: #b91c1c; }
@@ -539,6 +540,11 @@
     .cycle-table td small { display: block; font-size: 8px; font-weight: 700; opacity: 0.85; line-height: 1.15; white-space: nowrap; }
     .cycle-meta { font-size: 11.5px; color: #475569; line-height: 1.65; margin-top: 6px; word-break: keep-all; }
     .cycle-meta code { background: #f1f5f9; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+    /* PC 내 현황 2:1 분할(달력 2 : 수정내역 1) — 모바일은 단일 칼럼 그대로 */
+    .home-main { min-width: 0; }
+    .home-history-card { display: flex; flex-direction: column; }
+    .home-history-list { max-height: 490px; overflow-y: auto; padding-right: 2px; }
+    .home-history-list .log-row { flex: 0 0 auto; }
     .log-list { display: flex; flex-direction: column; gap: 4px; }
     .log-row { display: flex; gap: 7px; align-items: flex-start; padding: 6px 8px; border-radius: 9px; background: #f8fafc; font-size: 11.5px; line-height: 1.45; word-break: keep-all; }
     /* ---------- 서브뷰(대근 시뮬·설정) · 수정이력 · 대근 시뮬 진입 버튼 ---------- */
@@ -701,6 +707,18 @@
       .only-mobile { display: none; }
       .wr-bar { display: block; }
       .toast { bottom: 22px; }
+      /* PC 내 현황: 왼쪽 2fr(월 이동+요약+달력) : 오른쪽 1fr(수정 내역 상시 패널) */
+      .home-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .home-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+      .home-main .month-nav { margin-bottom: 0; }
+      .home-main .card { margin-bottom: 0; }
+      .home-side { min-width: 0; }
+      .home-side .card { margin-bottom: 0; }
+      .home-history-card { max-width: none; margin-left: 0; margin-right: 0; }
+      .home-history-card .history-controls { flex-direction: column; align-items: stretch; gap: 6px; }
+      .home-history-card .history-search { max-width: none; }
+      .home-history-card .history-count { margin-bottom: 5px; }
+      .home-history-list { max-height: 490px; }
       .home-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr); grid-template-areas: "sum cal" "weeks cal"; gap: 12px; align-items: start; }
       .home-grid .card { margin-bottom: 0; }
       .home-grid-col { display: flex; flex-direction: column; gap: 12px; }
@@ -732,8 +750,8 @@
       .sum-body .stat-row { flex: 1 1 55%; min-width: 0; }
       .sum-body .gauge { flex: 1 1 45%; min-width: 0; }
       .sum-card .stat-val { font-size: 20px; }
-      .cc-duty { font-size: 8px; }
-      .cal-cell { min-height: 66px; }
+      .cc-duty { font-size: 13px; letter-spacing: 0; margin-top: 2px; }
+      .cal-cell { min-height: 70px; }
       .cal-cell .cc-hours { font-size: 17px; }
     }
   </style>
@@ -1994,8 +2012,7 @@
     if (state.conn === 'schema_missing' || state.conn === 'offline') {
       html += '<div class="demo-banner" data-testid="demo-banner">🟡 <b>로컬 데모 모드</b> — 이 기기의 저장공간에만 기록됩니다.</div>';
     }
-    html += monthNavHtml();
-    if (!me) return html + noMemberCardHtml();
+    if (!me) return html + monthNavHtml() + noMemberCardHtml();
 
     const calc = computeMemberMonth(me, meta);
     const today = todayKey();
@@ -2060,8 +2077,16 @@
       '<div class="table-hint">' + PATTERN_LEGEND + '</div>' +
       '</div>';
 
-    html += '<div class="home-stack">' + summaryCard + calCard + '</div>';
-    return html;
+    const mainCol = monthNavHtml() + summaryCard + calCard;
+    // PC(1024px+): 내 현황 2:1 분할 — 왼쪽 2fr(월 이동+요약+달력) / 오른쪽 1fr(수정 내역 상시 패널).
+    // 모바일: 기존 단일 칼럼 그대로 (수정 내역은 하단 '수정이력' 탭에서만).
+    if (isDesktop()) {
+      return html + '<div class="home-split" data-testid="home-split">' +
+        '<div class="home-main" data-testid="home-main">' + mainCol + '</div>' +
+        '<aside class="home-side" data-testid="home-history-aside">' + historySideCardHtml() + '</aside>' +
+        '</div>';
+    }
+    return html + mainCol;
   }
 
   /* ============================================================
@@ -2205,22 +2230,28 @@
     const dayNums = [];
     for (let d = 1; d <= lastDay; d++) dayNums.push(d);
     const dkOf = d => monthFirstKey(state.viewYear, state.viewMonth).slice(0, 8) + pad2(d);
+    // n주계 열은 각 주의 마지막 날(토요일, 월말 마지막 주는 그 달 마지막 날) 바로 다음 칸에 인라인으로 끼워 넣습니다.
+    const wkIndexAtDay = {};
+    meta.weeks.forEach(w => { wkIndexAtDay[Number(w.lastKey.slice(8, 10))] = w.index; });
+    const wkOfDay = d => (wkIndexAtDay[d] ? meta.weeks[wkIndexAtDay[d] - 1] : null);
 
     let cols = '<col style="width:36px"/><col style="width:62px"/><col style="width:36px"/>';
-    dayNums.forEach(() => { cols += '<col/>'; });
-    meta.weeks.forEach(() => { cols += '<col style="width:42px"/>'; });
+    dayNums.forEach(d => { cols += '<col/>'; if (wkOfDay(d)) cols += '<col style="width:42px"/>'; });
     cols += '<col style="width:50px"/><col style="width:62px"/>';
+
+    const wdCls = d => { const w = weekdayOf(dkOf(d)); return w === 0 ? 'sun' : w === 6 ? 'sat' : ''; };
+    const dayTh = d => '<th class="' + wdCls(d) + '">' + d + '</th>';
+    const wkTh = d => { const w = wkOfDay(d); return w ? '<th class="h-wk" rowspan="2" title="' + weekRangeLabel(w) + '">' + w.index + '주계</th>' : ''; };
 
     let head = '<thead><tr>' +
       '<th class="col-team" rowspan="2">조</th>' +
       '<th class="col-name" rowspan="2">이름</th>' +
       '<th class="h-pre" rowspan="2">전월</th>' +
-      dayNums.map(d => { const w = weekdayOf(dkOf(d)); return '<th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + d + '</th>'; }).join('') +
-      meta.weeks.map(w => '<th class="h-wk" title="' + weekRangeLabel(w) + '">' + w.index + '주계</th>').join('') +
+      dayNums.map(d => dayTh(d) + wkTh(d)).join('') +
       '<th class="h-max" rowspan="2">최대주간</th>' +
       '<th rowspan="2">초과여부</th>' +
       '</tr><tr>' +
-      dayNums.map(d => { const w = weekdayOf(dkOf(d)); return '<th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + WEEKDAYS[w] + '</th>'; }).join('') +
+      dayNums.map(d => '<th class="' + wdCls(d) + '">' + WEEKDAYS[weekdayOf(dkOf(d))] + '</th>').join('') +
       '</tr></thead>';
 
     let patBody = '<tbody class="pattern-body">';
@@ -2229,8 +2260,7 @@
         '<td class="col-team t' + t + '">' + t + '조</td>' +
         '<td class="col-name">패턴</td>' +
         '<td class="precol"></td>' +
-        dayNums.map(d => { const l = patternLetterFor(t, dkOf(d)); return '<td class="pat-cell p-' + l + '" title="' + esc(patternFull(l)) + '">' + l + '</td>'; }).join('') +
-        meta.weeks.map(() => '<td></td>').join('') +
+        dayNums.map(d => { const l = patternLetterFor(t, dkOf(d)); return '<td class="pat-cell p-' + l + '" title="' + esc(patternFull(l)) + '">' + l + '</td>' + (wkOfDay(d) ? '<td class="col-wk-blank"></td>' : ''); }).join('') +
         '<td></td><td></td>' +
         '</tr>';
     });
@@ -2252,10 +2282,12 @@
           const tip = ' title="' + esc(shortMD(dk) + ' (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(info.letter) + (info.isOverride || info.kind || info.memo ? ' · 현재 ' + describeDay(info.hours, info.kind, info.memo) : '')) + '"';
           const typeTxt = info.typeLabel ? '<span class="cd-t ' + esc(info.typeCls) + '">' + esc(info.badgeLabel || info.typeLabel) + '</span>' : '';
           memBody += '<td class="' + cls + '" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '" data-testid="cell-' + esc(m.name) + '-' + d + '" data-hours="' + fmtNum(info.hours) + '" data-type="' + esc(info.typeLabel) + '"' + tip + '>' + '<span class="cd-h">' + fmtNum(info.hours) + '</span>' + typeTxt + '</td>';
-        });
-        calc.weeks.forEach(w => {
-          const st = statusOf(w.total);
-          memBody += '<td class="col-wk w-' + st + '" data-testid="wsum-' + esc(m.name) + '-' + w.index + '" data-hours="' + fmtNum(w.total) + '">' + fmtNum(w.total) + '</td>';
+          const wk = wkOfDay(d);
+          if (wk) {
+            const w = calc.weeks[wk.index - 1];
+            const st = statusOf(w.total);
+            memBody += '<td class="col-wk w-' + st + '" data-testid="wsum-' + esc(m.name) + '-' + w.index + '" data-hours="' + fmtNum(w.total) + '">' + fmtNum(w.total) + '</td>';
+          }
         });
         memBody += '<td class="col-max st-text-' + calc.status + '" data-testid="max-' + esc(m.name) + '" data-hours="' + fmtNum(calc.maxWeek) + '">' + fmtNum(calc.maxWeek) + '</td>';
         memBody += '<td class="col-status" data-testid="status-' + esc(m.name) + '"><span class="st-chip st-' + calc.status + '">' + statusLabel(calc.status) + '</span>' + (calc.status === 'warn' ? '<span class="st-sub">64h 한도</span>' : '') + '</td>';
@@ -2266,7 +2298,7 @@
 
     const pc = '<div class="only-desktop" data-testid="pc-table-wrap"><div class="table-wrap" id="tableWrap"><table class="xtable" data-testid="pc-table">' +
       '<colgroup>' + cols + '</colgroup>' + head + patBody + memBody + '</table></div>' +
-      '<div class="table-hint">전월 = 지난달 일~토 중 1주계에 합산되는 이월분 · 주계·최대주간 색: 초록 정상(~59h) / 노랑 주의(60~64h) / 빨강 초과(65h~) · 노란 셀은 예외가 저장된 날 · ' + PATTERN_LEGEND + '</div></div>';
+      '<div class="table-hint">전월 = 지난달 일~토 중 1주계에 합산되는 이월분 · n주계는 각 주 토요일(마지막 주는 월말) 바로 다음 칸 · 주계·최대주간 색: 초록 정상(~59h) / 노랑 주의(60~64h) / 빨강 초과(65h~) · 노란 셀은 예외가 저장된 날 · ' + PATTERN_LEGEND + '</div></div>';
 
     html += mob + pc;
     return html;
@@ -2376,19 +2408,41 @@
     if (logs.length > shown.length) out += '<div style="margin-top:8px;text-align:center"><button class="btn-outline" data-act="logs-more" data-testid="logs-more">더 보기 (' + (logs.length - shown.length) + ')</button></div>';
     return out;
   }
+  const HISTORY_TYPES = [['all', '전체'], ['edit', '근무 수정'], ['reset', '기본 복원'], ['member', '인원·기타']];
+  function historyTypeChipsHtml(testPrefix) {
+    const ty = state.historyType || 'all';
+    return HISTORY_TYPES.map(tp => '<button class="fchip' + (ty === tp[0] ? ' on' : '') + '" data-act="history-type" data-type="' + tp[0] + '" data-testid="' + testPrefix + '-' + tp[0] + '">' + tp[1] + '</button>').join('');
+  }
+  function historySideCardHtml() {
+    const q = state.historyQuery || '';
+    const cnt = filteredLogs().length;
+    return '<div class="card history-card home-history-card" data-testid="home-history">' +
+      '<div class="card-title"><span>🧾 수정 내역</span><span class="ct-sub">실시간 · 최신순</span></div>' +
+      '<div class="history-controls">' +
+        '<input id="homeHistorySearch" type="search" class="history-search" placeholder="이름·날짜·메모 검색" value="' + esc(q) + '" data-testid="home-history-search" data-history-search autocomplete="off" aria-label="수정 내역 검색" />' +
+        '<div class="chip-row history-chips">' + historyTypeChipsHtml('home-history-type') + '</div>' +
+      '</div>' +
+      '<div class="history-count" id="homeHistoryCount" data-testid="home-history-count" data-history-count>' + cnt + '건</div>' +
+      '<div class="log-list home-history-list" id="homeHistoryList" data-testid="home-history-list" data-history-list>' + historyRowsHtml() + '</div>' +
+      '</div>';
+  }
+  function refreshHistoryLists() {
+    const rows = historyRowsHtml();
+    document.querySelectorAll('[data-history-list]').forEach(el => { el.innerHTML = rows; });
+    const cntTxt = filteredLogs().length + '건';
+    document.querySelectorAll('[data-history-count]').forEach(el => { el.textContent = cntTxt; });
+  }
   function renderHistory() {
     const q = state.historyQuery || '';
-    const ty = state.historyType || 'all';
-    const types = [['all', '전체'], ['edit', '근무 수정'], ['reset', '기본 복원'], ['member', '인원·기타']];
     const cnt = filteredLogs().length;
     return '<div class="subview-head"><span class="subview-title">🧾 수정 이력</span><span class="subview-sub">최신순 · 누가 · 언제 · 몇 일을 몇 h → 몇 h</span></div>' +
       '<div class="card history-card" data-testid="history-panel">' +
         '<div class="history-controls">' +
-          '<input id="historySearch" type="search" class="history-search" placeholder="이름·날짜(예: 12/10)·메모 검색" value="' + esc(q) + '" data-testid="history-search" autocomplete="off" aria-label="수정 이력 검색" />' +
-          '<div class="chip-row history-chips">' + types.map(tp => '<button class="fchip' + (ty === tp[0] ? ' on' : '') + '" data-act="history-type" data-type="' + tp[0] + '" data-testid="history-type-' + tp[0] + '">' + tp[1] + '</button>').join('') + '</div>' +
+          '<input id="historySearch" type="search" class="history-search" placeholder="이름·날짜(예: 12/10)·메모 검색" value="' + esc(q) + '" data-testid="history-search" data-history-search autocomplete="off" aria-label="수정 이력 검색" />' +
+          '<div class="chip-row history-chips">' + historyTypeChipsHtml('history-type') + '</div>' +
         '</div>' +
-        '<div class="history-count" id="historyCount" data-testid="history-count">' + cnt + '건</div>' +
-        '<div class="log-list" id="historyList" data-testid="history-list">' + historyRowsHtml() + '</div>' +
+        '<div class="history-count" id="historyCount" data-testid="history-count" data-history-count>' + cnt + '건</div>' +
+        '<div class="log-list" id="historyList" data-testid="history-list" data-history-list>' + historyRowsHtml() + '</div>' +
       '</div>';
   }
 
@@ -2460,14 +2514,10 @@
     else if (state.tab === 'history') body = renderHistory();
     else body = renderSettings();
     app.innerHTML = body;
-    if (state.tab === 'history') {
-      const hs = document.getElementById('historySearch');
-      if (hs) hs.addEventListener('input', () => {
-        state.historyQuery = hs.value;
-        const lc = document.getElementById('historyList'); if (lc) lc.innerHTML = historyRowsHtml();
-        const hc = document.getElementById('historyCount'); if (hc) hc.textContent = filteredLogs().length + '건';
-      });
-    }
+    app.querySelectorAll('[data-history-search]').forEach(inp => inp.addEventListener('input', () => {
+      state.historyQuery = inp.value;
+      refreshHistoryLists();
+    }));
     const tw2 = document.getElementById('tableWrap');
     if (tw2 && twLeft) tw2.scrollLeft = twLeft;
     window.scrollTo(0, scrollY);
