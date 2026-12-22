@@ -144,6 +144,8 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.04); margin-bottom: 12px;
     }
+    /* 모바일 달력 카드: 좌우 패딩을 줄여 일~토 7개 날짜 칸에 폭을 더 준다 */
+    .card.cal-card { padding: 10px 8px; }
     .card-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 8px; }
     .card-title .ct-sub { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); }
     /* 모바일: 제목은 한 줄 유지, 안내 문구는 아래로 쌓기 */
@@ -238,51 +240,63 @@
     .lg-chip.p-O { background: #e5e7eb; color: #64748b; }
     .lg-chip.ov { background: #fef3c7; color: #92400e; }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .cal-grid.with-wk { position: relative; grid-template-columns: repeat(7, minmax(0, 1fr)) 46px; }
+    .cal-grid { --cal-cols: repeat(7, minmax(0, 1fr)); display: grid; grid-template-columns: var(--cal-cols); gap: 4px; }
+    /* 모바일: 주계 열 34px 슬림(72h·48h·36.5가 잘리지 않는 최소 폭) — 달력이 메인 */
+    .cal-grid.with-wk { --cal-cols: repeat(7, minmax(0, 1fr)) 34px; --wk-col-w: 34px; --wk-ml: 3px; --wk-sep: -4px; position: relative; }
     /* 주계(8번째 열)는 날짜 카드와 다른 요약 레일: 헤더~마지막 주까지 이어지는 옅은 세로 배경 */
     .cal-grid.with-wk::after {
-      content: ""; position: absolute; z-index: 0; top: -3px; bottom: -3px; right: 0; width: 46px;
+      content: ""; position: absolute; z-index: 0; top: -3px; bottom: -3px; right: 0; width: var(--wk-col-w);
       background: #eef2f7; border-radius: 10px; pointer-events: none;
     }
-    .cal-grid.with-wk > * { position: relative; z-index: 1; }
+    .cal-head-row, .cal-week-row {
+      grid-column: 1 / -1; display: grid; grid-template-columns: var(--cal-cols); gap: inherit;
+      position: relative; z-index: 1; border-radius: 10px;
+    }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 3px 0; }
     .cal-dow.sun { color: #dc2626; }
     .cal-dow.sat { color: #2563eb; }
     .cal-dow.wk-head {
-      margin-left: 6px; padding: 2px 0; font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px;
-      color: #475569; background: #e2e8f0; border-radius: 6px;
+      margin-left: var(--wk-ml, 3px); padding: 2px 0; font-size: 8.5px; font-weight: 800; letter-spacing: 0;
+      color: #475569; background: #e2e8f0; border-radius: 5px; line-height: 1.4;
     }
     /* 주계: 날짜 카드형 테두리·그림자 없는 flat 요약 열, 65h↑ 빨강 · 60~64h 주의 */
     .cal-wk {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      min-width: 0; margin-left: 6px; border: none; border-radius: 8px; background: #f1f5f9; color: #475569;
-      padding: 3px 0; text-align: center; line-height: 1.1; overflow: hidden;
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+      min-width: 0; margin-left: var(--wk-ml, 3px); border: none; border-radius: 8px; background: #f1f5f9; color: #475569;
+      padding: 3px 0; text-align: center; line-height: 1.1;
     }
     .cal-wk::before, .cal-dow.wk-head::before {
-      content: ""; position: absolute; left: -7px; top: -2px; bottom: -2px; width: 1.5px; border-radius: 1px;
+      content: ""; position: absolute; left: var(--wk-sep, -4px); top: -2px; bottom: -2px; width: 1px; border-radius: 1px;
       background: #cbd5e1; pointer-events: none;
     }
     .cal-dow.wk-head::before { top: 0; }
-    .cal-wk:last-child::before { bottom: 0; }
+    .cal-week-row:last-child .cal-wk::before { bottom: 0; }
     .cal-wk.cur { box-shadow: inset 3px 0 0 #3b82f6; }
     .cal-wk.cur .cwk-hours { color: #1d4ed8; }
+    .cal-wk.st-over.cur { box-shadow: inset 3px 0 0 #ef4444; }
     .cal-wk .cwk-hours {
-      font-size: 13px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap;
+      font-size: 11.5px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap;
       font-variant-numeric: tabular-nums; color: #475569;
     }
-    .cal-wk .cwk-hours i { font-style: normal; font-size: 8.5px; font-weight: 700; color: #64748b; margin-left: 1px; }
-    .cal-wk .cwk-status { font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+    .cal-wk .cwk-hours i { font-style: normal; font-size: 7.5px; font-weight: 700; color: #64748b; margin-left: 0; }
+    .cal-wk .cwk-status { font-size: 7.5px; font-weight: 800; white-space: nowrap; letter-spacing: -0.2px; }
     .cal-wk.st-warn { background: #fef3c7; border: 1.5px solid #f59e0b; color: #b45309; }
     .cal-wk.st-warn .cwk-status, .cal-wk.st-warn .cwk-hours, .cal-wk.st-warn .cwk-hours i { color: #b45309; }
-    .cal-wk.st-over { background: #fee2e2; border: 1.5px solid #f87171; color: #dc2626; }
+    .cal-wk.st-over { background: #fee2e2; border: 1.5px solid #ef4444; color: #dc2626; }
     .cal-wk.st-over .cwk-status, .cal-wk.st-over .cwk-hours, .cal-wk.st-over .cwk-hours i { color: #dc2626; }
     .cal-wk.st-over .cwk-hours { font-weight: 900; }
+    /* 65h↑ 초과 주: 그 주 일~토 7칸 + 주계 칸 전체를 빨간 배경·빨간 링으로 강조 */
+    .cal-week-row.over { background: #fee2e2; box-shadow: 0 0 0 1.5px #ef4444; }
+    .cal-week-row.over .cal-cell,
+    .cal-week-row.over .cal-cell.p-M, .cal-week-row.over .cal-cell.p-N, .cal-week-row.over .cal-cell.p-O { background: transparent; border-color: #fca5a5; }
+    .cal-week-row.over .cal-cell.override { border-color: #f59e0b; }
+    .cal-week-row.over .cal-cell .cc-d { color: #991b1b; }
+    .cal-week-row.over .cal-cell .cc-hours { color: #b91c1c; }
     .lg-chip.wk-lg { background: #fee2e2; color: #b91c1c; }
     .cal-cell {
       position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between;
       min-height: 58px; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #fff;
-      padding: 3px 2px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
+      padding: 3px 1px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
     }
     .cal-cell.empty, .cal-cell.blank { border: none; background: transparent; cursor: default; pointer-events: none; }
     .cal-cell.p-M { background: #eff6ff; border-color: #bfdbfe; }
@@ -306,7 +320,8 @@
     .cc-hours.after { color: var(--accent); }
     .cc-badge {
       font-size: 8.5px; font-weight: 800; text-align: center; color: #92400e; background: #fef3c7;
-      border-radius: 4px; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border-radius: 4px; padding: 0 1px; letter-spacing: -0.45px; line-height: 1.3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .cc-badge.k-대근 { color: #1d4ed8; background: #dbeafe; }
     .cc-badge.k-연차 { color: #047857; background: #d1fae5; }
@@ -650,13 +665,13 @@
       .home-stack .card { margin-bottom: 0; }
       .card-title.cal-title { flex-direction: row; align-items: center; gap: 6px; }
       .card-title.cal-title .ct-sub { margin-left: auto; font-size: 11px; }
-      .cal-grid.with-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 64px; }
-      .cal-grid.with-wk::after { width: 64px; }
-      .cal-grid.with-wk .cal-dow.wk-head, .cal-grid.with-wk .cal-wk { margin-left: 8px; }
-      .cal-wk::before, .cal-dow.wk-head::before { left: -9px; }
-      .cal-dow.wk-head { font-size: 10.5px; }
-      .cal-wk .cwk-hours { font-size: 16px; }
-      .cal-wk .cwk-status { font-size: 9.5px; }
+      .card.cal-card { padding: 12px; }
+      .cal-grid.with-wk { --cal-cols: repeat(7, minmax(0, 1fr)) 50px; --wk-col-w: 50px; --wk-ml: 6px; --wk-sep: -6px; }
+      .cal-dow.wk-head { font-size: 10px; }
+      .cal-wk .cwk-hours { font-size: 15px; letter-spacing: -0.4px; }
+      .cal-wk .cwk-hours i { font-size: 9px; }
+      .cal-wk .cwk-status { font-size: 9px; }
+      .cal-cell { padding: 3px 3px; }
       .history-card { max-width: 980px; margin-left: auto; margin-right: auto; }
       .history-controls { flex-direction: row; align-items: center; }
       .history-search { max-width: 380px; }
@@ -774,10 +789,10 @@
   const QUICK_TYPES = [
     { id: 'otM', label: '대근(M)', hours: 12, kind: '대근', cls: 'q-otm' },
     { id: 'otN', label: '대근(N)', hours: 12, kind: '대근', cls: 'q-otn' },
-    { id: 'am', label: '전반차', hours: 4, kind: '연차', cls: 'q-am' },
-    { id: 'pm', label: '후반차', hours: 4, kind: '연차', cls: 'q-pm' },
+    { id: 'edu', label: '교육', hours: 8, kind: '기타', cls: 'q-edu' },
     { id: 'leave', label: '휴가', hours: 0, kind: '연차', cls: 'q-leave' },
-    { id: 'edu', label: '교육', hours: 8, kind: '기타', cls: 'q-edu' }
+    { id: 'am', label: '전반차', hours: 4, kind: '연차', cls: 'q-am' },
+    { id: 'pm', label: '후반차', hours: 4, kind: '연차', cls: 'q-pm' }
   ];
   function quickTypeById(id) { return QUICK_TYPES.find(q => q.id === id) || null; }
   function parseQuickMemo(memo) {
@@ -1685,9 +1700,13 @@
     const today = todayKey();
     const curWeekObj = meta.weeks.find(w2 => w2.days.includes(today)) || null;
     let html = '<div class="cal-grid' + (showWk ? ' with-wk' : '') + (compact ? ' compact' : '') + '"' + (opts.testId ? ' data-testid="' + esc(opts.testId) + '"' : '') + '>';
-    html += WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
+    html += '<div class="cal-head-row">' + WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
     if (showWk) html += '<div class="cal-dow wk-head">주계</div>';
+    html += '</div>';
     meta.weeks.forEach((w, wi) => {
+      // 65h↑ 초과 주는 일~토 7칸 + 주계 칸을 한 행(.cal-week-row.over)으로 묶어 전체 빨간 강조
+      const wkOver = showWk && !!calc.weeks[wi] && calc.weeks[wi].total >= 65;
+      html += '<div class="cal-week-row' + (wkOver ? ' over' : '') + '"' + (showWk ? ' data-testid="cal-week-row-' + w.index + '" data-status="' + statusOf((calc.weeks[wi] || { total: 0 }).total) + '"' : '') + '>';
       for (let i = 0; i < 7; i++) {
         const dk = addDaysKey(w.start, i);
         if (dk > meta.last) { html += '<div class="cal-cell blank"></div>'; continue; }
@@ -1701,6 +1720,7 @@
         if (isPre) cls += ' premonth';
         if (isToday) cls += ' today';
         if (info.isOverride) cls += ' override';
+        if (wkOver) cls += ' wk-over';
         if (compact) cls += ' compact';
         const badge = info.typeLabel || (info.userMemo ? '메모' : (info.isOverride ? '수정' : ''));
         const badgeCls = info.typeCls ? ' ' + info.typeCls : '';
@@ -1718,13 +1738,14 @@
         const wkCalc = calc.weeks[wi] || { total: 0, index: w.index, preHours: 0 };
         const st = statusOf(wkCalc.total);
         const isCur = !!curWeekObj && curWeekObj.index === w.index;
-        const wkTitle = w.index + '주계 ' + fmtNum(wkCalc.total) + 'h · ' + statusLabel(st) + (wkCalc.preHours ? ' · 전월 ' + fmtNum(wkCalc.preHours) + 'h 포함' : '');
+        const wkTitle = w.index + '주계 ' + fmtNum(wkCalc.total) + 'h · ' + statusLabel(st) + ' (65h↑ 주 전체 빨강)' + (wkCalc.preHours ? ' · 전월 ' + fmtNum(wkCalc.preHours) + 'h 포함' : '');
         const stShort = st === 'warn' ? '주의' : st === 'over' ? '초과' : '';
-        html += '<div class="cal-wk st-' + st + (isCur ? ' cur' : '') + '" data-testid="cal-week-' + w.index + '" data-hours="' + fmtNum(wkCalc.total) + '" data-status="' + st + '" title="' + esc(wkTitle) + '" aria-label="' + esc(wkTitle) + '">' +
+        html += '<div class="cal-wk st-' + st + (isCur ? ' cur' : '') + (wkOver ? ' wk-over' : '') + '" data-testid="cal-week-' + w.index + '" data-hours="' + fmtNum(wkCalc.total) + '" data-status="' + st + '" title="' + esc(wkTitle) + '" aria-label="' + esc(wkTitle) + '">' +
           '<span class="cwk-hours">' + fmtNum(wkCalc.total) + '<i>h</i></span>' +
           (stShort ? '<span class="cwk-status">' + stShort + '</span>' : '') +
           '</div>';
       }
+      html += '</div>';
     });
     html += '</div>';
     return html;
@@ -1867,14 +1888,14 @@
       '<button class="btn-primary home-sim-btn" data-act="go-sim" data-testid="go-sim-btn" title="대근 시뮬레이션">➕ 대근 시뮬레이션</button>' +
       '</div>';
 
-    const calCard = '<div class="card" data-testid="home-calendar">' +
+    const calCard = '<div class="card cal-card" data-testid="home-calendar">' +
       '<div class="card-title cal-title"><span class="ct-main">내 근무 달력</span><span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)</span></div>' +
       '<div class="cal-legend">' +
         '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
         '<span class="lg-chip p-N">N 야간 · 12h</span>' +
         '<span class="lg-chip p-O">O 오프 · 휴무 0h</span>' +
         '<span class="lg-chip ov">노란 테두리 = 예외(대근·반차·휴가·수정)</span>' +
-        '<span class="lg-chip wk-lg">주계 65h↑ 빨강</span>' +
+        '<span class="lg-chip wk-lg">65h↑ 주 전체 빨강</span>' +
         '<span class="lg-chip">↔ 좌우로 밀어 달 이동</span>' +
       '</div>' +
       calendarHtml(calc, meta, { testPrefix: 'day-cell', testId: 'home-cal-grid', weekCol: true }) +
@@ -2512,13 +2533,15 @@
       if (isOffOnDate(x, d.dateKey)) offList.push(item); else busyList.push(item);
     });
     const opt = it => '<option value="' + esc(it.m.id) + '"' + (d.subId === it.m.id ? ' selected' : '') + '>' + esc(it.label) + '</option>';
+    // 반차(전반차·후반차)는 근무 중인 다른 조 사람(12h+4h=16h 연장)을 먼저, 휴가는 오프인 사람을 먼저 보여준다.
+    const offGroup = '<optgroup label="이날 오프 (' + offList.length + '명)" data-testid="sub-group-off">' + offList.map(opt).join('') + '</optgroup>';
+    const busyGroup = '<optgroup label="다른 조·근무 중 (' + busyList.length + '명)" data-testid="sub-group-busy">' + busyList.map(opt).join('') + '</optgroup>';
     let html = '<div class="field sub-field" data-testid="sub-section">' +
-      '<label for="draftSubSelect">대근자 지정 (선택) <span style="font-weight:600">— 이날 오프인 인원을 먼저 보여드려요</span></label>';
+      '<label for="draftSubSelect">대근자 지정 (선택) <span style="font-weight:600">— ' + (isHalf ? '다른 조 근무 중인 인원을 먼저 보여드려요' : '이날 오프인 인원을 먼저 보여드려요') + '</span></label>';
     if (!autoType) html += '<div class="sub-guide" data-testid="sub-off-guide">본인 근무가 오프(O)인 날입니다. 대근 유형을 직접 선택하세요.</div>';
     html += '<select id="draftSubSelect" class="sub-select" data-testid="sub-select" aria-label="대근자 선택">' +
       '<option value=""' + (!d.subId ? ' selected' : '') + '>대근자 지정 안 함</option>' +
-      '<optgroup label="이날 오프 (' + offList.length + '명)" data-testid="sub-group-off">' + offList.map(opt).join('') + '</optgroup>' +
-      '<optgroup label="다른 조·근무 중 (' + busyList.length + '명)" data-testid="sub-group-busy">' + busyList.map(opt).join('') + '</optgroup>' +
+      (isHalf ? busyGroup + offGroup : offGroup + busyGroup) +
       '</select>';
     if (!d.subId) {
       html += '<div class="sub-hint">대근자를 고르면 이 날 대근 유형·시간이 자동으로 채워지고, 저장할 때 대근자 시간표에 함께 등록됩니다.</div>';
