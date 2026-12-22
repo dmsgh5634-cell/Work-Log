@@ -263,6 +263,11 @@
     }
     .cc-badge.k-대근 { color: #1d4ed8; background: #dbeafe; }
     .cc-badge.k-연차 { color: #047857; background: #d1fae5; }
+    .cc-badge.q-otm { color: #1d4ed8; background: #dbeafe; }
+    .cc-badge.q-otn { color: #4338ca; background: #e0e7ff; }
+    .cc-badge.q-am { color: #047857; background: #d1fae5; }
+    .cc-badge.q-pm { color: #92400e; background: #fef3c7; }
+    .cc-badge.q-leave { color: #9f1239; background: #ffe4e6; }
     .cc-base { font-size: 8px; color: var(--muted); text-align: center; line-height: 1.1; white-space: nowrap; }
     .cal-cell.compact { min-height: 48px; }
     .cal-cell.compact .cc-hours { font-size: 13px; }
@@ -323,7 +328,7 @@
 
     .only-desktop { display: none; }
     .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.04); -webkit-overflow-scrolling: touch; }
-    .xtable { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1090px; table-layout: fixed; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .xtable { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1180px; table-layout: fixed; font-size: 11px; font-variant-numeric: tabular-nums; }
     .xtable th, .xtable td { border-right: 1px solid #e5eaf2; border-bottom: 1px solid #e5eaf2; padding: 2px 1px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 24px; }
     .xtable td:last-child, .xtable th:last-child { border-right: none; }
     .xtable thead th { background: var(--primary); color: #fff; font-weight: 700; font-size: 11px; border-right-color: #2c4470; border-bottom-color: #2c4470; }
@@ -342,7 +347,16 @@
     .xtable .precol { background: var(--gold-line); color: #3b2a06; font-weight: 800; }
     .xtable td.precol { cursor: pointer; }
     .xtable td.precol:hover { filter: brightness(0.96); }
-    .xtable td.col-day { cursor: pointer; font-size: 11px; color: #1f2937; }
+    .xtable td.col-day { cursor: pointer; font-size: 11px; color: #1f2937; line-height: 1.02; }
+    .xtable td.col-day .cd-h { display: block; }
+    .xtable td.col-day .cd-t { display: block; font-size: 7px; font-weight: 800; letter-spacing: -0.35px; color: #1d4ed8; overflow: hidden; text-overflow: ellipsis; }
+    .xtable td.col-day .cd-t.q-otn { color: #4338ca; }
+    .xtable td.col-day .cd-t.q-am { color: #047857; }
+    .xtable td.col-day .cd-t.q-pm { color: #92400e; }
+    .xtable td.col-day .cd-t.q-leave { color: #9f1239; }
+    .xtable td.col-day .cd-t.k-연차 { color: #047857; }
+    .xtable td.col-day .cd-t.k-조퇴 { color: #92400e; }
+    .xtable td.col-day .cd-t.k-기타 { color: #6d28d9; }
     .xtable td.col-day:hover { background: #e0ecff; }
     .xtable td.col-day.zero { color: #94a3b8; }
     .xtable td.col-day.p-M { background: #f5f9ff; }
@@ -457,6 +471,29 @@
       padding: 8px 13px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .time-chip.on, .kind-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .quick-types { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .qt-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 11px;
+      padding: 9px 1px 8px; font-size: 12.5px; font-weight: 800; line-height: 1.1; cursor: pointer;
+      min-height: 50px; white-space: nowrap; font-family: inherit;
+    }
+    .qt-btn small { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .qt-btn.q-otm { border-color: #93c5fd; }
+    .qt-btn.q-otm.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .qt-btn.q-otn { border-color: #a5b4fc; }
+    .qt-btn.q-otn.on { background: #4338ca; border-color: #4338ca; color: #fff; }
+    .qt-btn.q-am { border-color: #6ee7b7; }
+    .qt-btn.q-am.on { background: #047857; border-color: #047857; color: #fff; }
+    .qt-btn.q-pm { border-color: #fcd34d; }
+    .qt-btn.q-pm.on { background: #b45309; border-color: #b45309; color: #fff; }
+    .qt-btn.q-leave { border-color: #fda4af; }
+    .qt-btn.q-leave.on { background: #9f1239; border-color: #9f1239; color: #fff; }
+    .qt-btn.on small { color: rgba(255,255,255,0.92); }
+    .memo-toggle {
+      align-self: flex-start; margin-top: 10px; border: 1px dashed #cbd5e1; background: #fff;
+      color: var(--muted); font-size: 11.5px; font-weight: 700; border-radius: 9px; padding: 6px 10px; cursor: pointer;
+    }
     .hours-direct {
       display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 11.5px; color: #475569;
       background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: 11px; padding: 8px 10px; font-weight: 700;
@@ -636,6 +673,28 @@
   const TEAM_OFFSETS = { 1: 1, 2: 3, 3: 7, 4: 5 };
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const KINDS = ['', '대근', '조퇴', '연차', '기타'];
+  /* 빠른 유형 — 기존 shift_overrides.kind CHECK('', '대근', '조퇴', '연차', '기타') 와 호환되도록
+     kind 에는 허용값(대근/연차)을 저장하고, 유형 라벨은 memo 앞부분에 '대근(M) | 실제 메모' 형식으로 보관합니다. */
+  const QUICK_TYPES = [
+    { id: 'otM', label: '대근(M)', hours: 12, kind: '대근', cls: 'q-otm' },
+    { id: 'otN', label: '대근(N)', hours: 12, kind: '대근', cls: 'q-otn' },
+    { id: 'am', label: '전반차', hours: 4, kind: '연차', cls: 'q-am' },
+    { id: 'pm', label: '후반차', hours: 4, kind: '연차', cls: 'q-pm' },
+    { id: 'leave', label: '휴가', hours: 0, kind: '연차', cls: 'q-leave' }
+  ];
+  function quickTypeById(id) { return QUICK_TYPES.find(q => q.id === id) || null; }
+  function parseQuickMemo(memo) {
+    const s = String(memo || '');
+    for (const q of QUICK_TYPES) {
+      if (s === q.label) return { qt: q, memo: '' };
+      if (s.startsWith(q.label + ' | ')) return { qt: q, memo: s.slice(q.label.length + 3) };
+    }
+    return { qt: null, memo: s };
+  }
+  function encodeMemo(quickType, memo) {
+    const m = String(memo || '').trim();
+    return quickType ? (quickType + (m ? ' | ' + m : '')) : m;
+  }
   const LIMIT = 64;
   const MAX_HOURS = 80; // 게이지 눈금 최대
 
@@ -786,12 +845,19 @@
     const ov = ovMap ? ovMap[memberId + '|' + dateKey] : null;
     const letter = patternLetterFor(team, dateKey);
     const def = PATTERN_HOURS[letter];
+    const kind = ov ? (ov.kind || '') : '';
+    const rawMemo = ov ? (ov.memo || '') : '';
+    const pq = parseQuickMemo(rawMemo);
+    const quickType = pq.qt ? pq.qt.label : '';
+    const typeLabel = pq.qt ? pq.qt.label : kind;
+    const typeCls = pq.qt ? pq.qt.cls : (kind ? 'k-' + kind : '');
     return {
       date: dateKey, letter, defaultHours: def,
       hours: ov ? Number(ov.hours) : def,
       isOverride: !!ov,
-      kind: ov ? (ov.kind || '') : '',
-      memo: ov ? (ov.memo || '') : ''
+      kind, memo: rawMemo,
+      quickType, typeLabel, typeCls,
+      userMemo: pq.qt ? pq.memo : rawMemo
     };
   }
 
@@ -1125,9 +1191,12 @@
      4. 수정 · 이력 · API
      ============================================================ */
   function describeDay(hours, kind, memo) {
+    const pq = parseQuickMemo(memo);
+    const t = pq.qt ? pq.qt.label : (kind || '');
+    const m = pq.qt ? pq.memo : String(memo || '');
     let s = fmtNum(hours) + 'h';
-    if (kind) s += ' ' + kind;
-    if (memo) s += ' · ' + memo;
+    if (t) s += ' ' + t;
+    if (m) s += ' · ' + m;
     return s;
   }
   function localTempId() { return 't' + Date.now() + Math.floor(Math.random() * 1000); }
@@ -1423,7 +1492,7 @@
     const testPrefix = opts.testPrefix || 'day-cell';
     const compact = !!opts.compact;
     const today = todayKey();
-    let html = '<div class="cal-grid' + (compact ? ' compact' : '') + '">';
+    let html = '<div class="cal-grid' + (compact ? ' compact' : '') + '"' + (opts.testId ? ' data-testid="' + esc(opts.testId) + '"' : '') + '>';
     html += WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
     meta.weeks.forEach(w => {
       for (let i = 0; i < 7; i++) {
@@ -1440,13 +1509,14 @@
         if (isToday) cls += ' today';
         if (info.isOverride) cls += ' override';
         if (compact) cls += ' compact';
-        const badge = info.kind || (info.memo ? '메모' : (info.isOverride ? '수정' : ''));
-        const aria = Number(dk.slice(5, 7)) + '월 ' + dayNum + '일 (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(letter) + ' · ' + fmtNum(info.hours) + 'h' + (info.kind ? ' · ' + info.kind : '') + (info.memo ? ' · ' + info.memo : '');
-        html += '<button class="' + cls + '" data-act="day-open" data-member="' + esc(calc.memberId) + '" data-date="' + dk + '"' +
+        const badge = info.typeLabel || (info.userMemo ? '메모' : (info.isOverride ? '수정' : ''));
+        const badgeCls = info.typeCls ? ' ' + info.typeCls : '';
+        const aria = Number(dk.slice(5, 7)) + '월 ' + dayNum + '일 (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(letter) + ' · ' + fmtNum(info.hours) + 'h' + (info.typeLabel ? ' · ' + info.typeLabel : '') + (info.userMemo ? ' · ' + info.userMemo : '');
+        html += '<button class="' + cls + '" data-act="day-open" data-member="' + esc(calc.memberId) + '" data-date="' + dk + '" data-type="' + esc(info.typeLabel) + '"' +
           ' data-testid="' + esc(testPrefix) + '-' + (opts.testName ? esc(opts.testName) + '-' : '') + dk + '" data-hours="' + fmtNum(info.hours) + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
           '<span class="cc-top"><span class="cc-d">' + dayNum + '</span><span class="cc-tag">' + letter + '</span></span>' +
           '<span class="cc-hours">' + fmtNum(info.hours) + '<i>h</i></span>' +
-          (badge ? '<span class="cc-badge' + (info.kind ? ' k-' + esc(info.kind) : '') + '">' + esc(badge) + '</span>' : '') +
+          (badge ? '<span class="cc-badge' + badgeCls + '">' + esc(badge) + '</span>' : '') +
           '</button>';
       }
     });
@@ -1613,9 +1683,10 @@
         '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
         '<span class="lg-chip p-N">N 야간 · 12h</span>' +
         '<span class="lg-chip p-O">O 오프 · 휴무 0h</span>' +
-        '<span class="lg-chip ov">노란 테두리 = 예외(대근·수정)</span>' +
+        '<span class="lg-chip ov">노란 테두리 = 예외(대근·반차·휴가·수정)</span>' +
+        '<span class="lg-chip">↔ 좌우로 밀어 달 이동</span>' +
       '</div>' +
-      calendarHtml(calc, meta, { testPrefix: 'day-cell' }) +
+      calendarHtml(calc, meta, { testPrefix: 'day-cell', testId: 'home-cal-grid' }) +
       '<div class="table-hint">' + PATTERN_LEGEND + '</div>' +
       '</div>';
 
@@ -1812,7 +1883,8 @@
           const info = calc.dayMap[dk];
           const cls = 'col-day p-' + info.letter + (info.isOverride ? ' ov' : '') + (info.hours === 0 ? ' zero' : '');
           const tip = ' title="' + esc(shortMD(dk) + ' (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(info.letter) + (info.isOverride || info.kind || info.memo ? ' · 현재 ' + describeDay(info.hours, info.kind, info.memo) : '')) + '"';
-          memBody += '<td class="' + cls + '" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '" data-testid="cell-' + esc(m.name) + '-' + d + '" data-hours="' + fmtNum(info.hours) + '"' + tip + '>' + fmtNum(info.hours) + '</td>';
+          const typeTxt = info.typeLabel ? '<span class="cd-t ' + esc(info.typeCls) + '">' + esc(info.typeLabel) + '</span>' : '';
+          memBody += '<td class="' + cls + '" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '" data-testid="cell-' + esc(m.name) + '-' + d + '" data-hours="' + fmtNum(info.hours) + '" data-type="' + esc(info.typeLabel) + '"' + tip + '>' + '<span class="cd-h">' + fmtNum(info.hours) + '</span>' + typeTxt + '</td>';
         });
         calc.weeks.forEach(w => {
           const st = statusOf(w.total);
@@ -1862,7 +1934,24 @@
       row.push(calc.status === 'over' ? '초과' : calc.status === 'warn' ? '주의(64h 한도)' : '정상');
       rows.push(row);
     });
-    return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    let out = rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    // 빠른 유형(대근(M)·대근(N)·전반차·후반차·휴가)이 저장된 날짜는 아래에 유형 상세를 덧붙입니다.
+    const typed = [];
+    members.forEach(m => {
+      const calc = computeMemberMonth(m, meta);
+      for (let d = 1; d <= meta.lastDay; d++) {
+        const dk = base + pad2(d);
+        const info = calc.dayMap[dk];
+        if (info && info.isOverride && info.quickType) {
+          typed.push([m.team + '조', m.name, dk, fmtNum(info.hours), info.quickType, info.userMemo]);
+        }
+      }
+    });
+    if (typed.length) {
+      out += '\r\n' + ['조', '이름', '날짜', '시간', '유형', '메모'].map(csvCell).join(',') + '\r\n' +
+        typed.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    }
+    return out;
   }
   function downloadCsv() {
     const tf = effectiveTeamFilter();
@@ -2137,8 +2226,13 @@
     document.getElementById('sheet').innerHTML = html;
     document.getElementById('sheetBackdrop').classList.add('open');
     document.body.classList.add('sheet-open');
+    bindSheetInputs();
+  }
+  function bindSheetInputs() {
     const inp = document.getElementById('draftHoursInput');
     if (inp) inp.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.hours = inp.value; syncDraftChips(); } });
+    const memoInp = document.getElementById('draftMemoInput');
+    if (memoInp) memoInp.addEventListener('input', () => { if (state.dayDraft) state.dayDraft.memo = memoInp.value; });
   }
   function closeSheet() {
     document.getElementById('sheetBackdrop').classList.remove('open');
@@ -2151,13 +2245,21 @@
     const val = Number(state.dayDraft.hours);
     document.querySelectorAll('#sheet .time-chip').forEach(c => c.classList.toggle('on', Number(c.dataset.value) === val));
   }
+  function rerenderDaySheet() {
+    if (!state.dayDraft) return;
+    document.getElementById('sheet').innerHTML = daySheetHtml();
+    bindSheetInputs();
+    syncDraftChips();
+  }
 
   function openDaySheet(memberId, dateKey) {
     const m = memberById(memberId);
     if (!m) return;
-    const meta = getMonthMeta(state.viewYear, state.viewMonth);
     const info = effectiveInfoFor(m.team, dateKey, m.id, state.overrides);
-    state.dayDraft = { memberId, dateKey, hours: info.hours, kind: info.kind, memo: info.memo };
+    state.dayDraft = {
+      memberId, dateKey, hours: info.hours, kind: info.kind, memo: info.userMemo,
+      quickType: info.quickType, memoOpen: !!info.userMemo, manualKind: false
+    };
     openSheet(daySheetHtml());
   }
   function daySheetHtml() {
@@ -2167,27 +2269,39 @@
     const def = PATTERN_HOURS[letter];
     const wd = WEEKDAYS[weekdayOf(d.dateKey)];
     const ov = state.overrides[m.id + '|' + d.dateKey];
-    const chips = [0, 8, 10, 12, 16];
+    const chips = [0, 4, 8, 10, 12, 16];
+    const curHours = Number(d.hours);
+    const showReset = !!ov || !!d.quickType || !!d.kind || curHours !== def || !!String(d.memo || '').trim();
+    const quickBtns = QUICK_TYPES.map(q =>
+      '<button type="button" class="qt-btn ' + q.cls + (d.quickType === q.label ? ' on' : '') + '" data-act="draft-quick" data-quick="' + q.id + '" data-testid="qt-' + q.id + '" aria-pressed="' + (d.quickType === q.label ? 'true' : 'false') + '">' +
+        '<span>' + esc(q.label) + '</span><small>' + q.hours + 'h</small></button>'
+    ).join('');
+    const memoOpen = d.memoOpen || !!String(d.memo || '').trim();
+    const memoField = memoOpen
+      ? '<div class="field"><label for="draftMemoInput">메모 (선택)</label>' +
+        '<input id="draftMemoInput" type="text" maxlength="80" placeholder="예: 승강기 점검, 오전 교육" value="' + esc(d.memo) + '" data-testid="day-memo-input" /></div>'
+      : '<button type="button" class="memo-toggle" data-act="draft-memo-toggle" data-testid="day-memo-toggle">✏️ 메모 추가 (선택)</button>';
     return '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div>' +
         '<div class="sheet-title">' + esc(m.name) + ' <span class="team-mini t' + m.team + '">' + m.team + '조</span></div>' +
         '<div class="sheet-sub">' + Number(d.dateKey.slice(5, 7)) + '월 ' + Number(d.dateKey.slice(8, 10)) + '일 (' + wd + ') · 기본 ' + patternFull(letter) + (ov ? ' · <b style="color:#b45309">예외 저장됨</b>' : '') + '</div>' +
-      '</div><button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button></div>' +
+      '</div><button class="sheet-x" data-act="sheet-close" data-testid="sheet-close" aria-label="닫기">✕</button></div>' +
+      '<div class="field"><label>빠른 유형 <span style="font-weight:600">— 누르면 유형과 기본 시간이 바로 채워져요</span></label>' +
+        '<div class="quick-types">' + quickBtns + '</div>' +
+      '</div>' +
       '<div class="field"><label>근무 시간</label>' +
         '<div class="chip-row">' + chips.map(v => '<button class="time-chip' + (Number(d.hours) === v ? ' on' : '') + '" data-act="draft-hours" data-value="' + v + '" data-testid="chip-' + v + 'h">' + v + 'h</button>').join('') + '</div>' +
         '<div class="hours-direct"><label for="draftHoursInput">n시간 직접 입력</label><input id="draftHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(d.hours) + '" data-testid="day-hours-input" aria-label="근무 시간 직접 입력" /><b>h</b><small>0~24 · 정수·소수점 0.5 단위 모두 가능<br/>예: 4.5, 6.5, 8, 16</small></div>' +
       '</div>' +
-      '<div class="field"><label>구분</label>' +
-        '<div class="chip-row">' + KINDS.map(k => '<button class="kind-chip' + (d.kind === k ? ' on' : '') + '" data-act="draft-kind" data-kind="' + k + '" data-testid="kind-' + (k || '기본') + '">' + (k || '기본') + '</button>').join('') + '</div>' +
+      '<div class="field"><label>구분 (조퇴·기타 등)</label>' +
+        '<div class="chip-row">' + KINDS.map(k => '<button class="kind-chip' + (d.kind === k && !d.quickType && (k !== '' || d.manualKind) ? ' on' : '') + '" data-act="draft-kind" data-kind="' + k + '" data-testid="kind-' + (k || '기본') + '">' + (k || '기본') + '</button>').join('') + '</div>' +
       '</div>' +
-      '<div class="field"><label>메모 (선택)</label>' +
-        '<input id="draftMemoInput" type="text" maxlength="80" placeholder="예: 대근, 조퇴, 승강기 점검" value="' + esc(d.memo) + '" data-testid="day-memo-input" />' +
-      '</div>' +
+      memoField +
       '<div class="sheet-actions">' +
-        (ov ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본값으로</button>' : '') +
+        (showReset ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본 근무로 되돌리기</button>' : '') +
         '<button class="btn-primary" data-act="day-save" data-testid="day-save">저장</button>' +
       '</div>' +
-      '<div class="sheet-note">기본값(기본 사이클 시간 · 구분 기본 · 메모 없음)으로 저장하면 예외가 삭제됩니다.</div>';
+      '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(대근 12h · 반차 4h · 휴가 0h). 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
   }
   async function saveDaySheet() {
     const d = state.dayDraft; if (!d) return;
@@ -2196,13 +2310,14 @@
     if (!isFinite(hours)) hours = 0;
     hours = clampHours(hours);
     const memoEl = document.getElementById('draftMemoInput');
-    const memo = (memoEl ? memoEl.value : '').trim();
+    const userMemo = (memoEl ? memoEl.value : (d.memo || '')).trim();
+    const memo = encodeMemo(d.quickType, userMemo);
     const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: d.kind, memo }, {});
     if (ok) {
       const m = memberById(d.memberId);
       closeSheet();
       render();
-      toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' 근무시간을 저장했습니다.');
+      toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + (d.quickType ? ' ' + d.quickType : '') + ' 저장했습니다.');
     }
   }
   async function resetDaySheet() {
@@ -2268,6 +2383,41 @@
     state.expandedMemberId = null;
     render();
   }
+  /* 달력 좌우 터치 스와이프로 달 이동 — 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달.
+     세로 스크롤·날짜 탭과 충돌하지 않도록 수평 임계값(abs(dx) >= 48 && abs(dx) > abs(dy) * 1.4)을 둡니다. */
+  let calSwipe = null;
+  let lastCalSwipeAt = 0;
+  function onCalTouchStart(e) {
+    if (state.tab !== 'home') return;
+    if (document.getElementById('sheetBackdrop').classList.contains('open')) return;
+    if (!e.touches || !e.touches[0]) return;
+    if (!e.target || !e.target.closest || !e.target.closest('[data-testid="home-calendar"]')) return;
+    const p = e.touches[0];
+    calSwipe = { x: p.clientX, y: p.clientY, horizontal: null };
+  }
+  function onCalTouchMove(e) {
+    if (!calSwipe || !e.touches || !e.touches[0]) return;
+    const p = e.touches[0];
+    const dx = p.clientX - calSwipe.x, dy = p.clientY - calSwipe.y;
+    if (calSwipe.horizontal === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      calSwipe.horizontal = Math.abs(dx) >= Math.abs(dy) * 1.1;
+    }
+    if (calSwipe.horizontal && Math.abs(dx) > 10 && e.cancelable) e.preventDefault();
+  }
+  function onCalTouchEnd(e) {
+    if (!calSwipe) return;
+    const sw = calSwipe; calSwipe = null;
+    const p = (e.changedTouches && e.changedTouches[0]) || null;
+    if (!p) return;
+    const dx = p.clientX - sw.x, dy = p.clientY - sw.y;
+    const horiz = Math.abs(dx) >= 12 && Math.abs(dx) > Math.abs(dy) * 1.4;
+    if (horiz) lastCalSwipeAt = Date.now();
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      changeMonth(dx < 0 ? 1 : -1);
+      toast((dx < 0 ? '다음 달' : '이전 달') + ' · ' + state.viewYear + '년 ' + state.viewMonth + '월', 'info', 1200);
+    }
+  }
   function goTodayMonth() {
     const d = new Date();
     state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth() + 1;
@@ -2323,6 +2473,7 @@
 
   function onClick(e) {
     if (e.target && e.target.id === 'sheetBackdrop') { closeSheet(); return; }
+    if (Date.now() - lastCalSwipeAt < 200) return;
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const act = el.getAttribute('data-act');
@@ -2350,9 +2501,25 @@
           const inp = document.getElementById('draftHoursInput'); if (inp) inp.value = state.dayDraft.hours;
           syncDraftChips();
         } break;
+      case 'draft-quick': if (state.dayDraft) {
+          const q = quickTypeById(el.getAttribute('data-quick'));
+          if (!q) break;
+          state.dayDraft.quickType = q.label;
+          state.dayDraft.kind = q.kind;
+          state.dayDraft.manualKind = false;
+          state.dayDraft.hours = q.hours;
+          rerenderDaySheet();
+        } break;
+      case 'draft-memo-toggle': if (state.dayDraft) {
+          state.dayDraft.memoOpen = true;
+          rerenderDaySheet();
+          const mi = document.getElementById('draftMemoInput'); if (mi) { try { mi.focus(); } catch (er) {} }
+        } break;
       case 'draft-kind': if (state.dayDraft) {
           state.dayDraft.kind = el.getAttribute('data-kind') || '';
-          document.querySelectorAll('#sheet .kind-chip').forEach(c => c.classList.toggle('on', (c.getAttribute('data-kind') || '') === state.dayDraft.kind));
+          state.dayDraft.quickType = '';
+          state.dayDraft.manualKind = true;
+          rerenderDaySheet();
         } break;
       case 'day-save': saveDaySheet(); break;
       case 'day-reset': resetDaySheet(); break;
@@ -2450,6 +2617,13 @@
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('keydown', onKeydown);
+    const appEl = document.getElementById('app');
+    if (appEl) {
+      appEl.addEventListener('touchstart', onCalTouchStart, { passive: true });
+      appEl.addEventListener('touchmove', onCalTouchMove, { passive: false });
+      appEl.addEventListener('touchend', onCalTouchEnd, { passive: true });
+      appEl.addEventListener('touchcancel', () => { calSwipe = null; }, { passive: true });
+    }
     window.addEventListener('resize', () => { clearTimeout(window.__rsz); window.__rsz = setTimeout(onResize, 120); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) backgroundSync('visible'); });
     window.addEventListener('focus', () => backgroundSync('focus'));
@@ -2482,10 +2656,11 @@
   }
 
   window.SHIFT = {
-    ANCHOR, PATTERN, TEAM_OFFSETS, WEEKDAYS, KINDS, SEED_MEMBERS, LIMIT, PATTERN_NAMES,
+    ANCHOR, PATTERN, TEAM_OFFSETS, WEEKDAYS, KINDS, QUICK_TYPES, SEED_MEMBERS, LIMIT, PATTERN_NAMES,
     pad2, addDaysKey, dayDiff, weekdayOf, todayKey, getMonthMeta, clampExtraHours,
     patternLetterFor, defaultHoursFor, effectiveInfoFor, computeMemberMonth,
     computeSimulation, statusOf, statusLabel, statusLong, clampHours, fmtNum,
+    parseQuickMemo, encodeMemo, quickTypeById, describeDay,
     buildCsv, snapshot: () => JSON.parse(JSON.stringify({
       members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
       user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
