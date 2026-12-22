@@ -2771,21 +2771,31 @@
         rows.members.push({ member: m, info: inf, leaveRow: leaveBy[m.id] || null, absent: isTeamRosterAbsent(inf), half: isTeamHalfLeaveInfo(inf) });
         seen[m.id] = true;
       });
-      // 1) 휴가·반차 대근자 투입 (그 근무조의 휴가자에게 매칭된 대근자)
+      // 휴가·반차 칩에 '대근: ○○○'로 이미 표시되는 대근자는 별도 파란 대근 칩을 중복 렌더하지 않기 위해 표시합니다.
+      const shownSubIds = {}, shownSubNames = {};
+      rows.members.forEach(x => {
+        if (!(x.absent || x.half) || !x.leaveRow) return;
+        const lr = x.leaveRow;
+        if (lr.sub) shownSubIds[lr.sub.id] = true;
+        const sn = (lr.sub && lr.sub.name) || lr.subName || '';
+        if (sn) shownSubNames[sn] = true;
+      });
+      const alreadyShown = m => !!shownSubIds[m.id] || !!shownSubNames[m.name];
+      // 1) 휴가·반차 대근자 투입 (그 근무조의 휴가자에게 매칭된 대근자) — 휴가/반차 칩에 이름이 이미 보이므로 dup
       day.leaveRows.forEach(r => {
         if (!r.sub || Number(r.member.team) !== Number(team)) return;
         if (seen[r.sub.id]) return;
         seen[r.sub.id] = true;
-        rows.extras.push({ member: r.sub, info: day.infos[r.sub.id], from: r.member.name, kind: 'sub' });
+        rows.extras.push({ member: r.sub, info: day.infos[r.sub.id], from: r.member.name, kind: 'sub', dup: alreadyShown(r.sub) });
       });
-      // 2) 다른 조 사람이 단독 대근(M/N)으로 그 근무조에 투입된 경우
+      // 2) 다른 조 사람이 단독 대근(M/N)으로 그 근무조에 투입된 경우 — 휴가/반차 칩에 이름이 없으면(dup=false) 별도 파란 칩 유지
       day.soloRows.forEach(r => {
         if (!isTeamOvertimeInfo(r.info)) return;
         if (Number(r.member.team) === Number(team)) return;
         if (teamOtShiftLetter(r, dk) !== letter) return;
         if (seen[r.member.id]) return;
         seen[r.member.id] = true;
-        rows.extras.push({ member: r.member, info: r.info, from: r.originName || '', kind: 'ot' });
+        rows.extras.push({ member: r.member, info: r.info, from: r.originName || '', kind: 'ot', dup: alreadyShown(r.member) });
       });
       return rows;
     };
@@ -2797,7 +2807,8 @@
     const label = letter === 'M' ? '모닝' : '야간';
     const teamCount = model.members.length;
     const workCount = model.members.filter(x => !x.absent).length;
-    const exCount = model.extras.length;
+    const exCount = model.extras.length; // 집계('실제 근무 N명 + 대근 M명')는 중복 칩 제거 후에도 그대로 유지
+    const visibleExtras = model.extras.filter(x => !x.dup);
     const chipTxt = label + ' ' + (team ? team + '조' : '-') + ' · ' + teamCount + '명';
     const subTxt = '실제 근무 ' + workCount + '명' + (exCount ? ' + 대근 ' + exCount + '명' : '');
     const chipHtml = model.members.map(x => {
@@ -2816,7 +2827,7 @@
       const tag = x.info && x.info.isOverride ? teamShortTag(x.info) : '';
       return '<button type="button" class="tc-mem' + (tag ? ' ov' : '') + '" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name) + ' 휴가·대근 입력">' + esc(m.name) + (tag ? '<i>' + esc(tag) + '</i>' : '') + '</button>';
     }).join('');
-    const extraHtml = model.extras.map(x => {
+    const extraHtml = visibleExtras.map(x => {
       const m = x.member;
       const tag = x.kind === 'sub' ? '대근' : teamShortOtLabel(x.info.quickType);
       return '<button type="button" class="tc-mem tr-sub-in" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-roster-' + letter.toLowerCase() + '-sub-' + esc(m.name) + '" title="' + esc(m.name + ' 대근 투입' + (x.from ? ' · ' + x.from + ' 대신' : '')) + '">' +
