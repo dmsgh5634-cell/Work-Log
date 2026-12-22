@@ -7,7 +7,7 @@
 
 -- 1) 앱 설정 (공용 입장 비밀번호 해시 등)
 --    * 비밀번호는 평문이 아니라 SHA-256 해시값만 저장합니다.
---    * share_password_hash 기본값은 '1234'의 SHA-256 해시입니다.
+--    * share_password_hash 기본값은 초기 공용 입장 코드의 SHA-256 해시입니다.
 create table if not exists public.app_config (
   key text primary key,
   value text not null default '',
@@ -15,8 +15,10 @@ create table if not exists public.app_config (
   updated_by text not null default ''
 );
 
+--    * 이미 app_config 행이 있는 기존 프로젝트에서는 do nothing 으로 기존 값을 덮어쓰지 않습니다
+--      (앱 설정 탭에서 바꾼 비밀번호 보존). 초기 해시는 빈 프로젝트에서 최초 실행할 때 들어갑니다.
 insert into public.app_config (key, value) values
-  ('share_password_hash', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4')
+  ('share_password_hash', '0930901f3ec11b7af160614b25ab3412b29f3f6ca44332e82a29ba23e2b67fe3')
 on conflict (key) do nothing;
 
 -- 2) 인원 (조별 명단)
