@@ -490,6 +490,23 @@
     .qt-btn.q-leave { border-color: #fda4af; }
     .qt-btn.q-leave.on { background: #9f1239; border-color: #9f1239; color: #fff; }
     .qt-btn.on small { color: rgba(255,255,255,0.92); }
+    .sub-field { background: #f8fafc; border: 1px solid #dbe3ee; border-radius: 12px; padding: 9px 10px 10px; }
+    .sub-select {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 9px;
+      font-size: 13px; font-weight: 700; font-family: inherit; color: var(--text); background: #fff;
+    }
+    .sub-guide { font-size: 11px; font-weight: 700; color: #b45309; margin: 0 0 6px; line-height: 1.4; }
+    .sub-type-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 11.5px; font-weight: 800; color: #475569; }
+    .sub-type-row select {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 6px 8px; font-size: 12.5px; font-weight: 800;
+      font-family: inherit; color: var(--text); background: #fff;
+    }
+    .sub-selected { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.45; word-break: keep-all; }
+    .sub-selected .team-mini { margin: 0 2px; }
+    .sub-hours-row { margin-top: 7px; }
+    .sub-week { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.4; word-break: keep-all; }
+    .sub-warn { color: #b45309; }
+    .sub-hint { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; word-break: keep-all; }
     .memo-toggle {
       align-self: flex-start; margin-top: 10px; border: 1px dashed #cbd5e1; background: #fff;
       color: var(--muted); font-size: 11.5px; font-weight: 700; border-radius: 9px; padding: 6px 10px; cursor: pointer;
@@ -686,14 +703,79 @@
   function parseQuickMemo(memo) {
     const s = String(memo || '');
     for (const q of QUICK_TYPES) {
-      if (s === q.label) return { qt: q, memo: '' };
-      if (s.startsWith(q.label + ' | ')) return { qt: q, memo: s.slice(q.label.length + 3) };
+      if (s === q.label) return { qt: q, memo: '', subName: '' };
+      if (s.startsWith(q.label + ' | ')) {
+        let rest = s.slice(q.label.length + 3);
+        let subName = '';
+        // 휴가·반차 저장 시 '휴가 | 대근:홍길동 | 추가 메모' 형식으로 대근자 이름을 함께 보관합니다.
+        if (rest.startsWith('대근:')) {
+          const bar = rest.indexOf(' | ');
+          if (bar >= 0) { subName = rest.slice(3, bar).trim(); rest = rest.slice(bar + 3).trim(); }
+          else { subName = rest.slice(3).trim(); rest = ''; }
+        }
+        return { qt: q, memo: rest, subName };
+      }
     }
-    return { qt: null, memo: s };
+    return { qt: null, memo: s, subName: '' };
   }
-  function encodeMemo(quickType, memo) {
+  function encodeMemo(quickType, memo, subName) {
     const m = String(memo || '').trim();
-    return quickType ? (quickType + (m ? ' | ' + m : '')) : m;
+    if (!quickType) return m;
+    const sn = String(subName || '').trim();
+    let out = quickType;
+    if (sn) out += ' | 대근:' + sn;
+    if (m) out += ' | ' + m;
+    return out;
+  }
+  /* 휴가·전반차·후반차·연차 예외를 고를 때 대근자 자동 지정에 쓰는 도우미 */
+  function isLeaveDraft(d) {
+    if (!d) return false;
+    return d.quickType === '전반차' || d.quickType === '후반차' || d.quickType === '휴가' || d.kind === '연차';
+  }
+  function defaultSubHoursFor(d) {
+    return (d && (d.quickType === '전반차' || d.quickType === '후반차')) ? 4 : 12;
+  }
+  /* 그 날 이 사람이 실제로 서는 근무 구분: 대근(M)/대근(N) 예외가 있으면 그 근무, 아니면 기본 사이클 문자(M/N/O) */
+  function dutyLetterOf(member, dateKey) {
+    if (!member) return 'O';
+    const info = effectiveInfoFor(member.team, dateKey, member.id, state.overrides);
+    if (info.quickType === '대근(M)') return 'M';
+    if (info.quickType === '대근(N)') return 'N';
+    return info.letter;
+  }
+  function autoSubTypeFor(member, dateKey) {
+    const l = dutyLetterOf(member, dateKey);
+    return l === 'M' ? '대근(M)' : l === 'N' ? '대근(N)' : '';
+  }
+  function isOffOnDate(member, dateKey) {
+    const info = effectiveInfoFor(member.team, dateKey, member.id, state.overrides);
+    if (!info.isOverride) return info.letter === 'O';
+    if (info.quickType === '휴가' || info.quickType === '전반차' || info.quickType === '후반차' || info.quickType === '대근(M)' || info.quickType === '대근(N)') return false;
+    if (info.kind === '연차') return false;
+    return info.letter === 'O' && Number(info.hours) === 0;
+  }
+  /* 대근자 후보의 이번 주 합계·예상 합계(대근 시간 반영) 계산 */
+  function subWeekProjection(sub, dateKey, subHours) {
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const calc = computeMemberMonth(sub, meta, state.overrides);
+    let weekTotal = 0;
+    for (const w of calc.weeks) {
+      if (w.days.includes(dateKey) || w.preDays.includes(dateKey)) { weekTotal = w.total; break; }
+    }
+    const info = calc.dayMap[dateKey];
+    const dayHours = info ? Number(info.hours) || 0 : 0;
+    const projected = Math.round((weekTotal - dayHours + (Number(subHours) || 0)) * 10) / 10;
+    return { weekTotal, dayHours, projected, over64: projected > 64 };
+  }
+  /* 자동 연결된 대근자만 안전하게 정리: 대근자 예외 메모에 '원근무:<원근무자>'가 있을 때만 기본 근무로 되돌립니다. */
+  async function clearAutoSubFor(owner, dateKey, subMember) {
+    if (!owner || !subMember) return false;
+    const ov = state.overrides[subMember.id + '|' + dateKey];
+    if (!ov) return false;
+    if (String(ov.memo || '').indexOf('원근무:' + owner.name) < 0) return false;
+    const letter = patternLetterFor(subMember.team, dateKey);
+    const def = PATTERN_HOURS[letter];
+    return await saveOverride(subMember.id, dateKey, { hours: def, kind: '', memo: '' }, { note: '자동 대근자 정리 · 원근무 ' + owner.name });
   }
   const LIMIT = 64;
   const MAX_HOURS = 80; // 게이지 눈금 최대
@@ -857,6 +939,7 @@
       isOverride: !!ov,
       kind, memo: rawMemo,
       quickType, typeLabel, typeCls,
+      subName: pq.qt ? (pq.subName || '') : '',
       userMemo: pq.qt ? pq.memo : rawMemo
     };
   }
@@ -1197,6 +1280,7 @@
     const m = pq.qt ? pq.memo : String(memo || '');
     let s = fmtNum(hours) + 'h';
     if (t) s += ' ' + t;
+    if (pq.subName) s += ' · 대근:' + pq.subName;
     if (m) s += ' · ' + m;
     return s;
   }
@@ -2070,7 +2154,7 @@
     let connHtml = '';
     if (state.conn === 'live') {
       connHtml = '<div class="conn-box live" data-testid="conn-box" data-conn="live"><b>🟢 실시간 DB 연결됨</b>' +
-        '<p>새 Supabase 프로젝트(<code>ywtspnwrppcvnrqmiowo</code>)와 연결되어 있습니다. 모든 팀원이 같은 데이터를 보고, 10초마다 자동으로 새로고침합니다.</p></div>';
+        '<p>새 Supabase 프로젝트(<code>ywtspnwrppcvnrqmiowo</code>)와 연결되어 있습니다. 모든 팀원이 같은 데이터를 보고, 5초마다 자동으로 새로고침합니다.</p></div>';
     } else if (state.conn === 'schema_missing') {
       connHtml = '<div class="conn-box warn" data-testid="conn-box" data-conn="schema_missing"><b>🟡 로컬 데모 모드 — Supabase 테이블 없음</b>' +
         '<p>Supabase 주소는 응답하지만 아직 테이블이 없습니다 (<code>' + esc(state.connMsg || 'PGRST205') + '</code>). 지금 수정한 내용은 이 기기의 저장공간(localStorage)에만 저장됩니다.</p>' +
@@ -2234,6 +2318,21 @@
     if (inp) inp.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.hours = inp.value; syncDraftChips(); } });
     const memoInp = document.getElementById('draftMemoInput');
     if (memoInp) memoInp.addEventListener('input', () => { if (state.dayDraft) state.dayDraft.memo = memoInp.value; });
+    const subSel = document.getElementById('draftSubSelect');
+    if (subSel) subSel.addEventListener('change', () => {
+      if (!state.dayDraft) return;
+      state.dayDraft.subId = subSel.value || '';
+      if (state.dayDraft.subId) {
+        const m = memberById(state.dayDraft.memberId);
+        const auto = m ? autoSubTypeFor(m, state.dayDraft.dateKey) : '';
+        if (!auto && !state.dayDraft.subType) state.dayDraft.subType = '대근(M)';
+      }
+      rerenderDaySheet();
+    });
+    const subH = document.getElementById('draftSubHoursInput');
+    if (subH) subH.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.subHours = subH.value; updateSubEcho(); } });
+    const subTypeSel = document.getElementById('draftSubTypeSelect');
+    if (subTypeSel) subTypeSel.addEventListener('change', () => { if (state.dayDraft) { state.dayDraft.subType = subTypeSel.value; updateSubEcho(); } });
   }
   function closeSheet() {
     document.getElementById('sheetBackdrop').classList.remove('open');
@@ -2248,20 +2347,111 @@
   }
   function rerenderDaySheet() {
     if (!state.dayDraft) return;
+    const sh = document.getElementById('sheet');
+    const st = sh ? sh.scrollTop : 0;
     document.getElementById('sheet').innerHTML = daySheetHtml();
     bindSheetInputs();
     syncDraftChips();
+    if (sh) sh.scrollTop = st;
+  }
+  /* 대근자 선택을 바꾸지 않고 시간·유형만 고칠 때 미리보기와 주간 예상 합계를 바로 갱신 */
+  function updateSubEcho() {
+    const d = state.dayDraft; if (!d || !d.subId) return;
+    const m = memberById(d.memberId), sub = memberById(d.subId);
+    if (!m || !sub) return;
+    const hInp = document.getElementById('draftSubHoursInput');
+    let sh = parseFloat(hInp ? hInp.value : d.subHours);
+    if (!isFinite(sh)) sh = defaultSubHoursFor(d);
+    sh = clampHours(sh);
+    d.subHours = sh;
+    const typeSel = document.getElementById('draftSubTypeSelect');
+    if (typeSel && typeSel.value) d.subType = typeSel.value;
+    const eff = autoSubTypeFor(m, d.dateKey) || d.subType || '대근(M)';
+    const pj = subWeekProjection(sub, d.dateKey, sh);
+    const pt = document.getElementById('subPreviewText');
+    if (pt) pt.innerHTML = '<b>' + esc(eff) + ' ' + fmtNum(sh) + 'h</b>';
+    const wt = document.getElementById('subWeekText');
+    if (wt) wt.innerHTML = esc(sub.name) + ' 이번 주 합계 ' + fmtNum(pj.weekTotal) + 'h → 예상 ' + fmtNum(pj.projected) + 'h' + (pj.over64 ? ' <b class="sub-warn">⚠ 64h 초과 주의</b>' : '');
+    const ht = document.getElementById('subHintText');
+    if (ht) ht.textContent = '저장하면 ' + sub.name + ' 님은 ' + shortMD(d.dateKey) + ' ' + eff + ' ' + fmtNum(sh) + 'h로 자동 등록됩니다.';
   }
 
   function openDaySheet(memberId, dateKey) {
     const m = memberById(memberId);
     if (!m) return;
     const info = effectiveInfoFor(m.team, dateKey, m.id, state.overrides);
-    state.dayDraft = {
+    let subId = '', subHours = null, subType = '';
+    if (info.subName) {
+      const sm = state.members.find(x => x.name === info.subName && x.id !== m.id);
+      if (sm) {
+        subId = sm.id;
+        const sov = state.overrides[sm.id + '|' + dateKey];
+        if (sov && String(sov.memo || '').indexOf('원근무:' + m.name) >= 0) {
+          const spq = parseQuickMemo(sov.memo);
+          subType = spq.qt ? spq.qt.label : '';
+          subHours = Number(sov.hours) || 0;
+        }
+      }
+    }
+    const draft = {
       memberId, dateKey, hours: info.hours, kind: info.kind, memo: info.userMemo,
-      quickType: info.quickType, memoOpen: !!info.userMemo, manualKind: false
+      quickType: info.quickType, memoOpen: !!info.userMemo, manualKind: false,
+      subId, subHours, subType
     };
+    if (subHours === null) draft.subHours = defaultSubHoursFor(draft);
+    if (subId && !autoSubTypeFor(m, dateKey) && !draft.subType) draft.subType = '대근(M)';
+    state.dayDraft = draft;
     openSheet(daySheetHtml());
+  }
+  function subSectionHtml(d, m) {
+    if (!isLeaveDraft(d)) return '';
+    const duty = dutyLetterOf(m, d.dateKey);
+    const autoType = duty === 'N' ? '대근(N)' : duty === 'M' ? '대근(M)' : '';
+    const defHours = defaultSubHoursFor(d);
+    let curH = (d.subHours === null || d.subHours === undefined || d.subHours === '') ? defHours : Number(d.subHours);
+    if (!isFinite(curH)) curH = defHours;
+    const offList = [], busyList = [];
+    state.members.forEach(x => {
+      if (!x || x.id === m.id) return;
+      const pj = subWeekProjection(x, d.dateKey, curH);
+      const label = x.team + '조 · ' + x.name + ' · 이번 주 예상 ' + fmtNum(pj.projected) + 'h' + (pj.over64 ? ' ⚠ 64h 초과 주의' : '');
+      const item = { m: x, label };
+      if (isOffOnDate(x, d.dateKey)) offList.push(item); else busyList.push(item);
+    });
+    const opt = it => '<option value="' + esc(it.m.id) + '"' + (d.subId === it.m.id ? ' selected' : '') + '>' + esc(it.label) + '</option>';
+    let html = '<div class="field sub-field" data-testid="sub-section">' +
+      '<label for="draftSubSelect">대근자 지정 (선택) <span style="font-weight:600">— 이날 오프인 인원을 먼저 보여드려요</span></label>';
+    if (!autoType) html += '<div class="sub-guide" data-testid="sub-off-guide">본인 근무가 오프(O)인 날입니다. 대근 유형을 직접 선택하세요.</div>';
+    html += '<select id="draftSubSelect" class="sub-select" data-testid="sub-select" aria-label="대근자 선택">' +
+      '<option value=""' + (!d.subId ? ' selected' : '') + '>대근자 지정 안 함</option>' +
+      '<optgroup label="이날 오프 (' + offList.length + '명)" data-testid="sub-group-off">' + offList.map(opt).join('') + '</optgroup>' +
+      '<optgroup label="다른 조·근무 중 (' + busyList.length + '명)" data-testid="sub-group-busy">' + busyList.map(opt).join('') + '</optgroup>' +
+      '</select>';
+    if (!d.subId) {
+      html += '<div class="sub-hint">대근자를 고르면 이 날 대근 유형·시간이 자동으로 채워지고, 저장할 때 대근자 시간표에 함께 등록됩니다.</div>';
+      return html + '</div>';
+    }
+    const sub = memberById(d.subId);
+    if (!sub) { html += '<div class="sub-hint">선택한 대근자를 명단에서 찾을 수 없습니다. 다시 골라 주세요.</div>'; return html + '</div>'; }
+    const effType = autoType || d.subType || '대근(M)';
+    const pj = subWeekProjection(sub, d.dateKey, curH);
+    if (!autoType) {
+      html += '<div class="sub-type-row"><label for="draftSubTypeSelect">대근 유형 직접 선택</label>' +
+        '<select id="draftSubTypeSelect" data-testid="sub-type-select" aria-label="대근 유형">' +
+        ['대근(M)', '대근(N)'].map(t => '<option value="' + t + '"' + (effType === t ? ' selected' : '') + '>' + t + '</option>').join('') +
+        '</select></div>';
+    }
+    const subOv = state.overrides[sub.id + '|' + d.dateKey];
+    const overwriteNote = (subOv && String(subOv.memo || '').indexOf('원근무:' + m.name) < 0)
+      ? '<div class="sub-hint">기존 예외(' + esc(describeDay(subOv.hours, subOv.kind, subOv.memo)) + ')를 이 대근으로 덮어씁니다.</div>' : '';
+    html += '<div class="sub-selected" data-testid="sub-preview"><b>' + esc(sub.name) + '</b> <span class="team-mini t' + sub.team + '">' + sub.team + '조</span> → <span id="subPreviewText" data-testid="sub-preview-text"><b>' + esc(effType) + ' ' + fmtNum(curH) + 'h</b></span> 자동 등록</div>' +
+      '<div class="hours-direct sub-hours-row"><label for="draftSubHoursInput">대근자 적용 시간</label>' +
+      '<input id="draftSubHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(fmtNum(curH)) + '" data-testid="sub-hours-input" aria-label="대근자 적용 시간" /><b>h</b>' +
+      '<small>기본 ' + defHours + 'h · 0~24 · 0.5 단위 수정 가능</small></div>' +
+      '<div class="sub-week" data-testid="sub-week"><span id="subWeekText">' + esc(sub.name) + ' 이번 주 합계 ' + fmtNum(pj.weekTotal) + 'h → 예상 ' + fmtNum(pj.projected) + 'h' + (pj.over64 ? ' <b class="sub-warn">⚠ 64h 초과 주의</b>' : '') + '</span></div>' +
+      overwriteNote +
+      '<div class="sub-hint" id="subHintText">저장하면 ' + esc(sub.name) + ' 님은 ' + esc(shortMD(d.dateKey)) + ' ' + esc(effType) + ' ' + fmtNum(curH) + 'h로 자동 등록됩니다.</div>';
+    return html + '</div>';
   }
   function daySheetHtml() {
     const d = state.dayDraft; if (!d) return '';
@@ -2272,11 +2462,12 @@
     const ov = state.overrides[m.id + '|' + d.dateKey];
     const chips = [0, 4, 8, 10, 12, 16];
     const curHours = Number(d.hours);
-    const showReset = !!ov || !!d.quickType || !!d.kind || curHours !== def || !!String(d.memo || '').trim();
+    const showReset = !!ov || !!d.quickType || !!d.kind || curHours !== def || !!String(d.memo || '').trim() || (isLeaveDraft(d) && !!d.subId);
     const quickBtns = QUICK_TYPES.map(q =>
       '<button type="button" class="qt-btn ' + q.cls + (d.quickType === q.label ? ' on' : '') + '" data-act="draft-quick" data-quick="' + q.id + '" data-testid="qt-' + q.id + '" aria-pressed="' + (d.quickType === q.label ? 'true' : 'false') + '">' +
         '<span>' + esc(q.label) + '</span><small>' + q.hours + 'h</small></button>'
     ).join('');
+    const subHtml = subSectionHtml(d, m);
     const memoOpen = d.memoOpen || !!String(d.memo || '').trim();
     const memoField = memoOpen
       ? '<div class="field"><label for="draftMemoInput">메모 (선택)</label>' +
@@ -2290,6 +2481,7 @@
       '<div class="field"><label>빠른 유형 <span style="font-weight:600">— 누르면 유형과 기본 시간이 바로 채워져요</span></label>' +
         '<div class="quick-types">' + quickBtns + '</div>' +
       '</div>' +
+      subHtml +
       '<div class="field"><label>근무 시간</label>' +
         '<div class="chip-row">' + chips.map(v => '<button class="time-chip' + (Number(d.hours) === v ? ' on' : '') + '" data-act="draft-hours" data-value="' + v + '" data-testid="chip-' + v + 'h">' + v + 'h</button>').join('') + '</div>' +
         '<div class="hours-direct"><label for="draftHoursInput">n시간 직접 입력</label><input id="draftHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(d.hours) + '" data-testid="day-hours-input" aria-label="근무 시간 직접 입력" /><b>h</b><small>0~24 · 정수·소수점 0.5 단위 모두 가능<br/>예: 4.5, 6.5, 8, 16</small></div>' +
@@ -2302,32 +2494,83 @@
         (showReset ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본 근무로 되돌리기</button>' : '') +
         '<button class="btn-primary" data-act="day-save" data-testid="day-save">저장</button>' +
       '</div>' +
-      '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(대근 12h · 반차 4h · 휴가 0h). 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
+      '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(대근 12h · 반차 4h · 휴가 0h). 휴가·반차·연차에는 대근자를 골라 대근자 시간표에 자동 등록할 수 있습니다. 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
   }
   async function saveDaySheet() {
     const d = state.dayDraft; if (!d) return;
+    const m = memberById(d.memberId); if (!m) return;
     const inp = document.getElementById('draftHoursInput');
     let hours = parseFloat(inp ? inp.value : d.hours);
     if (!isFinite(hours)) hours = 0;
     hours = clampHours(hours);
     const memoEl = document.getElementById('draftMemoInput');
     const userMemo = (memoEl ? memoEl.value : (d.memo || '')).trim();
-    const memo = encodeMemo(d.quickType, userMemo);
-    const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: d.kind, memo }, {});
-    if (ok) {
-      const m = memberById(d.memberId);
-      closeSheet();
-      render();
-      toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + (d.quickType ? ' ' + d.quickType : '') + ' 저장했습니다.');
+    const leave = isLeaveDraft(d);
+
+    // 저장 전 기존 예외에 적힌 자동 연결 대근자 ('대근:<이름>' 토큰)
+    const prevOv = state.overrides[m.id + '|' + d.dateKey];
+    const prevSubName = prevOv ? (parseQuickMemo(prevOv.memo).subName || '') : '';
+    const prevSub = prevSubName ? state.members.find(x => x.name === prevSubName && x.id !== m.id) : null;
+
+    let sub = null, subHours = 0, subType = '';
+    if (leave && d.subId) {
+      sub = memberById(d.subId);
+      if (!sub || sub.id === m.id) sub = null;
     }
+    if (sub) {
+      const shInp = document.getElementById('draftSubHoursInput');
+      let shv = parseFloat(shInp ? shInp.value : d.subHours);
+      if (!isFinite(shv)) shv = defaultSubHoursFor(d);
+      subHours = clampHours(shv);
+      const typeSel = document.getElementById('draftSubTypeSelect');
+      if (typeSel && typeSel.value) d.subType = typeSel.value;
+      subType = autoSubTypeFor(m, d.dateKey) || d.subType || '대근(M)';
+    }
+
+    const ownMemo = encodeMemo(d.quickType, userMemo, sub ? sub.name : '');
+    const ownNote = sub
+      ? ('대근자 ' + sub.name + ' ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록')
+      : (prevSub ? '자동 대근자 ' + prevSub.name + ' 연결 해제' : '');
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: d.kind, memo: ownMemo }, { note: ownNote });
+    if (!ok) return;
+
+    // 대근자를 바꾸거나 해제했으면 기존에 자동 연결된 대근자만 안전하게 기본 근무로 되돌립니다.
+    if (prevSub && (!sub || prevSub.id !== sub.id)) {
+      await clearAutoSubFor(m, d.dateKey, prevSub);
+    }
+
+    let subToast = '';
+    if (sub) {
+      const subMemo = encodeMemo(subType, '원근무:' + m.name);
+      const subOk = await saveOverride(sub.id, d.dateKey, { hours: subHours, kind: '대근', memo: subMemo },
+        { note: '대근자 자동 등록 · 원근무 ' + m.name + ' ' + (d.quickType || '연차') + ' → ' + subType + ' ' + fmtNum(subHours) + 'h' });
+      if (!subOk) {
+        closeSheet(); render();
+        toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' 저장은 됐지만 대근자 등록에 실패했습니다.', 'error');
+        return;
+      }
+      subToast = ' + ' + sub.name + '님 ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록';
+    }
+    const label = d.quickType || (leave ? '연차' : '');
+    closeSheet();
+    render();
+    toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' ' + label + ' 저장' + subToast);
   }
   async function resetDaySheet() {
     const d = state.dayDraft; if (!d) return;
     const m = memberById(d.memberId); if (!m) return;
     const letter = patternLetterFor(m.team, d.dateKey);
     const def = PATTERN_HOURS[letter];
-    const ok = await saveOverride(d.memberId, d.dateKey, { hours: def, kind: '', memo: '' }, {});
-    if (ok) { closeSheet(); render(); toast('기본값으로 되돌렸습니다.'); }
+    const prevOv = state.overrides[m.id + '|' + d.dateKey];
+    const prevSubName = prevOv ? (parseQuickMemo(prevOv.memo).subName || '') : '';
+    const prevSub = prevSubName ? state.members.find(x => x.name === prevSubName && x.id !== m.id) : null;
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours: def, kind: '', memo: '' }, { note: prevSub ? '자동 대근자 ' + prevSub.name + ' 연결 해제' : '' });
+    if (ok) {
+      let cleared = false;
+      if (prevSub) cleared = await clearAutoSubFor(m, d.dateKey, prevSub);
+      closeSheet(); render();
+      toast('기본값으로 되돌렸습니다.' + (cleared ? ' (대근자 ' + prevSub.name + ' 자동 해제)' : ''));
+    }
   }
 
   function openPreMonthModal(memberId) {
@@ -2509,6 +2752,12 @@
           state.dayDraft.kind = q.kind;
           state.dayDraft.manualKind = false;
           state.dayDraft.hours = q.hours;
+          if (isLeaveDraft(state.dayDraft)) {
+            state.dayDraft.subHours = defaultSubHoursFor(state.dayDraft);
+          } else {
+            state.dayDraft.subId = '';
+            state.dayDraft.subType = '';
+          }
           rerenderDaySheet();
         } break;
       case 'draft-memo-toggle': if (state.dayDraft) {
@@ -2520,6 +2769,12 @@
           state.dayDraft.kind = el.getAttribute('data-kind') || '';
           state.dayDraft.quickType = '';
           state.dayDraft.manualKind = true;
+          if (isLeaveDraft(state.dayDraft)) {
+            state.dayDraft.subHours = defaultSubHoursFor(state.dayDraft);
+          } else {
+            state.dayDraft.subId = '';
+            state.dayDraft.subType = '';
+          }
           rerenderDaySheet();
         } break;
       case 'day-save': saveDaySheet(); break;
@@ -2653,7 +2908,7 @@
     if (state.user) closeGate(); else openGate(1);
     render();
     probeConnection(false);
-    setInterval(() => backgroundSync('interval'), 10000);
+    setInterval(() => backgroundSync('interval'), 5000);
   }
 
   window.SHIFT = {
@@ -2662,6 +2917,7 @@
     patternLetterFor, defaultHoursFor, effectiveInfoFor, computeMemberMonth,
     computeSimulation, statusOf, statusLabel, statusLong, clampHours, fmtNum,
     parseQuickMemo, encodeMemo, quickTypeById, describeDay,
+    isLeaveDraft, defaultSubHoursFor, dutyLetterOf, autoSubTypeFor, isOffOnDate, subWeekProjection,
     buildCsv, snapshot: () => JSON.parse(JSON.stringify({
       members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
       user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
