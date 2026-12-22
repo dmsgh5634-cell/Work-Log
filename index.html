@@ -2402,6 +2402,15 @@
     if (!info.quickType && info.kind === '연차') return true;
     return false;
   }
+  /* 반차(전반차·후반차, 8h 근무)는 일부 근무하므로 결근(취소선) 처리하지 않습니다. */
+  function isTeamHalfLeaveInfo(info) {
+    if (!info || !info.isOverride) return false;
+    return info.quickType === '전반차' || info.quickType === '후반차';
+  }
+  /* 오늘 근무인원 취소선·결근(실제 근무 제외)은 전일 휴가(0h)만 해당합니다. */
+  function isTeamRosterAbsent(info) {
+    return isTeamLeaveInfo(info) && !isTeamHalfLeaveInfo(info) && (Number(info.hours) || 0) <= 0;
+  }
   function isTeamOvertimeInfo(info) {
     if (!info || !info.isOverride) return false;
     if (info.quickType === '대근(M)' || info.quickType === '대근(N)' || info.quickType === '전반차 대근' || info.quickType === '후반차 대근') return true;
@@ -2759,7 +2768,7 @@
       const seen = {};
       members.filter(m => Number(m.team) === Number(team)).forEach(m => {
         const inf = day.infos[m.id];
-        rows.members.push({ member: m, info: inf, leaveRow: leaveBy[m.id] || null, absent: isTeamLeaveInfo(inf) });
+        rows.members.push({ member: m, info: inf, leaveRow: leaveBy[m.id] || null, absent: isTeamRosterAbsent(inf), half: isTeamHalfLeaveInfo(inf) });
         seen[m.id] = true;
       });
       // 1) 휴가·반차 대근자 투입 (그 근무조의 휴가자에게 매칭된 대근자)
@@ -2793,13 +2802,16 @@
     const subTxt = '실제 근무 ' + workCount + '명' + (exCount ? ' + 대근 ' + exCount + '명' : '');
     const chipHtml = model.members.map(x => {
       const m = x.member;
-      if (x.absent) {
+      if (x.absent || x.half) {
         const lr = x.leaveRow;
         const lt = teamLeaveTypeLabel(x.info);
         const lc = teamLeaveChipCls(x.info);
         const subTxt2 = lr && lr.sub ? '대근: ' + lr.sub.name : (lr && lr.subName ? '대근: ' + lr.subName + '?' : '대근 미지정');
-        return '<button type="button" class="tc-mem absent" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name + ' ' + lt + ' ' + fmtNum(x.info.hours) + 'h · ' + subTxt2) + '">' +
-          '<s class="tr-strike">' + esc(m.name) + '</s><i class="tr-leave-tag lv-' + lc + '">' + esc(lt) + '</i><em class="tr-sub-name' + (lr && lr.sub ? '' : ' none') + '">' + esc(subTxt2) + '</em></button>';
+        // 전일 휴가(0h)만 취소선 · 반차(전반차·후반차 8h)는 근무하므로 이름 취소선 없이 배지·대근자만 표시합니다.
+        const nameHtml = x.absent ? '<s class="tr-strike">' + esc(m.name) + '</s>' : esc(m.name);
+        const chipCls = x.absent ? 'absent' : 'ov half';
+        return '<button type="button" class="tc-mem ' + chipCls + '" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name + ' ' + lt + ' ' + fmtNum(x.info.hours) + 'h · ' + subTxt2) + '">' +
+          nameHtml + '<i class="tr-leave-tag lv-' + lc + '">' + esc(lt) + '</i><em class="tr-sub-name' + (lr && lr.sub ? '' : ' none') + '">' + esc(subTxt2) + '</em></button>';
       }
       const tag = x.info && x.info.isOverride ? teamShortTag(x.info) : '';
       return '<button type="button" class="tc-mem' + (tag ? ' ov' : '') + '" data-act="team-member-open" data-member="' + esc(m.id) + '" data-date="' + esc(dk) + '" data-testid="team-mem-' + esc(m.name) + '" title="' + esc(m.name) + ' 휴가·대근 입력">' + esc(m.name) + (tag ? '<i>' + esc(tag) + '</i>' : '') + '</button>';
