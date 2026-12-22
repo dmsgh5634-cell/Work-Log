@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16294a" />
+  <title>4조 2교대 근무시간 · 대근 · 64시간 한도 관리</title>
+  <style>
+    :root {
+      --bg: #f1f4f9;
+      --surface: #ffffff;
+      --primary: #16294a;
+      --primary-2: #223a63;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --gold: #a67c37;
+      --gold-bg: #fef3c7;
+      --gold-line: #fde047;
+      --border: #dbe2ee;
+      --line: #e8edf5;
+      --text: #111827;
+      --muted: #6b7280;
+      --subtle: #94a3b8;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ok: #047857;
+      --ok-bg: #d1fae5;
+      --radius: 14px;
+      --nav-h: 62px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+      -webkit-text-size-adjust: 100%;
+    }
+    body.gate-active { overflow: hidden; }
+    body.gate-active header.app-head,
+    body.gate-active main,
+    body.gate-active nav.bottom-nav { display: none !important; }
+    body.sheet-open { overflow: hidden; }
+    button { font-family: inherit; }
+    a { color: var(--accent); }
+
+    /* ---------- 접속 잠금 · 입장 게이트 ---------- */
+    #lockGate {
+      position: fixed; inset: 0; z-index: 90; display: none;
+      align-items: center; justify-content: center; padding: 20px 16px;
+      background: radial-gradient(130% 95% at 50% 0%, #2b4a86 0%, #16294a 55%, #0b1730 100%);
+      overflow-y: auto;
+    }
+    #lockGate.open { display: flex; }
+    .gate-card {
+      width: 100%; max-width: 372px; background: #fff; color: var(--text);
+      border-radius: 18px; padding: 20px 17px 16px; margin: auto;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.38);
+    }
+    .gate-head { text-align: center; margin-bottom: 14px; }
+    .gate-icon { font-size: 30px; line-height: 1; }
+    .gate-title { font-size: 16px; font-weight: 800; letter-spacing: -0.4px; margin-top: 8px; color: var(--primary); }
+    .gate-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; word-break: keep-all; }
+    .gate-pass {
+      width: 100%; text-align: center; letter-spacing: 10px; font-size: 23px; font-weight: 800;
+      padding: 12px 10px 12px 20px; border-radius: 12px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--text); outline: none;
+    }
+    .gate-pass:focus { border-color: var(--accent); background: #fff; }
+    .gate-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0 2px; }
+    .gate-key {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      font-size: 17px; font-weight: 800; padding: 11px 0; border-radius: 11px; cursor: pointer;
+    }
+    .gate-key:active { background: #e2e8f0; }
+    .gate-key.fn { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .gate-err { min-height: 17px; font-size: 11.5px; font-weight: 700; color: var(--danger); margin: 6px 2px 2px; line-height: 1.4; }
+    .gate-step-label { font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+    .gate-note { font-size: 10.5px; color: var(--muted); line-height: 1.5; margin-top: 9px; text-align: center; word-break: keep-all; }
+    .gate-name-list { max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+    .gate-team-title { font-size: 10.5px; font-weight: 800; color: var(--muted); margin: 6px 0 4px; }
+    .gate-name-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+    .gate-name-btn {
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 9px; padding: 8px 4px;
+      font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .gate-name-btn:active { background: #dbeafe; border-color: #93c5fd; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .field > label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .field input, .field select {
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 13.5px;
+      background: #fff; color: var(--text); font-family: inherit; width: 100%;
+    }
+    .btn-full {
+      display: block; width: 100%; padding: 12px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
+      border: none; background: var(--primary); color: #fff; cursor: pointer; margin-top: 8px;
+    }
+    .btn-full:active { background: var(--primary-2); }
+    .btn-full.ghost { background: #f1f5f9; color: #334155; border: 1px solid var(--border); }
+
+    /* ---------- 헤더 · 탭 ---------- */
+    header.app-head { position: sticky; top: 0; z-index: 40; background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    .head-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+    .head-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-ico { font-size: 21px; line-height: 1; }
+    .head-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+    .head-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mode-badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #e5e7eb; white-space: nowrap; }
+    .mode-badge.live { background: #10b981; color: #fff; }
+    .mode-badge.local { background: #f59e0b; color: #1f2937; }
+    .mode-badge.checking { background: rgba(255,255,255,0.2); }
+    .user-chip {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #fff;
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .head-tabs { display: none; }
+    nav.bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 10px rgba(16,24,40,0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bn-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      height: var(--nav-h); border: none; background: transparent; color: #64748b; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .bn-ico { font-size: 19px; line-height: 1; }
+    .bn-btn.on { color: var(--primary); }
+    .bn-btn.on .bn-ico { transform: translateY(-1px); }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 12px 12px 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.04); margin-bottom: 12px;
+    }
+    .card-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 8px; }
+    .card-title .ct-sub { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .small { font-size: 11px; }
+
+    /* ---------- 월 이동 ---------- */
+    .month-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .mnav-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+      font-size: 20px; line-height: 1; color: var(--primary); font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0 0 2px;
+    }
+    .mnav-btn:active { background: #e2e8f0; }
+    .mnav-label { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; min-width: 112px; text-align: center; }
+    .mnav-today {
+      margin-left: auto; border: 1px solid #bfdbfe; background: var(--accent-soft); color: var(--accent);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
+    /* ---------- 배지 · 상태 ---------- */
+    .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.2; }
+    .st-normal { color: var(--ok); background: var(--ok-bg); }
+    .st-warn { color: #92400e; background: var(--warn-bg); }
+    .st-over { color: #b91c1c; background: var(--danger-bg); }
+    .st-text-normal { color: var(--ok); }
+    .st-text-warn { color: var(--warn); }
+    .st-text-over { color: var(--danger); }
+
+    /* ---------- 홈 ---------- */
+    .demo-banner {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px;
+      padding: 9px 11px; font-size: 11.5px; line-height: 1.5; margin-bottom: 10px; word-break: keep-all;
+    }
+    .demo-banner button {
+      border: none; background: #b45309; color: #fff; font-size: 11px; font-weight: 700;
+      padding: 4px 8px; border-radius: 8px; cursor: pointer; margin-left: 2px;
+    }
+    .me-row { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+    .me-name { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .team-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 7px; white-space: nowrap; }
+    .t1 { background: #dbeafe; color: #1d4ed8; }
+    .t2 { background: #d1fae5; color: #047857; }
+    .t3 { background: #fef3c7; color: #92400e; }
+    .t4 { background: #ede9fe; color: #6d28d9; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { border: 1px solid var(--line); background: #f8fafc; border-radius: 12px; padding: 9px 10px; min-width: 0; }
+    .stat-label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .stat-val i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+    .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+    .gauge { margin-top: 11px; }
+    .gauge-track {
+      position: relative; height: 14px; border-radius: 999px; overflow: hidden;
+      background: linear-gradient(90deg, #d1fae5 0%, #d1fae5 75%, #fef3c7 75%, #fef3c7 80%, #fee2e2 80%, #fee2e2 100%);
+    }
+    .gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width 0.3s; }
+    .gauge-fill.normal { background: #10b981; }
+    .gauge-fill.warn { background: #f59e0b; }
+    .gauge-fill.over { background: #ef4444; }
+    .gauge-limit { position: absolute; left: 80%; top: 0; bottom: 0; width: 2px; background: #0f172a; z-index: 2; }
+    .gauge-labels { position: relative; height: 15px; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+    .gauge-labels span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+    .gauge-labels span:first-child { transform: none; left: 0 !important; }
+    .gauge-labels span:last-child { transform: translateX(-100%); }
+    .gauge-note { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+    .week-list { display: flex; flex-direction: column; gap: 5px; }
+    .week-row {
+      display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line);
+      border-radius: 10px; background: #fbfcfe;
+    }
+    .week-row.cur { border-color: #93c5fd; background: var(--accent-soft); }
+    .wr-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; flex: 1 1 auto; }
+    .wr-left b { font-size: 12.5px; font-weight: 800; }
+    .wr-range { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+    .pill-cur { font-size: 9px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+    .wr-pre { font-size: 9.5px; font-weight: 700; color: #854d0e; background: var(--gold-bg); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+    .wr-bar { width: 54px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex-shrink: 0; display: none; }
+    .wr-bar i { display: block; height: 100%; border-radius: 999px; background: #94a3b8; }
+    .wr-right { display: flex; flex-direction: column; align-items: flex-end; min-width: 46px; flex-shrink: 0; }
+    .wr-right b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wr-right small { font-size: 9px; font-weight: 800; }
+
+    .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 8px; }
+    .lg-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 700; color: #475569; background: #f1f5f9; border-radius: 6px; padding: 2px 5px; white-space: nowrap; }
+    .lg-chip.p-M { background: #dbeafe; color: #1d4ed8; }
+    .lg-chip.p-N { background: #e0e7ff; color: #4338ca; }
+    .lg-chip.p-O { background: #e5e7eb; color: #64748b; }
+    .lg-chip.ov { background: #fef3c7; color: #92400e; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 3px 0; }
+    .cal-dow.sun { color: #dc2626; }
+    .cal-dow.sat { color: #2563eb; }
+    .cal-cell {
+      position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between;
+      min-height: 58px; min-width: 0; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+      padding: 3px 4px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); overflow: hidden;
+    }
+    .cal-cell.empty, .cal-cell.blank { border: none; background: transparent; cursor: default; pointer-events: none; }
+    .cal-cell.p-M { background: #eff6ff; border-color: #bfdbfe; }
+    .cal-cell.p-N { background: #eef2ff; border-color: #c7d2fe; }
+    .cal-cell.p-O { background: #f8fafc; border-color: #e5e7eb; }
+    .cal-cell.premonth { opacity: 0.68; border-style: dashed; }
+    .cal-cell.today { box-shadow: 0 0 0 2px var(--primary); border-color: var(--primary); }
+    .cal-cell.override { border-color: #f59e0b; box-shadow: inset 3px 0 0 #f59e0b; }
+    .cal-cell.today.override { box-shadow: 0 0 0 2px var(--primary), inset 3px 0 0 #f59e0b; }
+    .cal-cell:active { filter: brightness(0.96); }
+    .cal-cell.sim.sel { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); background: #dbeafe; }
+    .cc-top { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 14px; }
+    .cc-d { font-size: 11px; font-weight: 800; color: #334155; }
+    .today .cc-d { color: var(--primary); }
+    .cc-tag { font-size: 9px; font-weight: 800; padding: 0 3px; border-radius: 4px; line-height: 1.4; }
+    .p-M .cc-tag { background: #dbeafe; color: #1d4ed8; }
+    .p-N .cc-tag { background: #e0e7ff; color: #4338ca; }
+    .p-O .cc-tag { background: #e5e7eb; color: #64748b; }
+    .cc-hours { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; text-align: center; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .cc-hours i { font-style: normal; font-size: 9px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+    .cc-hours.after { color: var(--accent); }
+    .cc-badge {
+      font-size: 8.5px; font-weight: 800; text-align: center; color: #92400e; background: #fef3c7;
+      border-radius: 4px; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cc-badge.k-대근 { color: #1d4ed8; background: #dbeafe; }
+    .cc-badge.k-연차 { color: #047857; background: #d1fae5; }
+    .cc-base { font-size: 8px; color: var(--muted); text-align: center; line-height: 1.1; white-space: nowrap; }
+    .cal-cell.compact { min-height: 48px; }
+    .cal-cell.compact .cc-hours { font-size: 13px; }
+
+    /* ---------- 대근 시뮬 ---------- */
+    .sim-desc { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 9px; word-break: keep-all; }
+    .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .member-select {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px; font-size: 13px; font-weight: 700;
+      background: #fff; color: var(--text); font-family: inherit; max-width: 190px; min-width: 0; flex: 1 1 130px;
+    }
+    .sim-preview-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+    .sim-preview-head b { font-size: 14px; font-weight: 800; }
+    .sim-preview-head span { font-size: 11px; color: var(--muted); margin-left: auto; }
+    .sim-week-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 9px; border-radius: 10px;
+      border: 1px solid var(--line); background: #f8fafc; margin-bottom: 5px; font-size: 12.5px;
+    }
+    .sim-week-row .sw-name { font-weight: 800; min-width: 44px; }
+    .sim-week-row .sw-num { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sim-week-row .sw-arrow { color: var(--subtle); }
+    .sim-week-row .sw-after { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .sim-week-row .sw-delta { font-size: 10.5px; font-weight: 800; color: var(--accent); margin-left: auto; white-space: nowrap; }
+    .sim-week-row.over { border-color: #fca5a5; background: #fef2f2; }
+    .sim-week-row.warn { border-color: #fcd34d; background: #fffbeb; }
+    .sim-max-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 9px; border-radius: 10px; background: #f1f5f9; font-size: 12.5px; margin-top: 7px; }
+    .sim-max-row b { font-weight: 800; }
+    .sim-max-row .sw-after { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sim-warning {
+      margin-top: 8px; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+      border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+    }
+    .sim-note-good { margin-top: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; line-height: 1.5; }
+    .sim-note-warn { margin-top: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; line-height: 1.5; }
+    .sim-actions { display: flex; gap: 7px; margin-top: 9px; }
+    .sim-actions .btn-primary { flex: 1; }
+    .sim-empty { font-size: 12px; color: var(--muted); padding: 6px 0 2px; line-height: 1.5; }
+
+    /* ---------- 버튼 공통 ---------- */
+    .btn-primary { border: none; background: var(--primary); color: #fff; font-weight: 800; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-outline { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 700; border-radius: 10px; padding: 8px 11px; font-size: 12.5px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-ghost { border: 1px solid var(--border); background: #f8fafc; color: #475569; font-weight: 700; border-radius: 10px; padding: 10px 12px; font-size: 13px; cursor: pointer; }
+    .btn-danger { border: none; background: var(--danger); color: #fff; font-weight: 800; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; cursor: pointer; }
+
+    /* ---------- 전체표 ---------- */
+    .chip-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .fchip {
+      border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 12px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .fchip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tbl-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .tbl-count { margin-right: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .table-hint { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; word-break: keep-all; }
+    .pre-tag { background: var(--gold-line); color: #3b2a06; font-weight: 800; border-radius: 4px; padding: 0 4px; font-size: 10px; }
+
+    .only-desktop { display: none; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 3px rgba(16,24,40,0.04); -webkit-overflow-scrolling: touch; }
+    .xtable { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1090px; table-layout: fixed; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .xtable th, .xtable td { border-right: 1px solid #e5eaf2; border-bottom: 1px solid #e5eaf2; padding: 2px 1px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 24px; }
+    .xtable td:last-child, .xtable th:last-child { border-right: none; }
+    .xtable thead th { background: var(--primary); color: #fff; font-weight: 700; font-size: 11px; border-right-color: #2c4470; border-bottom-color: #2c4470; }
+    .xtable thead th.h-pre { background: var(--gold-line); color: #3b2a06; font-weight: 800; }
+    .xtable thead th.h-wk { background: #9f2a45; }
+    .xtable thead th.h-max { background: #223a63; }
+    .xtable thead th.sun { color: #fecaca; }
+    .xtable thead th.sat { color: #bfdbfe; }
+    .xtable .col-team { position: sticky; left: 0; z-index: 3; font-weight: 800; width: 36px; min-width: 36px; }
+    .xtable .col-name { position: sticky; left: 36px; z-index: 3; font-weight: 700; background: #fff; }
+    .xtable thead .col-team, .xtable thead .col-name { z-index: 6; background: var(--primary); }
+    .xtable td.col-team.t1 { background: #dbeafe; color: #1d4ed8; }
+    .xtable td.col-team.t2 { background: #d1fae5; color: #047857; }
+    .xtable td.col-team.t3 { background: #fef3c7; color: #92400e; }
+    .xtable td.col-team.t4 { background: #ede9fe; color: #6d28d9; }
+    .xtable .precol { background: var(--gold-line); color: #3b2a06; font-weight: 800; }
+    .xtable td.precol { cursor: pointer; }
+    .xtable td.precol:hover { filter: brightness(0.96); }
+    .xtable td.col-day { cursor: pointer; font-size: 11px; color: #1f2937; }
+    .xtable td.col-day:hover { background: #e0ecff; }
+    .xtable td.col-day.zero { color: #94a3b8; }
+    .xtable td.col-day.p-M { background: #f5f9ff; }
+    .xtable td.col-day.p-N { background: #f5f6ff; }
+    .xtable td.col-day.ov { background: #fef9c3; font-weight: 800; position: relative; }
+    .xtable td.col-day.ov::after { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; }
+    .xtable td.col-wk { font-weight: 800; }
+    .xtable td.col-wk.w-normal { background: #f1f5f9; color: #047857; }
+    .xtable td.col-wk.w-warn { background: #fef3c7; color: #92400e; }
+    .xtable td.col-wk.w-over { background: #fee2e2; color: #b91c1c; }
+    .xtable td.col-max { font-weight: 800; font-size: 12px; }
+    .xtable td.col-status { line-height: 1.1; }
+    .st-chip { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+    .st-chip.st-normal { color: var(--ok); background: var(--ok-bg); }
+    .st-chip.st-warn { color: #92400e; background: var(--warn-bg); }
+    .st-chip.st-over { color: #b91c1c; background: var(--danger-bg); }
+    .st-sub { display: block; font-size: 8px; font-weight: 800; color: #92400e; margin-top: 1px; }
+    .xtable .pat-row td { background: #f8fafc; font-weight: 800; font-size: 10.5px; height: 21px; }
+    .xtable .pat-row td.col-name { color: var(--muted); font-weight: 600; }
+    .xtable .pat-cell.p-M { color: #1d4ed8; }
+    .xtable .pat-cell.p-N { color: #4338ca; }
+    .xtable .pat-cell.p-O { color: #94a3b8; }
+    .xtable tr.team-sep td { border-top: 2px solid #94a3b8; }
+    .xtable tbody.pattern-body tr:first-child td { border-top: 2px solid #94a3b8; }
+
+    /* 모바일 회원 카드 */
+    .team-head { display: flex; align-items: center; gap: 6px; margin: 10px 2px 6px; font-size: 13px; font-weight: 800; color: #334155; }
+    .team-head:first-child { margin-top: 2px; }
+    .team-head .th-count { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .mrow-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,0.03); }
+    .mrow-card.expanded { border-color: #93c5fd; }
+    .mrow-head { display: block; width: 100%; border: none; background: none; text-align: left; padding: 9px 11px 8px; cursor: pointer; font-family: inherit; color: var(--text); }
+    .mrow-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .mrow-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.3px; }
+    .team-mini { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+    .team-mini.t1 { background: #dbeafe; color: #1d4ed8; }
+    .team-mini.t2 { background: #d1fae5; color: #047857; }
+    .team-mini.t3 { background: #fef3c7; color: #92400e; }
+    .team-mini.t4 { background: #ede9fe; color: #6d28d9; }
+    .mrow-max { margin-left: auto; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mrow-chev { font-size: 11px; color: var(--muted); transition: transform 0.15s; }
+    .mrow-card.expanded .mrow-chev { transform: rotate(180deg); }
+    .mrow-weeks { display: flex; gap: 5px; overflow-x: auto; margin-top: 7px; padding-bottom: 1px; scrollbar-width: none; }
+    .mrow-weeks::-webkit-scrollbar { display: none; }
+    .wk-pill { flex: 0 0 auto; display: flex; align-items: baseline; gap: 3px; border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 3px 7px; font-size: 11px; }
+    .wk-pill i { font-style: normal; font-size: 9.5px; color: var(--muted); font-weight: 700; }
+    .wk-pill b { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wk-pill.w-normal b { color: var(--ok); }
+    .wk-pill.w-warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .wk-pill.w-over { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .mrow-body { padding: 2px 9px 10px; border-top: 1px dashed var(--border); }
+    .mrow-body .cal-grid { margin-top: 6px; }
+
+    /* ---------- 설정 ---------- */
+    .set-info-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    .set-info-row b { font-weight: 800; }
+    .set-team { margin-bottom: 10px; }
+    .set-team-head { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; margin: 6px 0 5px; color: #334155; }
+    .set-team-head small { font-weight: 700; color: var(--muted); font-size: 10.5px; }
+    .set-mrow { display: flex; align-items: center; gap: 5px; padding: 6px 7px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 5px; background: #fff; min-width: 0; }
+    .set-mname { font-weight: 700; font-size: 13.5px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .set-mrow select { border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; font-size: 12px; background: #fff; color: var(--text); font-family: inherit; width: 58px; flex-shrink: 0; }
+    .inline-name-input { border: 1px solid var(--accent); border-radius: 8px; padding: 6px 7px; font-size: 13px; flex: 1 1 auto; min-width: 0; width: 60px; font-family: inherit; }
+    .icon-btn { border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 7px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+    .del-btn { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-weight: 700; border-radius: 8px; padding: 5px 7px; font-size: 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .add-form { display: flex; gap: 5px; margin-top: 8px; }
+    .add-form input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px; font-size: 13px; font-family: inherit; }
+    .add-form select { border: 1px solid var(--border); border-radius: 9px; padding: 8px 4px; font-size: 12.5px; background: #fff; font-family: inherit; }
+    .pw-form { display: flex; gap: 6px; align-items: center; }
+    .pw-form input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 14px; letter-spacing: 6px; font-weight: 800; text-align: center; font-family: inherit; }
+    .cycle-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; margin-top: 6px; }
+    .cycle-table th, .cycle-table td { border: 1px solid var(--line); padding: 4px 2px; }
+    .cycle-table th { background: #f1f5f9; font-weight: 800; color: #475569; }
+    .cycle-table td.p-M { color: #1d4ed8; font-weight: 800; background: #eff6ff; }
+    .cycle-table td.p-N { color: #4338ca; font-weight: 800; background: #eef2ff; }
+    .cycle-table td.p-O { color: #94a3b8; font-weight: 700; }
+    .cycle-table td small { display: block; font-size: 8px; font-weight: 700; opacity: 0.85; line-height: 1.15; white-space: nowrap; }
+    .cycle-meta { font-size: 11.5px; color: #475569; line-height: 1.65; margin-top: 6px; word-break: keep-all; }
+    .cycle-meta code { background: #f1f5f9; border-radius: 4px; padding: 0 4px; font-size: 11px; }
+    .log-list { display: flex; flex-direction: column; gap: 4px; }
+    .log-row { display: flex; gap: 7px; align-items: flex-start; padding: 6px 8px; border-radius: 9px; background: #f8fafc; font-size: 11.5px; line-height: 1.45; word-break: keep-all; }
+    .log-row time { flex: 0 0 auto; color: var(--muted); font-size: 10.5px; font-weight: 700; padding-top: 1px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .log-row .log-body { flex: 1 1 auto; min-width: 0; }
+    .log-row b { font-weight: 800; }
+    .log-note { color: var(--muted); }
+    .conn-box { border-radius: 11px; padding: 9px 10px; font-size: 11.5px; line-height: 1.55; word-break: keep-all; border: 1px solid var(--border); background: #f8fafc; }
+    .conn-box > b { display: block; font-size: 12.5px; margin-bottom: 2px; }
+    .conn-box p b { font-weight: 800; color: #1e293b; }
+    .conn-box p { margin: 0 0 6px; color: #475569; }
+    .conn-box code { background: #e2e8f0; border-radius: 4px; padding: 0 4px; font-size: 10.5px; }
+    .conn-box.live { background: #ecfdf5; border-color: #a7f3d0; }
+    .conn-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .conn-box.off { background: #f1f5f9; border-color: var(--border); }
+    .conn-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+
+    /* ---------- 바텀시트 · 토스트 ---------- */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.45); display: none; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0;
+      padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 2px auto 8px; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .sheet-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 5px; }
+    .sheet-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .sheet-x { border: none; background: #f1f5f9; color: #475569; width: 30px; height: 30px; border-radius: 999px; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+    .sheet .field { margin-top: 10px; }
+    .time-chip, .kind-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #334155; border-radius: 999px;
+      padding: 8px 13px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .time-chip.on, .kind-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .hours-direct {
+      display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 11.5px; color: #475569;
+      background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: 11px; padding: 8px 10px; font-weight: 700;
+    }
+    .hours-direct label { flex: 0 0 auto; font-weight: 800; color: var(--primary); }
+    .hours-direct input {
+      width: 96px; border: 1.5px solid var(--accent); border-radius: 9px; padding: 8px 8px; font-size: 18px;
+      font-weight: 800; text-align: center; font-family: inherit; color: var(--text); background: #fff;
+    }
+    .hours-direct small { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+    .hours-direct b { font-size: 13px; color: var(--muted); }
+    .sim-hours-field {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 9px;
+      background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: 11px; padding: 8px 10px;
+      font-size: 12px; font-weight: 800; color: var(--primary);
+    }
+    .sim-hours-field input {
+      width: 86px; border: 1.5px solid var(--accent); border-radius: 9px; padding: 7px 6px; font-size: 17px;
+      font-weight: 800; text-align: center; font-family: inherit; color: var(--text); background: #fff;
+    }
+    .sim-hours-field small { font-size: 10px; font-weight: 600; color: var(--muted); flex: 1 1 120px; min-width: 0; line-height: 1.35; }
+    .sim-quick { display: flex; gap: 4px; flex-wrap: wrap; }
+    .sim-quick button { border: 1px solid #93c5fd; background: #fff; color: var(--accent); font-weight: 800; font-size: 11px; border-radius: 999px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+    .sim-quick button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sheet-actions { display: flex; gap: 7px; margin-top: 14px; }
+    .sheet-actions .btn-primary { flex: 1; padding: 12px 14px; font-size: 14px; }
+    .sheet-actions .btn-ghost { flex: 0 0 auto; }
+    .sheet-note { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.45; text-align: center; }
+    .pm-row { display: flex; align-items: center; gap: 7px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 6px; background: #f8fafc; font-size: 12.5px; }
+    .pm-row .pm-date { font-weight: 800; min-width: 74px; }
+    .pm-row .pm-info { color: var(--muted); font-size: 11px; flex: 1 1 auto; min-width: 0; }
+    .pm-row .pm-hours { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .confirm-msg { font-size: 13px; color: #334155; line-height: 1.55; margin: 4px 0 2px; word-break: keep-all; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #111827; color: #fff;
+      font-size: 12.5px; font-weight: 700; padding: 9px 14px; border-radius: 999px; z-index: 95;
+      transition: all 0.2s; max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #1d4ed8; }
+
+    .empty-state { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+    /* ---------- 데스크탑 ---------- */
+    @media (min-width: 720px) {
+      .sheet-backdrop { align-items: center; padding: 20px; }
+      .sheet { border-radius: 18px; padding: 14px 18px 18px; }
+      .sheet-handle { display: none; }
+    }
+    @media (min-width: 1024px) {
+      body { padding-bottom: 20px; }
+      main { padding: 16px 20px 32px; }
+      header.app-head .head-inner { padding: 11px 20px 8px; }
+      .head-title { font-size: 18px; }
+      .head-tabs { display: flex; max-width: 1400px; margin: 0 auto; padding: 0 20px; gap: 4px; }
+      .htab {
+        border: none; background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 700;
+        padding: 8px 14px 10px; cursor: pointer; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0;
+      }
+      .htab.on { color: #fff; border-bottom-color: #fbbf24; }
+      nav.bottom-nav { display: none !important; }
+      .only-desktop { display: block; }
+      .only-mobile { display: none; }
+      .wr-bar { display: block; }
+      .toast { bottom: 22px; }
+      .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .home-grid .card { margin-bottom: 0; }
+      .home-grid-col { display: flex; flex-direction: column; gap: 12px; }
+      .sim-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .sim-grid .card { margin-bottom: 0; }
+      .set-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+      .set-grid .card { margin-bottom: 0; }
+      .stat-val { font-size: 32px; }
+      .cal-cell { min-height: 66px; }
+      .cal-cell .cc-hours { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 접속 잠금 · 2단계 입장 게이트 (비밀번호 → 이름) -->
+  <div id="lockGate" class="open" role="dialog" aria-modal="true" aria-label="접속 잠금">
+    <div class="gate-card">
+      <div class="gate-head">
+        <div class="gate-icon">🕒</div>
+        <div class="gate-title">4조 2교대 근무시간</div>
+        <div id="gateSub" class="gate-sub">접속 비밀번호를 입력하세요</div>
+      </div>
+
+      <!-- 1단계: 접속 비밀번호 -->
+      <div id="gateStep1">
+        <input id="gatePass" class="gate-pass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="접속 비밀번호" />
+        <div class="gate-keypad">
+          <button type="button" class="gate-key" data-act="gate-key" data-key="1">1</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="2">2</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="3">3</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="4">4</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="5">5</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="6">6</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="7">7</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="8">8</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="9">9</button>
+          <button type="button" class="gate-key fn" data-act="gate-clear">전체 지우기</button>
+          <button type="button" class="gate-key" data-act="gate-key" data-key="0">0</button>
+          <button type="button" class="gate-key fn" data-act="gate-del">⌫</button>
+        </div>
+        <div id="gateErr" class="gate-err"></div>
+        <button type="button" class="btn-full" data-act="gate-pass-submit" data-testid="gate-pass-submit">확인</button>
+        <div class="gate-note">초기 비밀번호는 <b>1234</b>입니다 · 설정 탭에서 바꿀 수 있습니다.</div>
+      </div>
+
+      <!-- 2단계: 내 이름 선택 / 직접 입력 -->
+      <div id="gateStep2" style="display:none">
+        <div class="gate-step-label">2단계 · 내 이름 선택</div>
+        <div id="gateMemberList" class="gate-name-list"></div>
+        <div class="field">
+          <label>명단에 없으면 직접 입력</label>
+          <input id="gateName" type="text" placeholder="이름 입력" maxlength="30" autocomplete="off" />
+        </div>
+        <div id="gateTeamRow" class="field" style="display:none">
+          <label>명단에 없는 이름입니다 · 추가할 조 선택</label>
+          <select id="gateTeam" aria-label="추가할 조">
+            <option value="1">1조</option>
+            <option value="2">2조</option>
+            <option value="3">3조</option>
+            <option value="4">4조</option>
+          </select>
+        </div>
+        <div id="gateErr2" class="gate-err"></div>
+        <button type="button" class="btn-full" data-act="gate-name-submit" data-testid="gate-name-submit">이 이름으로 입장</button>
+        <button type="button" class="btn-full ghost" data-act="gate-back">← 비밀번호 다시 입력</button>
+        <div class="gate-note">이름을 누르면 바로 입장합니다. 수정 기록에는 입장한 이름이 남습니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-head">
+    <div class="head-inner">
+      <div class="head-brand">
+        <span class="brand-ico">🕒</span>
+        <div>
+          <div class="head-title">4조 2교대 근무시간</div>
+          <div class="head-sub">8일 사이클 · 대근 · 64시간 한도</div>
+        </div>
+      </div>
+      <div class="head-right" id="headRight"></div>
+    </div>
+    <nav class="head-tabs" id="headTabs" aria-label="주요 탭"></nav>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="하단 탭">
+    <button class="bn-btn" data-act="tab" data-tab="home" data-testid="tab-home"><span class="bn-ico">🏠</span><span>내 현황</span></button>
+    <button class="bn-btn" data-act="tab" data-tab="sim" data-testid="tab-sim"><span class="bn-ico">➕</span><span>대근 시뮬</span></button>
+    <button class="bn-btn" data-act="tab" data-tab="table" data-testid="tab-table"><span class="bn-ico">📋</span><span>전체표</span></button>
+    <button class="bn-btn" data-act="tab" data-tab="settings" data-testid="tab-settings"><span class="bn-ico">⚙️</span><span>설정</span></button>
+  </nav>
+
+  <div id="sheetBackdrop" class="sheet-backdrop">
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* ============================================================
+     1. 상수 · 순수 계산 (8일 사이클 · 주계 · 상태)
+     ============================================================ */
+  const ANCHOR = '2026-12-01';
+  const PATTERN = ['O', 'O', 'M', 'M', 'O', 'O', 'N', 'N'];
+  const PATTERN_HOURS = { O: 0, M: 12, N: 12 };
+  const PATTERN_NAMES = { O: '오프', M: '모닝', N: '야간' };
+  const PATTERN_DESC = { O: '오프(휴무) 0h', M: '모닝(주간) 12h', N: '야간 12h' };
+  const PATTERN_LEGEND = 'O = 오프(휴무, 0h) · M = 모닝(주간, 12h) · N = 야간(12h)';
+  const TEAM_OFFSETS = { 1: 1, 2: 3, 3: 7, 4: 5 };
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const KINDS = ['', '대근', '조퇴', '연차', '기타'];
+  const LIMIT = 64;
+  const MAX_HOURS = 80; // 게이지 눈금 최대
+
+  const SEED_MEMBERS = [
+    { id: '00000000-0000-0000-0000-000000000101', name: '이호준', team: 1, sortOrder: 1 },
+    { id: '00000000-0000-0000-0000-000000000102', name: '박준우', team: 1, sortOrder: 2 },
+    { id: '00000000-0000-0000-0000-000000000103', name: '박선호', team: 1, sortOrder: 3 },
+    { id: '00000000-0000-0000-0000-000000000104', name: '이은호', team: 1, sortOrder: 4 },
+    { id: '00000000-0000-0000-0000-000000000105', name: '이종칠', team: 1, sortOrder: 5 },
+    { id: '00000000-0000-0000-0000-000000000106', name: '신성욱', team: 1, sortOrder: 6 },
+    { id: '00000000-0000-0000-0000-000000000201', name: '송준호', team: 2, sortOrder: 1 },
+    { id: '00000000-0000-0000-0000-000000000202', name: '이수현', team: 2, sortOrder: 2 },
+    { id: '00000000-0000-0000-0000-000000000203', name: '배진현', team: 2, sortOrder: 3 },
+    { id: '00000000-0000-0000-0000-000000000204', name: '배영대', team: 2, sortOrder: 4 },
+    { id: '00000000-0000-0000-0000-000000000205', name: '이경호', team: 2, sortOrder: 5 },
+    { id: '00000000-0000-0000-0000-000000000206', name: '이상목', team: 2, sortOrder: 6 },
+    { id: '00000000-0000-0000-0000-000000000301', name: '한이삭', team: 3, sortOrder: 1 },
+    { id: '00000000-0000-0000-0000-000000000302', name: '최인규', team: 3, sortOrder: 2 },
+    { id: '00000000-0000-0000-0000-000000000303', name: '최재영', team: 3, sortOrder: 3 },
+    { id: '00000000-0000-0000-0000-000000000304', name: '최규석', team: 3, sortOrder: 4 },
+    { id: '00000000-0000-0000-0000-000000000305', name: '김재업', team: 3, sortOrder: 5 },
+    { id: '00000000-0000-0000-0000-000000000306', name: '김현필', team: 3, sortOrder: 6 },
+    { id: '00000000-0000-0000-0000-000000000401', name: '김기동', team: 4, sortOrder: 1 },
+    { id: '00000000-0000-0000-0000-000000000402', name: '이도열', team: 4, sortOrder: 2 },
+    { id: '00000000-0000-0000-0000-000000000403', name: '김흥준', team: 4, sortOrder: 3 },
+    { id: '00000000-0000-0000-0000-000000000404', name: '이제혁', team: 4, sortOrder: 4 },
+    { id: '00000000-0000-0000-0000-000000000405', name: '김성민', team: 4, sortOrder: 5 },
+    { id: '00000000-0000-0000-0000-000000000406', name: '박종원', team: 4, sortOrder: 6 }
+  ];
+
+  const SCHEMA_SQL = "-- ============================================================\n-- 4\uc870 2\uad50\ub300 \uadfc\ubb34\uc2dc\uac04\u00b7\ub300\uadfc\u00b764\uc2dc\uac04 \ud55c\ub3c4 \uad00\ub9ac \uc6f9\uc571 \u00b7 Supabase \uc2a4\ud0a4\ub9c8\n-- \ud504\ub85c\uc81d\ud2b8: ywtspnwrppcvnrqmiowo\n-- \uc0ac\uc6a9\ubc95: Supabase Dashboard \u2192 SQL Editor \u2192 New query \u2192 \uc804\uccb4 \ubd99\uc5ec\ub123\uace0 Run (1\ud68c)\n-- \uc774 \uc2a4\ud06c\ub9bd\ud2b8\ub294 \uc5ec\ub7ec \ubc88 \uc2e4\ud589\ud574\ub3c4 \uc548\uc804\ud569\ub2c8\ub2e4 (idempotent).\n-- ============================================================\n\n-- 1) \uc571 \uc124\uc815 (\uacf5\uc6a9 \uc785\uc7a5 \ube44\ubc00\ubc88\ud638 \ud574\uc2dc \ub4f1)\n--    * \ube44\ubc00\ubc88\ud638\ub294 \ud3c9\ubb38\uc774 \uc544\ub2c8\ub77c SHA-256 \ud574\uc2dc\uac12\ub9cc \uc800\uc7a5\ud569\ub2c8\ub2e4.\n--    * share_password_hash \uae30\ubcf8\uac12\uc740 '1234'\uc758 SHA-256 \ud574\uc2dc\uc785\ub2c8\ub2e4.\ncreate table if not exists public.app_config (\n  key text primary key,\n  value text not null default '',\n  updated_at timestamptz not null default now(),\n  updated_by text not null default ''\n);\n\ninsert into public.app_config (key, value) values\n  ('share_password_hash', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4')\non conflict (key) do nothing;\n\n-- 2) \uc778\uc6d0 (\uc870\ubcc4 \uba85\ub2e8)\ncreate table if not exists public.shift_members (\n  id uuid primary key default gen_random_uuid(),\n  name text not null check (char_length(trim(name)) between 1 and 30),\n  team int not null check (team between 1 and 4),\n  sort_order int not null default 0,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now()\n);\n\ncreate index if not exists idx_shift_members_team on public.shift_members(team, sort_order);\n\n-- \ucd08\uae30 \uba85\ub2e8 24\uba85 (\uc5d1\uc140 \ucc38\uace0 \uc774\ubbf8\uc9c0 \uadf8\ub300\ub85c)\ninsert into public.shift_members (id, name, team, sort_order) values\n  ('00000000-0000-0000-0000-000000000101', '\uc774\ud638\uc900', 1, 1),\n  ('00000000-0000-0000-0000-000000000102', '\ubc15\uc900\uc6b0', 1, 2),\n  ('00000000-0000-0000-0000-000000000103', '\ubc15\uc120\ud638', 1, 3),\n  ('00000000-0000-0000-0000-000000000104', '\uc774\uc740\ud638', 1, 4),\n  ('00000000-0000-0000-0000-000000000105', '\uc774\uc885\uce60', 1, 5),\n  ('00000000-0000-0000-0000-000000000106', '\uc2e0\uc131\uc6b1', 1, 6),\n  ('00000000-0000-0000-0000-000000000201', '\uc1a1\uc900\ud638', 2, 1),\n  ('00000000-0000-0000-0000-000000000202', '\uc774\uc218\ud604', 2, 2),\n  ('00000000-0000-0000-0000-000000000203', '\ubc30\uc9c4\ud604', 2, 3),\n  ('00000000-0000-0000-0000-000000000204', '\ubc30\uc601\ub300', 2, 4),\n  ('00000000-0000-0000-0000-000000000205', '\uc774\uacbd\ud638', 2, 5),\n  ('00000000-0000-0000-0000-000000000206', '\uc774\uc0c1\ubaa9', 2, 6),\n  ('00000000-0000-0000-0000-000000000301', '\ud55c\uc774\uc0ad', 3, 1),\n  ('00000000-0000-0000-0000-000000000302', '\ucd5c\uc778\uaddc', 3, 2),\n  ('00000000-0000-0000-0000-000000000303', '\ucd5c\uc7ac\uc601', 3, 3),\n  ('00000000-0000-0000-0000-000000000304', '\ucd5c\uaddc\uc11d', 3, 4),\n  ('00000000-0000-0000-0000-000000000305', '\uae40\uc7ac\uc5c5', 3, 5),\n  ('00000000-0000-0000-0000-000000000306', '\uae40\ud604\ud544', 3, 6),\n  ('00000000-0000-0000-0000-000000000401', '\uae40\uae30\ub3d9', 4, 1),\n  ('00000000-0000-0000-0000-000000000402', '\uc774\ub3c4\uc5f4', 4, 2),\n  ('00000000-0000-0000-0000-000000000403', '\uae40\ud765\uc900', 4, 3),\n  ('00000000-0000-0000-0000-000000000404', '\uc774\uc81c\ud601', 4, 4),\n  ('00000000-0000-0000-0000-000000000405', '\uae40\uc131\ubbfc', 4, 5),\n  ('00000000-0000-0000-0000-000000000406', '\ubc15\uc885\uc6d0', 4, 6)\non conflict (id) do nothing;\n\n-- 3) \ub0a0\uc9dc\ubcc4 \uc608\uc678 \uadfc\ubb34\uc2dc\uac04 (\uae30\ubcf8 8\uc77c \uc0ac\uc774\ud074 \uc704\uc5d0 \ub36e\uc5b4\uc4f0\ub294 \uac12 \u00b7 \ub300\uadfc/\uc870\ud1f4/\uc5f0\ucc28/\uba54\ubaa8)\n--    \uae30\ubcf8\uac12\uacfc \uac19\uc740 \uac12\uc740 \uc800\uc7a5\ud558\uc9c0 \uc54a\uc73c\uba70, \ud589\uc774 \uc788\uc73c\uba74 \uadf8 \ub0a0\uc9dc\ub9cc \uae30\ubcf8 \uc0ac\uc774\ud074 \ub300\uc2e0 \uc774 \uac12\uc744 \uc501\ub2c8\ub2e4.\n--    \uc804\uc6d4 \uc774\uc6d4(\uc608: 2026-11-29, 2026-11-30)\ub3c4 \uac19\uc740 \ud14c\uc774\ube14\uc5d0 \ub0a0\uc9dc\ub85c \uc800\uc7a5\ud569\ub2c8\ub2e4.\ncreate table if not exists public.shift_overrides (\n  id uuid primary key default gen_random_uuid(),\n  member_id uuid not null references public.shift_members(id) on delete cascade,\n  work_date date not null,\n  hours numeric(4,1) not null check (hours >= 0 and hours <= 24),\n  kind text not null default '' check (kind in ('', '\ub300\uadfc', '\uc870\ud1f4', '\uc5f0\ucc28', '\uae30\ud0c0')),\n  memo text not null default '',\n  updated_at timestamptz not null default now(),\n  updated_by text not null default '',\n  unique (member_id, work_date)\n);\n\ncreate index if not exists idx_shift_overrides_date on public.shift_overrides(work_date);\n\n-- 4) \uc218\uc815 \uc774\ub825 (\ub204\uac00 \uc5b8\uc81c \ub204\uad6c\uc758 \uba87 \uc77c \uc2dc\uac04\uc744 \uba87 h \u2192 \uba87 h\ub85c \ubc14\uafe8\ub294\uc9c0)\ncreate table if not exists public.shift_audit_logs (\n  id bigint generated always as identity primary key,\n  created_at timestamptz not null default now(),\n  actor text not null default '',\n  action text not null default '',\n  member_name text not null default '',\n  work_date date,\n  old_value text not null default '',\n  new_value text not null default '',\n  note text not null default ''\n);\n\ncreate index if not exists idx_shift_audit_logs_created on public.shift_audit_logs(created_at desc);\n\n-- 5) \uad8c\ud55c & RLS (\ud604\uc7a5 \uacf5\uc6a9 \ube44\ubc00\ubc88\ud638 \uac8c\uc774\ud2b8 \ubc29\uc2dd \u2014 Safelist / List_safeteam \uacfc \ub3d9\uc77c)\ngrant usage on schema public to anon, authenticated;\ngrant select, insert, update, delete on public.app_config to anon, authenticated;\ngrant select, insert, update, delete on public.shift_members to anon, authenticated;\ngrant select, insert, update, delete on public.shift_overrides to anon, authenticated;\ngrant select, insert, update, delete on public.shift_audit_logs to anon, authenticated;\ngrant usage, select on all sequences in schema public to anon, authenticated;\n\nalter table public.app_config enable row level security;\nalter table public.shift_members enable row level security;\nalter table public.shift_overrides enable row level security;\nalter table public.shift_audit_logs enable row level security;\n\ndrop policy if exists shift_app_config_all on public.app_config;\ncreate policy shift_app_config_all on public.app_config\n  for all using (true) with check (true);\n\ndrop policy if exists shift_members_all on public.shift_members;\ncreate policy shift_members_all on public.shift_members\n  for all using (true) with check (true);\n\ndrop policy if exists shift_overrides_all on public.shift_overrides;\ncreate policy shift_overrides_all on public.shift_overrides\n  for all using (true) with check (true);\n\ndrop policy if exists shift_audit_logs_all on public.shift_audit_logs;\ncreate policy shift_audit_logs_all on public.shift_audit_logs\n  for all using (true) with check (true);\n\n-- 6) Realtime \uac8c\uc2dc (\uc2e4\uc2dc\uac04 \ub3d9\uae30\ud654 \ubcf4\uc870 \u2014 \uc571\uc740 10\ucd08 \ud3f4\ub9c1\ub3c4 \ud568\uaed8 \uc0ac\uc6a9)\ndo $$\nbegin\n  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then\n    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shift_members') then\n      alter publication supabase_realtime add table public.shift_members;\n    end if;\n    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shift_overrides') then\n      alter publication supabase_realtime add table public.shift_overrides;\n    end if;\n    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shift_audit_logs') then\n      alter publication supabase_realtime add table public.shift_audit_logs;\n    end if;\n    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'app_config') then\n      alter publication supabase_realtime add table public.app_config;\n    end if;\n  end if;\nend $$;\n";
+
+  /* 공용 입장 비밀번호: SHA-256 해시로만 저장·비교 (초기값 '1234'의 SHA-256) */
+  const DEFAULT_PW_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(String(text));
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) { /* 아래 폴백 사용 */ }
+    }
+    return sha256Fallback(data);
+  }
+  function sha256Fallback(bytes) {
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const len = bytes.length;
+    const total = ((len + 9 + 63) >> 6) << 6;
+    const m = new Uint8Array(total);
+    m.set(bytes); m[len] = 0x80;
+    const dv = new DataView(m.buffer);
+    dv.setUint32(total - 4, (len * 8) >>> 0);
+    dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0; h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+      h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0; h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+    }
+    return h.map(x => x.toString(16).padStart(8, '0')).join('');
+  }
+
+  const SB_URL = 'https://ywtspnwrppcvnrqmiowo.supabase.co';
+  const SB_KEY = 'sb_publishable_TenQGnrZxAX8G4_MqDHcwg_DdH_Fmjm';
+  const LS_KEY = 'shift_hours_v1';
+  const SESSION_KEY = 'shift_hours_session_v1';
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymdToUtc(s) { const p = String(s).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+  function utcToKey(t) { const d = new Date(t); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function addDaysKey(key, n) { return utcToKey(ymdToUtc(key) + n * 86400000); }
+  function dayDiff(a, b) { return Math.round((ymdToUtc(a) - ymdToUtc(b)) / 86400000); }
+  function weekdayOf(key) { return new Date(ymdToUtc(key)).getUTCDay(); }
+  function monthFirstKey(y, m) { return y + '-' + pad2(m) + '-01'; }
+  function todayKey() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shortMD(key) { if (!key) return ''; const p = String(key).slice(0, 10).split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+  function shortYMD(key) { const p = String(key).slice(0, 10).split('-'); return p[0] + '.' + Number(p[1]) + '.' + Number(p[2]); }
+  function fmtNum(n) { const v = Math.round(Number(n) * 10) / 10; return isFinite(v) ? String(v) : '0'; }
+  function clampHours(v) { let n = Number(v); if (!isFinite(n)) n = 0; n = Math.round(n * 10) / 10; return Math.max(0, Math.min(24, n)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  function patternIndexFor(team, dateKey) {
+    const off = TEAM_OFFSETS[Number(team)] || 0;
+    return ((dayDiff(dateKey, ANCHOR) + off) % 8 + 8) % 8;
+  }
+  function patternLetterFor(team, dateKey) { return PATTERN[patternIndexFor(team, dateKey)]; }
+  function defaultHoursFor(team, dateKey) { return PATTERN_HOURS[patternLetterFor(team, dateKey)]; }
+  function patternName(l) { return PATTERN_NAMES[l] || ''; }
+  function patternFull(l) { return l + ' ' + PATTERN_NAMES[l] + ' ' + PATTERN_HOURS[l] + 'h'; }
+  function statusOf(hours) { if (hours >= 65) return 'over'; if (hours >= 60) return 'warn'; return 'normal'; }
+  function statusLabel(s) { return s === 'over' ? '초과' : s === 'warn' ? '주의' : '정상'; }
+  function statusLong(s) { return s === 'over' ? '초과 (65h 이상)' : s === 'warn' ? '주의 · 64h 한도' : '정상'; }
+  function statusChip(s) { return '<span class="badge st-' + s + '">' + statusLong(s) + '</span>'; }
+
+  const _metaCache = {};
+  function getMonthMeta(year, month) {
+    const key = year + '-' + month;
+    if (_metaCache[key]) return _metaCache[key];
+    const first = monthFirstKey(year, month);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const last = year + '-' + pad2(month) + '-' + pad2(lastDay);
+    const firstDow = weekdayOf(first);
+    const gridStart = addDaysKey(first, -firstDow);
+    const weeks = [];
+    let ws = gridStart, idx = 1;
+    while (ws <= last) {
+      const all = [];
+      for (let i = 0; i < 7; i++) all.push(addDaysKey(ws, i));
+      const preDays = all.filter(k => k < first);
+      const days = all.filter(k => k >= first && k <= last);
+      if (days.length) {
+        weeks.push({
+          index: idx, start: all[0], end: all[6], days, preDays,
+          firstKey: days[0], lastKey: days[days.length - 1],
+          rangeStart: preDays.length ? preDays[0] : days[0]
+        });
+        idx++;
+      }
+      ws = addDaysKey(ws, 7);
+    }
+    const gridEnd = weeks[weeks.length - 1].end;
+    const meta = {
+      year, month, first, last, lastDay, firstDow, gridStart, gridEnd,
+      weeks, preDays: weeks[0] ? weeks[0].preDays : []
+    };
+    _metaCache[key] = meta;
+    return meta;
+  }
+
+  function effectiveInfoFor(team, dateKey, memberId, ovMap) {
+    const ov = ovMap ? ovMap[memberId + '|' + dateKey] : null;
+    const letter = patternLetterFor(team, dateKey);
+    const def = PATTERN_HOURS[letter];
+    return {
+      date: dateKey, letter, defaultHours: def,
+      hours: ov ? Number(ov.hours) : def,
+      isOverride: !!ov,
+      kind: ov ? (ov.kind || '') : '',
+      memo: ov ? (ov.memo || '') : ''
+    };
+  }
+
+  function computeMemberMonth(member, meta, ovMap) {
+    ovMap = ovMap || state.overrides;
+    const team = Number(member.team) || 1;
+    const dayMap = {};
+    for (let k = meta.gridStart; k <= meta.gridEnd; k = addDaysKey(k, 1)) {
+      dayMap[k] = effectiveInfoFor(team, k, member.id, ovMap);
+    }
+    const r1 = v => Math.round(v * 10) / 10;
+    const weeks = meta.weeks.map(w => {
+      const preHours = r1(w.preDays.reduce((s, dk) => s + dayMap[dk].hours, 0));
+      const inHours = r1(w.days.reduce((s, dk) => s + dayMap[dk].hours, 0));
+      return {
+        index: w.index, startKey: w.rangeStart, endKey: w.lastKey,
+        preDays: w.preDays, days: w.days,
+        preHours, total: r1(preHours + inHours)
+      };
+    });
+    const preTotal = weeks.length ? weeks[0].preHours : 0;
+    let maxWeek = 0, maxWeekIndex = weeks.length ? 1 : 0;
+    weeks.forEach(w => { if (w.total > maxWeek) { maxWeek = w.total; maxWeekIndex = w.index; } });
+    let inMonthTotal = 0;
+    meta.weeks.forEach(w => w.days.forEach(dk => { inMonthTotal += dayMap[dk].hours; }));
+    inMonthTotal = r1(inMonthTotal);
+    return {
+      memberId: member.id, team, meta, dayMap, weeks,
+      preDays: meta.preDays, preTotal, maxWeek, maxWeekIndex, inMonthTotal,
+      status: statusOf(maxWeek)
+    };
+  }
+
+  function computeSimulation(member, meta, dates, ovMap, extraHours) {
+    ovMap = ovMap || state.overrides;
+    const extra = isFinite(Number(extraHours)) ? Math.max(0, Math.min(24, Math.round(Number(extraHours) * 10) / 10)) : 12;
+    const baseCalc = computeMemberMonth(member, meta, ovMap);
+    const dateList = Array.from(new Set(dates || [])).filter(dk => baseCalc.dayMap[dk]);
+    const tempOv = Object.assign({}, ovMap);
+    const adds = {};
+    dateList.forEach(dk => {
+      const info = baseCalc.dayMap[dk];
+      const after = Math.min(24, Math.round((info.hours + extra) * 10) / 10);
+      adds[dk] = { before: info.hours, after, delta: after - info.hours, extra };
+      tempOv[member.id + '|' + dk] = { hours: after, kind: '대근', memo: info.memo || '' };
+    });
+    const afterCalc = computeMemberMonth(member, meta, tempOv);
+    const weekDiffs = baseCalc.weeks.map((w, i) => {
+      const aw = afterCalc.weeks[i];
+      const touched = dateList.some(dk => w.preDays.includes(dk) || w.days.includes(dk));
+      return {
+        index: w.index, startKey: w.startKey, endKey: w.endKey,
+        before: w.total, after: aw.total, delta: aw.total - w.total,
+        statusBefore: statusOf(w.total), statusAfter: statusOf(aw.total), touched
+      };
+    }).filter(w => w.touched);
+    return {
+      baseCalc, afterCalc, adds, weekDiffs, extra,
+      maxBefore: baseCalc.maxWeek, maxAfter: afterCalc.maxWeek,
+      maxWeekIndexAfter: afterCalc.maxWeekIndex,
+      statusBefore: baseCalc.status, statusAfter: afterCalc.status,
+      overflow: afterCalc.maxWeek >= 65,
+      warn: afterCalc.maxWeek >= 60 && afterCalc.maxWeek < 65
+    };
+  }
+
+  /* ============================================================
+     2. 상태 · 로컬 저장 · 세션
+     ============================================================ */
+  const nowInit = new Date();
+  let state = {
+    conn: 'checking', connMsg: '', checkedAt: 0, mode: 'local',
+    members: [], overrides: {}, config: { share_password_hash: DEFAULT_PW_HASH }, logs: [],
+    user: null,
+    tab: 'home',
+    viewYear: nowInit.getFullYear(), viewMonth: nowInit.getMonth() + 1,
+    teamFilter: null,
+    expandedMemberId: null,
+    simMemberId: null,
+    simDates: [],
+    simHours: 12,
+    editingMemberId: null,
+    logsShown: 40,
+    gate: { step: 1 },
+    dayDraft: null,
+    confirm: null
+  };
+  let busy = false;
+  let syncBusy = false;
+  let lastDesktop = null;
+
+  function sortMembers() {
+    state.members.sort((a, b) => (a.team - b.team) || ((a.sortOrder || 0) - (b.sortOrder || 0)) || a.name.localeCompare(b.name, 'ko'));
+  }
+  function memberById(id) { return state.members.find(m => m.id === id) || null; }
+  function myMember() {
+    if (!state.user) return null;
+    if (state.user.memberId) { const m = memberById(state.user.memberId); if (m) return m; }
+    const byName = state.members.find(m => m.name === state.user.name);
+    if (byName) { state.user.memberId = byName.id; saveSession(); return byName; }
+    return null;
+  }
+  function isDesktop() { return window.matchMedia('(min-width: 1024px)').matches; }
+  function effectiveTeamFilter() {
+    if (state.teamFilter) return state.teamFilter;
+    if (isDesktop()) return 'all';
+    const me = myMember();
+    return me ? String(me.team) : 'all';
+  }
+
+  function persistLocal() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        members: state.members,
+        overrides: state.overrides,
+        config: state.config,
+        logs: state.logs.slice(0, 300)
+      }));
+    } catch (e) { /* 저장공간 부족 등은 조용히 무시 */ }
+  }
+  function seedLocal() {
+    state.members = SEED_MEMBERS.map(m => Object.assign({}, m));
+    state.overrides = {};
+    state.config = { share_password_hash: DEFAULT_PW_HASH };
+    state.logs = [];
+    sortMembers();
+    persistLocal();
+  }
+  function loadLocal() {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+    if (raw && Array.isArray(raw.members)) {
+      state.members = raw.members.map(m => ({ id: String(m.id), name: String(m.name || ''), team: Number(m.team) || 1, sortOrder: Number(m.sortOrder) || 0 })).filter(m => m.name);
+      state.overrides = {};
+      Object.keys(raw.overrides || {}).forEach(k => {
+        const o = raw.overrides[k];
+        if (o && typeof o.hours !== 'undefined') {
+          state.overrides[k] = { hours: clampHours(o.hours), kind: o.kind || '', memo: o.memo || '', updatedAt: o.updatedAt || '', updatedBy: o.updatedBy || '' };
+        }
+      });
+      state.config = Object.assign({ share_password_hash: DEFAULT_PW_HASH }, raw.config || {});
+      state.logs = Array.isArray(raw.logs) ? raw.logs : [];
+      sortMembers();
+    } else {
+      seedLocal();
+    }
+  }
+  function readSession() {
+    try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return s && s.name ? s : null; } catch (e) { return null; }
+  }
+  function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(state.user)); } catch (e) {} }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+  /* ============================================================
+     3. Supabase REST 연결 · 라이브 동기화
+     ============================================================ */
+  async function sbReq(path, opts, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 6000);
+    try {
+      const res = await fetch(SB_URL + path, Object.assign({}, opts || {}, {
+        signal: ctrl.signal,
+        headers: Object.assign({
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        }, (opts && opts.headers) || {})
+      }));
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!res.ok) {
+        const err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        err.body = data;
+        throw err;
+      }
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function sbInsert(path, body, prefer) {
+    return sbReq(path, { method: 'POST', headers: { 'Prefer': prefer || 'return=representation' }, body: JSON.stringify(body) });
+  }
+  function sbPatch(path, body) {
+    return sbReq(path, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(body) });
+  }
+  function sbDelete(path) {
+    return sbReq(path, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+  }
+  function sbUpsert(path, onConflict, body) {
+    return sbReq(path + '?on_conflict=' + onConflict, { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(body) });
+  }
+  function isMissingTableError(err) {
+    const code = err && err.body && err.body.code;
+    return !!err && (err.status === 404 || code === 'PGRST205' || code === '42P01' || code === 'PGRST204');
+  }
+  function connErrText(err) {
+    if (!err) return '알 수 없는 오류';
+    if (err.name === 'AbortError') return '시간 초과';
+    if (err.body && err.body.message) return err.body.message;
+    return err.message || '연결 오류';
+  }
+  function normMemberRow(r) {
+    return { id: String(r.id), name: String(r.name || ''), team: Number(r.team) || 1, sortOrder: Number(r.sort_order) || 0 };
+  }
+  function normLogRow(r) {
+    return {
+      id: r.id, createdAt: r.created_at || '', actor: r.actor || '', action: r.action || '',
+      memberName: r.member_name || '', workDate: r.work_date || null,
+      oldValue: r.old_value || '', newValue: r.new_value || '', note: r.note || ''
+    };
+  }
+  async function fetchLiveSnapshot() {
+    const rows = await Promise.all([
+      sbReq('/rest/v1/shift_members?select=*&order=team.asc,sort_order.asc&limit=500'),
+      sbReq('/rest/v1/shift_overrides?select=*&limit=5000'),
+      sbReq('/rest/v1/app_config?select=key,value&limit=100'),
+      sbReq('/rest/v1/shift_audit_logs?select=*&order=created_at.desc&limit=200')
+    ]);
+    const snap = { members: [], overrides: {}, config: {}, logs: [] };
+    snap.members = (rows[0] || []).map(normMemberRow).filter(m => m.name);
+    (rows[1] || []).forEach(r => {
+      snap.overrides[r.member_id + '|' + String(r.work_date).slice(0, 10)] = {
+        hours: Number(r.hours) || 0, kind: r.kind || '', memo: r.memo || '',
+        updatedAt: r.updated_at || '', updatedBy: r.updated_by || ''
+      };
+    });
+    (rows[2] || []).forEach(r => { if (r && r.key) snap.config[r.key] = r.value; });
+    // 비밀번호는 해시로만 저장·비교 (share_password_hash). 예전 평문 키가 있으면 검증 시 자동 마이그레이션.
+    if (!snap.config.share_password_hash && !snap.config.share_password) snap.config.share_password_hash = DEFAULT_PW_HASH;
+    snap.logs = (rows[3] || []).map(normLogRow);
+    return snap;
+  }
+  function applySnapshot(snap) {
+    state.members = snap.members.map(m => Object.assign({}, m));
+    state.overrides = {};
+    Object.keys(snap.overrides).forEach(k => { state.overrides[k] = Object.assign({}, snap.overrides[k]); });
+    state.config = Object.assign({}, snap.config);
+    if (!state.config.share_password_hash && !state.config.share_password) state.config.share_password_hash = DEFAULT_PW_HASH;
+    state.logs = snap.logs.slice();
+    sortMembers();
+  }
+  function snapSig(snap) {
+    const mem = (snap.members || []).map(m => [String(m.id), m.name, Number(m.team), Number(m.sortOrder) || 0]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    const ov = Object.keys(snap.overrides || {}).sort().map(k => [k, Number(snap.overrides[k].hours) || 0, snap.overrides[k].kind || '', snap.overrides[k].memo || '']);
+    const pw = (snap.config && (snap.config.share_password_hash || snap.config.share_password)) || '';
+    const lg = (snap.logs || []).slice(0, 15).map(l => [String(l.id || ''), String(l.createdAt || ''), l.action || '', l.newValue || '']);
+    return JSON.stringify([mem, ov, pw, lg]);
+  }
+  function currentSig() {
+    return snapSig({ members: state.members, overrides: state.overrides, config: state.config, logs: state.logs });
+  }
+
+  async function seedLiveMembers() {
+    const body = SEED_MEMBERS.map(m => ({ id: m.id, name: m.name, team: m.team, sort_order: m.sortOrder }));
+    try {
+      const res = await sbInsert('/rest/v1/shift_members', body);
+      if (Array.isArray(res) && res.length) return res.map(normMemberRow);
+    } catch (e) { /* 아래 기본값으로 대체 */ }
+    return SEED_MEMBERS.map(m => Object.assign({}, m));
+  }
+
+  async function probeConnection(manual) {
+    if (manual) { state.conn = 'checking'; render(); }
+    const wasLive = state.mode === 'live';
+    try {
+      let snap;
+      // 멤버 먼저 확인 (테이블 미존재 PGRST205 판별)
+      const memRows = await sbReq('/rest/v1/shift_members?select=*&order=team.asc,sort_order.asc&limit=500');
+      if (!Array.isArray(memRows) || memRows.length === 0) {
+        snap = await fetchLiveSnapshot();
+        if (!snap.members.length) {
+          snap.members = await seedLiveMembers();
+          sortMembersIn(snap.members);
+        }
+      } else {
+        snap = await fetchLiveSnapshot();
+      }
+      applySnapshot(snap);
+      state.conn = 'live'; state.mode = 'live'; state.connMsg = ''; state.checkedAt = Date.now();
+    } catch (err) {
+      if (isMissingTableError(err)) {
+        state.conn = 'schema_missing';
+        state.connMsg = (err.body && err.body.message) || '테이블이 아직 없습니다';
+      } else {
+        state.conn = 'offline';
+        state.connMsg = connErrText(err);
+      }
+      state.checkedAt = Date.now();
+      if (!wasLive) { state.mode = 'local'; }
+    }
+    render();
+    if (manual) {
+      if (state.conn === 'live') toast('실시간 DB에 연결되었습니다.');
+      else if (state.conn === 'schema_missing') toast('Supabase는 연결되지만 테이블이 아직 없습니다 (로컬 데모).', 'info');
+      else toast('서버에 연결하지 못했습니다 (로컬 데모로 동작).', 'error');
+    }
+  }
+  function sortMembersIn(arr) { arr.sort((a, b) => (a.team - b.team) || ((a.sortOrder || 0) - (b.sortOrder || 0)) || a.name.localeCompare(b.name, 'ko')); }
+
+  function isSyncBlocked() {
+    if (!state.user) return true;
+    if (document.body.classList.contains('gate-active')) return true;
+    if (document.getElementById('sheetBackdrop').classList.contains('open')) return true;
+    if (state.tab === 'settings') return true;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+    return false;
+  }
+
+  async function backgroundSync(reason) {
+    if (state.mode !== 'live' || syncBusy || busy || document.hidden || !state.user) return;
+    if (isSyncBlocked()) return;
+    syncBusy = true;
+    try {
+      const snap = await fetchLiveSnapshot();
+      if (snapSig(snap) !== currentSig()) {
+        const scrollY = window.scrollY;
+        applySnapshot(snap);
+        render();
+        window.scrollTo(0, scrollY);
+        toast('다른 사람의 수정 내용을 반영했습니다.', 'info', 1600);
+      }
+    } catch (e) { /* 조용히 다음 주기에 재시도 */ }
+    finally { syncBusy = false; }
+  }
+
+  /* ============================================================
+     4. 수정 · 이력 · API
+     ============================================================ */
+  function describeDay(hours, kind, memo) {
+    let s = fmtNum(hours) + 'h';
+    if (kind) s += ' ' + kind;
+    if (memo) s += ' · ' + memo;
+    return s;
+  }
+  function localTempId() { return 't' + Date.now() + Math.floor(Math.random() * 1000); }
+
+  async function addLog(entry) {
+    const row = {
+      id: localTempId(), createdAt: new Date().toISOString(),
+      actor: (state.user && state.user.name) || '현장',
+      action: entry.action || '', memberName: entry.memberName || '',
+      workDate: entry.workDate || null, oldValue: entry.oldValue || '',
+      newValue: entry.newValue || '', note: entry.note || ''
+    };
+    state.logs.unshift(row);
+    if (state.logs.length > 300) state.logs.length = 300;
+    if (state.mode === 'local') {
+      persistLocal();
+    } else {
+      try {
+        const res = await sbInsert('/rest/v1/shift_audit_logs', {
+          actor: row.actor, action: row.action, member_name: row.memberName,
+          work_date: row.workDate, old_value: row.oldValue, new_value: row.newValue, note: row.note
+        });
+        if (Array.isArray(res) && res[0] && res[0].id != null) row.id = res[0].id;
+      } catch (e) { /* 이력 기록 실패는 본 작업을 막지 않음 */ }
+    }
+  }
+
+  async function saveOverride(memberId, dateKey, next, opts) {
+    opts = opts || {};
+    if (busy) return false;
+    const member = memberById(memberId);
+    if (!member) { toast('명단에서 찾을 수 없는 이름입니다.', 'error'); return false; }
+    const key = memberId + '|' + dateKey;
+    const def = defaultHoursFor(member.team, dateKey);
+    const defLetter = patternLetterFor(member.team, dateKey);
+    const prev = state.overrides[key];
+    const prevHours = prev ? Number(prev.hours) : def;
+    const prevKind = prev ? (prev.kind || '') : '';
+    const prevMemo = prev ? (prev.memo || '') : '';
+    const hours = clampHours(next.hours);
+    const kind = next.kind || '';
+    const memo = String(next.memo || '').trim();
+    const isDefaultNow = (hours === def && !kind && !memo);
+    if (prevHours === hours && prevKind === kind && prevMemo === memo && !(isDefaultNow && prev)) return true;
+
+    busy = true;
+    try {
+      if (isDefaultNow) {
+        if (state.mode === 'live') {
+          await sbDelete('/rest/v1/shift_overrides?member_id=eq.' + encodeURIComponent(memberId) + '&work_date=eq.' + dateKey);
+        }
+        if (state.overrides[key]) delete state.overrides[key];
+        if (prev) {
+          await addLog({
+            action: 'override_reset', memberName: member.name, workDate: dateKey,
+            oldValue: describeDay(prevHours, prevKind, prevMemo),
+            newValue: describeDay(def, '', '') + ' (기본 ' + patternFull(defLetter) + ')',
+            note: opts.note || ''
+          });
+        }
+      } else {
+        const row = {
+          member_id: memberId, work_date: dateKey, hours, kind, memo,
+          updated_at: new Date().toISOString(), updated_by: (state.user && state.user.name) || ''
+        };
+        if (state.mode === 'live') {
+          await sbUpsert('/rest/v1/shift_overrides', 'member_id,work_date', row);
+        }
+        state.overrides[key] = { hours, kind, memo, updatedAt: row.updated_at, updatedBy: row.updated_by };
+        await addLog({
+          action: 'override', memberName: member.name, workDate: dateKey,
+          oldValue: describeDay(prevHours, prevKind, prevMemo),
+          newValue: describeDay(hours, kind, memo), note: opts.note || ''
+        });
+      }
+      if (state.mode === 'local') persistLocal();
+      return true;
+    } catch (err) {
+      toast('저장에 실패했습니다: ' + connErrText(err), 'error');
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function addMember(name, team, opts) {
+    opts = opts || {};
+    if (busy) return null;
+    name = String(name || '').trim();
+    if (!name) { toast('이름을 입력해 주세요.', 'error'); return null; }
+    if (name.length > 30) { toast('이름은 30자까지 가능합니다.', 'error'); return null; }
+    if (state.members.some(m => m.name === name)) { toast('이미 명단에 같은 이름이 있습니다.', 'error'); return null; }
+    team = Number(team); if (!(team >= 1 && team <= 4)) team = 1;
+    const maxOrder = state.members.filter(m => m.team === team).reduce((mx, m) => Math.max(mx, m.sortOrder || 0), 0);
+    const newMember = {
+      id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('m-' + Date.now() + '-' + Math.floor(Math.random() * 1e6)),
+      name, team, sortOrder: maxOrder + 1
+    };
+    busy = true;
+    try {
+      if (state.mode === 'live') {
+        const res = await sbInsert('/rest/v1/shift_members', { name, team, sort_order: newOrderValue(maxOrder) });
+        if (Array.isArray(res) && res[0] && res[0].id) newMember.id = String(res[0].id);
+      }
+      state.members.push(newMember);
+      sortMembers();
+      if (state.mode === 'local') persistLocal();
+      await addLog({ action: 'member_add', memberName: name, newValue: team + '조', note: opts.note || '' });
+      return newMember;
+    } catch (err) {
+      toast('인원 추가에 실패했습니다: ' + connErrText(err), 'error');
+      return null;
+    } finally {
+      busy = false;
+    }
+  }
+  function newOrderValue(v) { return v; }
+
+  async function moveMember(memberId, team) {
+    if (busy) return;
+    team = Number(team); if (!(team >= 1 && team <= 4)) return;
+    const m = memberById(memberId);
+    if (!m || m.team === team) return;
+    const oldTeam = m.team;
+    const maxOrder = state.members.filter(x => x.team === team).reduce((mx, x) => Math.max(mx, x.sortOrder || 0), 0);
+    const newOrder = maxOrder + 1;
+    busy = true;
+    try {
+      if (state.mode === 'live') {
+        await sbPatch('/rest/v1/shift_members?id=eq.' + encodeURIComponent(memberId), { team, sort_order: newOrder, updated_at: new Date().toISOString() });
+      }
+      m.team = team; m.sortOrder = newOrder;
+      sortMembers();
+      if (state.mode === 'local') persistLocal();
+      await addLog({ action: 'member_move', memberName: m.name, oldValue: oldTeam + '조', newValue: team + '조' });
+      render();
+      toast(m.name + ' 님을 ' + team + '조로 이동했습니다.');
+    } catch (err) {
+      toast('조 이동에 실패했습니다: ' + connErrText(err), 'error');
+      render();
+    } finally { busy = false; }
+  }
+
+  async function renameMember(memberId, newName) {
+    if (busy) return false;
+    newName = String(newName || '').trim();
+    const m = memberById(memberId);
+    if (!m) return false;
+    if (!newName) { toast('이름을 입력해 주세요.', 'error'); return false; }
+    if (newName === m.name) { state.editingMemberId = null; render(); return true; }
+    if (state.members.some(x => x.name === newName && x.id !== memberId)) { toast('이미 같은 이름이 있습니다.', 'error'); return false; }
+    const oldName = m.name;
+    busy = true;
+    try {
+      if (state.mode === 'live') {
+        await sbPatch('/rest/v1/shift_members?id=eq.' + encodeURIComponent(memberId), { name: newName, updated_at: new Date().toISOString() });
+      }
+      m.name = newName;
+      if (state.user && (state.user.memberId === memberId || state.user.name === oldName)) {
+        if (state.user.memberId === memberId || state.user.name === oldName) { state.user.name = newName; state.user.memberId = memberId; saveSession(); }
+      }
+      state.editingMemberId = null;
+      if (state.mode === 'local') persistLocal();
+      await addLog({ action: 'member_rename', memberName: newName, oldValue: oldName, newValue: newName });
+      render();
+      toast('이름을 수정했습니다.');
+      return true;
+    } catch (err) {
+      toast('이름 수정에 실패했습니다: ' + connErrText(err), 'error');
+      return false;
+    } finally { busy = false; }
+  }
+
+  async function deleteMember(memberId) {
+    if (busy) return false;
+    const m = memberById(memberId);
+    if (!m) return false;
+    busy = true;
+    try {
+      if (state.mode === 'live') {
+        await sbDelete('/rest/v1/shift_members?id=eq.' + encodeURIComponent(memberId));
+      }
+      state.members = state.members.filter(x => x.id !== memberId);
+      let removedOv = 0;
+      Object.keys(state.overrides).forEach(k => {
+        if (k.startsWith(memberId + '|')) { delete state.overrides[k]; removedOv++; }
+      });
+      if (state.expandedMemberId === memberId) state.expandedMemberId = null;
+      if (state.simMemberId === memberId) { state.simMemberId = null; state.simDates = []; }
+      if (state.user && state.user.memberId === memberId) { state.user.memberId = null; saveSession(); }
+      if (state.mode === 'local') persistLocal();
+      await addLog({ action: 'member_delete', memberName: m.name, oldValue: m.team + '조' + (removedOv ? ' · 예외 ' + removedOv + '건' : '') });
+      render();
+      toast(m.name + ' 님을 명단에서 삭제했습니다.');
+      return true;
+    } catch (err) {
+      toast('삭제에 실패했습니다: ' + connErrText(err), 'error');
+      return false;
+    } finally { busy = false; }
+  }
+
+  /* 공용 비밀번호 검증 · 변경 (SHA-256 해시만 저장·비교) */
+  async function checkPassword(input) {
+    const h = await sha256Hex(input);
+    const stored = state.config.share_password_hash || '';
+    if (stored && h === stored) return true;
+    // 예전 평문(share_password) 호환: 일치하면 즉시 해시로 옮기고 평문은 지운다.
+    if (state.config.share_password && String(input) === String(state.config.share_password)) {
+      try { await storePasswordHash(h); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+  async function storePasswordHash(hash) {
+    if (state.mode === 'live') {
+      await sbUpsert('/rest/v1/app_config', 'key', {
+        key: 'share_password_hash', value: hash,
+        updated_at: new Date().toISOString(), updated_by: (state.user && state.user.name) || ''
+      });
+      if (state.config.share_password) {
+        try { await sbDelete('/rest/v1/app_config?key=eq.share_password'); } catch (e) {}
+      }
+    }
+    state.config.share_password_hash = hash;
+    delete state.config.share_password;
+    if (state.mode === 'local') persistLocal();
+  }
+  async function changePassword(newPass) {
+    if (busy) return false;
+    newPass = String(newPass || '').trim();
+    if (!/^\d{4}$/.test(newPass)) { toast('4자리 숫자를 입력해 주세요.', 'error'); return false; }
+    busy = true;
+    try {
+      const hash = await sha256Hex(newPass);
+      await storePasswordHash(hash);
+      await addLog({ action: 'password_change', oldValue: '****', newValue: '****' });
+      return true;
+    } catch (err) {
+      toast('비밀번호 변경에 실패했습니다: ' + connErrText(err), 'error');
+      return false;
+    } finally { busy = false; }
+  }
+
+  async function copySchema() {
+    const txt = SCHEMA_SQL;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    toast(ok ? 'schema.sql을 복사했습니다. Supabase SQL Editor에 붙여넣고 Run 하세요.' : '복사에 실패했습니다. 아래 파일 내려받기를 이용해 주세요.', ok ? 'ok' : 'error');
+  }
+
+  /* ============================================================
+     5. 렌더 도우미
+     ============================================================ */
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      const fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      const p = {};
+      fmt.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+      return pad2(Number(p.month)) + '/' + pad2(Number(p.day)) + ' ' + pad2(Number(p.hour) % 24) + ':' + pad2(Number(p.minute));
+    } catch (e) {
+      return iso.slice(5, 16).replace('T', ' ');
+    }
+  }
+
+  function monthNavHtml() {
+    return '<div class="month-nav">' +
+      '<button class="mnav-btn" data-act="month-prev" data-testid="prev-month" aria-label="이전 달">‹</button>' +
+      '<div class="mnav-label" data-testid="month-label">' + state.viewYear + '년 ' + state.viewMonth + '월</div>' +
+      '<button class="mnav-btn" data-act="month-next" data-testid="next-month" aria-label="다음 달">›</button>' +
+      '<button class="mnav-today" data-act="month-today" data-testid="today-month">이번 달</button>' +
+      '</div>';
+  }
+  function weekRangeLabel(w) {
+    const sk = w.startKey || w.rangeStart || w.firstKey;
+    const ek = w.endKey || w.lastKey;
+    return shortMD(sk) + '~' + shortMD(ek);
+  }
+
+  function calendarHtml(calc, meta, opts) {
+    opts = opts || {};
+    const testPrefix = opts.testPrefix || 'day-cell';
+    const compact = !!opts.compact;
+    const today = todayKey();
+    let html = '<div class="cal-grid' + (compact ? ' compact' : '') + '">';
+    html += WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
+    meta.weeks.forEach(w => {
+      for (let i = 0; i < 7; i++) {
+        const dk = addDaysKey(w.start, i);
+        if (dk > meta.last) { html += '<div class="cal-cell blank"></div>'; continue; }
+        const info = calc.dayMap[dk];
+        if (!info) { html += '<div class="cal-cell blank"></div>'; continue; }
+        const letter = info.letter;
+        const isPre = dk < meta.first;
+        const isToday = dk === today;
+        const dayNum = Number(dk.slice(8, 10));
+        let cls = 'cal-cell p-' + letter;
+        if (isPre) cls += ' premonth';
+        if (isToday) cls += ' today';
+        if (info.isOverride) cls += ' override';
+        if (compact) cls += ' compact';
+        const badge = info.kind || (info.memo ? '메모' : (info.isOverride ? '수정' : ''));
+        const aria = Number(dk.slice(5, 7)) + '월 ' + dayNum + '일 (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(letter) + ' · ' + fmtNum(info.hours) + 'h' + (info.kind ? ' · ' + info.kind : '') + (info.memo ? ' · ' + info.memo : '');
+        html += '<button class="' + cls + '" data-act="day-open" data-member="' + esc(calc.memberId) + '" data-date="' + dk + '"' +
+          ' data-testid="' + esc(testPrefix) + '-' + (opts.testName ? esc(opts.testName) + '-' : '') + dk + '" data-hours="' + fmtNum(info.hours) + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
+          '<span class="cc-top"><span class="cc-d">' + dayNum + '</span><span class="cc-tag">' + letter + '</span></span>' +
+          '<span class="cc-hours">' + fmtNum(info.hours) + '<i>h</i></span>' +
+          (badge ? '<span class="cc-badge' + (info.kind ? ' k-' + esc(info.kind) : '') + '">' + esc(badge) + '</span>' : '') +
+          '</button>';
+      }
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function simCalendarHtml(calc, meta) {
+    const simSet = new Set(state.simDates);
+    const extra = clampExtraHours(state.simHours);
+    const today = todayKey();
+    let html = '<div class="cal-grid">';
+    html += WEEKDAYS.map((d, i) => '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>').join('');
+    meta.weeks.forEach(w => {
+      for (let i = 0; i < 7; i++) {
+        const dk = addDaysKey(w.start, i);
+        if (dk > meta.last) { html += '<div class="cal-cell blank"></div>'; continue; }
+        const info = calc.dayMap[dk];
+        const letter = info.letter;
+        const sel = simSet.has(dk);
+        const after = Math.min(24, Math.round((info.hours + extra) * 10) / 10);
+        let cls = 'cal-cell sim p-' + letter;
+        if (dk < meta.first) cls += ' premonth';
+        if (dk === today) cls += ' today';
+        if (sel) cls += ' sel';
+        const simAria = Number(dk.slice(5, 7)) + '월 ' + Number(dk.slice(8, 10)) + '일 (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(letter) + ' · 현재 ' + fmtNum(info.hours) + 'h' + (sel ? ' → +' + fmtNum(extra) + 'h 시 ' + fmtNum(after) + 'h' : '');
+        html += '<button class="' + cls + '" data-act="sim-toggle" data-date="' + dk + '" data-testid="sim-cell-' + dk + '" data-base="' + fmtNum(info.hours) + '" data-after="' + fmtNum(after) + '" data-selected="' + (sel ? '1' : '0') + '" aria-label="' + esc(simAria) + '" title="' + esc(simAria) + '">' +
+          '<span class="cc-top"><span class="cc-d">' + Number(dk.slice(8, 10)) + '</span><span class="cc-tag">' + letter + '</span></span>' +
+          (sel
+            ? '<span class="cc-hours after">' + fmtNum(after) + '<i>h</i></span><span class="cc-base">+' + fmtNum(extra) + 'h</span>'
+            : '<span class="cc-hours">' + fmtNum(info.hours) + '<i>h</i></span><span class="cc-base">&nbsp;</span>') +
+          '</button>';
+      }
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function clampExtraHours(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return 12;
+    return Math.max(0, Math.min(24, Math.round(n * 10) / 10));
+  }
+
+  function memberSelectHtml(selectedId, testid) {
+    let html = '<select class="member-select" data-change="sim-member"' + (testid ? ' data-testid="' + testid + '"' : '') + ' aria-label="대상자 선택">';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = state.members.filter(m => m.team === t);
+      if (!ms.length) return;
+      html += '<optgroup label="' + t + '조">' + ms.map(m => '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? ' selected' : '') + '>' + esc(m.name) + ' (' + t + '조)</option>').join('') + '</optgroup>';
+    });
+    html += '</select>';
+    return html;
+  }
+
+  /* ============================================================
+     6. 화면 렌더 — 헤더 · 탭
+     ============================================================ */
+  const TABS = [
+    { id: 'home', label: '내 현황', ico: '🏠' },
+    { id: 'sim', label: '대근 시뮬', ico: '➕' },
+    { id: 'table', label: '전체표', ico: '📋' },
+    { id: 'settings', label: '설정', ico: '⚙️' }
+  ];
+
+  function renderHeader() {
+    const conn = state.conn;
+    const cls = conn === 'live' ? 'live' : conn === 'checking' ? 'checking' : 'local';
+    const label = conn === 'live' ? '실시간 DB' : conn === 'checking' ? '연결 확인 중' : '로컬 데모';
+    const title = conn === 'live' ? 'Supabase 실시간 DB 연결됨' : conn === 'schema_missing' ? '로컬 데모 · Supabase 테이블 없음' : conn === 'offline' ? '로컬 데모 · 서버 연결 불가' : '연결 확인 중';
+    const me = state.user ? myMember() : null;
+    const userTxt = state.user ? (esc(state.user.name) + (me ? ' · ' + me.team + '조' : '')) : '';
+    document.getElementById('headRight').innerHTML =
+      '<span class="mode-badge ' + cls + '" data-testid="mode-badge" title="' + esc(title) + '">' + label + '</span>' +
+      (state.user ? '<button class="user-chip" data-act="go-settings" data-testid="user-chip" title="내 정보 · 설정">' + userTxt + '</button>' : '');
+    document.getElementById('headTabs').innerHTML = TABS.map(t =>
+      '<button class="htab' + (state.tab === t.id ? ' on' : '') + '" data-act="tab" data-tab="' + t.id + '" data-testid="htab-' + t.id + '">' + t.ico + ' ' + t.label + '</button>'
+    ).join('');
+    document.querySelectorAll('#bottomNav .bn-btn').forEach(b => {
+      b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
+    });
+  }
+
+  /* ============================================================
+     7. 탭 ① 내 현황
+     ============================================================ */
+  function noMemberCardHtml() {
+    return '<div class="card"><div class="empty-state">' +
+      '<div style="font-size:26px">👤</div>' +
+      '<b>' + (state.user ? esc(state.user.name) : '') + '</b> 님의 명단 정보를 찾을 수 없습니다.<br/>' +
+      '설정 탭에서 인원을 확인하거나, 이름을 다시 선택해 주세요.' +
+      '<div style="margin-top:10px"><button class="btn-primary" data-act="relock">이름 다시 선택</button></div>' +
+      '</div></div>';
+  }
+
+  function renderHome() {
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const me = myMember();
+    let html = '';
+    if (state.conn === 'schema_missing' || state.conn === 'offline') {
+      html += '<div class="demo-banner" data-testid="demo-banner">🟡 <b>로컬 데모 모드</b> — ' +
+        (state.conn === 'schema_missing' ? 'Supabase 테이블이 아직 없어 ' : '서버에 연결할 수 없어 ') +
+        '이 기기의 저장공간에만 기록됩니다. <button data-act="go-settings">연결 안내</button></div>';
+    }
+    html += monthNavHtml();
+    if (!me) return html + noMemberCardHtml();
+
+    const calc = computeMemberMonth(me, meta);
+    const today = todayKey();
+    const cwIdx = (today >= meta.first && today <= meta.last) ? (meta.weeks.find(w => w.days.includes(today)) || {}).index : null;
+    const curWeek = cwIdx ? calc.weeks.find(w => w.index === cwIdx) : null;
+    const pct = Math.max(0, Math.min(100, calc.maxWeek / MAX_HOURS * 100));
+    const curStatus = curWeek ? statusOf(curWeek.total) : null;
+
+    const summaryCard = '<div class="card" data-testid="home-summary">' +
+      '<div class="me-row">' +
+        '<span class="me-name">' + esc(me.name) + '</span>' +
+        '<span class="team-badge t' + me.team + '">' + me.team + '조</span>' +
+        '<span class="muted small" style="margin-left:auto">' + state.viewYear + '년 ' + state.viewMonth + '월</span>' +
+      '</div>' +
+      '<div class="stat-row">' +
+        '<div class="stat-box">' +
+          '<div class="stat-label">' + (curWeek ? '이번 주 · ' + cwIdx + '주계' : '이 달 근무 합계') + '</div>' +
+          '<div class="stat-val" data-testid="home-week" data-hours="' + (curWeek ? curWeek.total : calc.inMonthTotal) + '">' + fmtNum(curWeek ? curWeek.total : calc.inMonthTotal) + '<i>h</i></div>' +
+          '<div class="stat-sub">' + (curWeek
+            ? weekRangeLabel(curWeek) + (curWeek.preHours ? ' · 전월 ' + fmtNum(curWeek.preHours) + 'h 포함' : '') + ' · <b class="st-text-' + curStatus + '">' + statusLabel(curStatus) + '</b>'
+            : state.viewMonth + '월 1일~' + meta.lastDay + '일 합계') + '</div>' +
+        '</div>' +
+        '<div class="stat-box">' +
+          '<div class="stat-label">최대주간 · ' + calc.maxWeekIndex + '주계</div>' +
+          '<div class="stat-val st-text-' + calc.status + '" data-testid="home-max" data-hours="' + calc.maxWeek + '" data-status="' + calc.status + '">' + fmtNum(calc.maxWeek) + '<i>h</i></div>' +
+          '<div class="stat-sub">' + statusChip(calc.status) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="gauge" data-testid="home-gauge">' +
+        '<div class="gauge-track"><div class="gauge-fill ' + calc.status + '" style="width:' + pct + '%"></div><div class="gauge-limit"></div></div>' +
+        '<div class="gauge-labels">' +
+          '<span style="left:0%">0</span><span style="left:75%;transform:translateX(-100%)">60</span><span style="left:80%;transform:translateX(5px)">64</span><span style="left:100%">80h</span>' +
+        '</div>' +
+        '<div class="gauge-note">연두 정상(~59h) · 노랑 주의(60~64h, 64h 한도) · 빨강 초과(65h~)</div>' +
+      '</div>' +
+      '</div>';
+
+    const weeksCard = '<div class="card" data-testid="home-weeks">' +
+      '<div class="card-title">주별 합계 <span class="ct-sub">일요일~토요일 · 1주계에 전월 이월 포함</span></div>' +
+      '<div class="week-list">' +
+      calc.weeks.map(w => {
+        const st = statusOf(w.total);
+        const isCur = cwIdx === w.index;
+        return '<div class="week-row' + (isCur ? ' cur' : '') + '" data-testid="week-row-' + w.index + '" data-hours="' + fmtNum(w.total) + '" data-status="' + st + '">' +
+          '<div class="wr-left"><b>' + w.index + '주계</b>' + (isCur ? '<span class="pill-cur">이번 주</span>' : '') +
+            '<span class="wr-range">' + weekRangeLabel(w) + '</span>' +
+            (w.preHours ? '<span class="wr-pre">전월 ' + fmtNum(w.preHours) + 'h 포함</span>' : '') +
+          '</div>' +
+          '<div class="wr-bar"><i style="width:' + Math.max(0, Math.min(100, w.total / MAX_HOURS * 100)) + '%"></i></div>' +
+          '<div class="wr-right"><b class="st-text-' + st + '">' + fmtNum(w.total) + 'h</b><small class="st-text-' + st + '">' + statusLabel(st) + '</small></div>' +
+          '</div>';
+      }).join('') +
+      '</div></div>';
+
+    const calCard = '<div class="card" data-testid="home-calendar">' +
+      '<div class="card-title">내 근무 달력 <span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프</span></div>' +
+      '<div class="cal-legend">' +
+        '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
+        '<span class="lg-chip p-N">N 야간 · 12h</span>' +
+        '<span class="lg-chip p-O">O 오프 · 휴무 0h</span>' +
+        '<span class="lg-chip ov">노란 테두리 = 예외(대근·수정)</span>' +
+      '</div>' +
+      calendarHtml(calc, meta, { testPrefix: 'day-cell' }) +
+      '<div class="table-hint">' + PATTERN_LEGEND + '</div>' +
+      '</div>';
+
+    html += '<div class="home-grid">' +
+      '<div class="home-grid-col">' + summaryCard + weeksCard + '</div>' +
+      '<div class="home-grid-col">' + calCard + '</div>' +
+      '</div>';
+    return html;
+  }
+
+  /* ============================================================
+     8. 탭 ② 대근 시뮬레이션
+     ============================================================ */
+  function renderSim() {
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const me = myMember();
+    const member = memberById(state.simMemberId) || me || state.members[0] || null;
+    if (!member) {
+      return monthNavHtml() + '<div class="card"><div class="empty-state">인원이 없습니다. 설정 탭에서 인원을 추가해 주세요.</div></div>';
+    }
+    if (state.simMemberId !== member.id) state.simMemberId = member.id;
+    // 월이 바뀌면 그 달에 없는 선택 날짜는 정리
+    state.simDates = state.simDates.filter(dk => meta.weeks.some(w => w.days.includes(dk) || w.preDays.includes(dk)));
+    const baseCalc = computeMemberMonth(member, meta);
+    const extra = clampExtraHours(state.simHours);
+    state.simHours = extra;
+    const extraIsInt = Math.abs(extra - Math.round(extra)) < 1e-9;
+    const extraTxt = fmtNum(extra);
+    const sim = state.simDates.length ? computeSimulation(member, meta, state.simDates, state.overrides, extra) : null;
+
+    let html = monthNavHtml();
+    html += '<div class="sim-grid">';
+    html += '<div>' +
+      '<div class="card">' +
+        '<div class="card-title">➕ 대근 시뮬레이션 <span class="ct-sub">저장 전 미리보기</span></div>' +
+        '<p class="sim-desc">대근 들어갈 날짜를 탭하면 그 날 <b>+' + extraTxt + 'h</b>가 더해졌을 때의 주간 합계·최대주간·65h 초과 여부를 바로 계산합니다. 아래 <b>실제 반영</b>을 누르기 전까지는 실제 데이터가 바뀌지 않아요.</p>' +
+        '<div class="sim-controls">' + memberSelectHtml(member.id, 'sim-member') + '</div>' +
+        '<div class="sim-hours-field"><label for="simHoursInput">추가 시간 n =</label>' +
+          '<input id="simHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + extraTxt + '" data-change="sim-hours" data-testid="sim-hours-input" aria-label="추가할 시간(시간)" />' +
+          '<span>시간</span>' +
+          '<div class="sim-quick">' + [4, 8, 12, 16].map(h => '<button class="' + (extra === h ? 'on' : '') + '" data-act="sim-quick" data-hours="' + h + '" data-testid="sim-quick-' + h + '">+' + h + 'h</button>').join('') + '</div>' +
+          '<small>0~24h · 정수·소수점(0.5 단위) 모두 가능 — 예: 4.5, 6.5, 8</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card" style="margin-top:12px">' +
+        '<div class="card-title">' + esc(member.name) + ' · ' + state.viewMonth + '월 <span class="ct-sub">선택 ' + state.simDates.length + '일</span></div>' +
+        simCalendarHtml(baseCalc, meta) +
+      '</div>' +
+      '</div>';
+
+    html += '<div><div class="card" data-testid="sim-preview">';
+    html += '<div class="sim-preview-head"><b>미리보기</b><span>' + esc(member.name) + ' (' + member.team + '조)</span></div>';
+    if (!sim) {
+      html += '<div class="sim-empty" data-testid="sim-empty">날짜를 선택하면 여기에 <b>주계 · 최대주간 변화</b>가 실시간으로 표시됩니다.<br/>현재 최대주간은 <b>' + fmtNum(baseCalc.maxWeek) + 'h (' + baseCalc.maxWeekIndex + '주계)</b> · ' + statusLabel(baseCalc.status) + '입니다.</div>';
+      html += '<div class="sim-actions"><button class="btn-primary" data-act="sim-apply" data-testid="sim-apply" disabled>실제 반영</button><button class="btn-ghost" data-act="sim-clear" data-testid="sim-clear" disabled>선택 해제</button></div>';
+    } else {
+      sim.weekDiffs.forEach(w => {
+        const stCls = w.statusAfter === 'over' ? ' over' : w.statusAfter === 'warn' ? ' warn' : '';
+        html += '<div class="sim-week-row' + stCls + '" data-testid="sim-week-' + w.index + '" data-before="' + fmtNum(w.before) + '" data-after="' + fmtNum(w.after) + '" data-status="' + w.statusAfter + '">' +
+          '<span class="sw-name">' + w.index + '주계</span>' +
+          '<span class="sw-num">' + fmtNum(w.before) + 'h</span><span class="sw-arrow">→</span>' +
+          '<span class="sw-after st-text-' + w.statusAfter + '">' + fmtNum(w.after) + 'h</span>' +
+          '<span class="badge st-' + w.statusAfter + '">' + statusLabel(w.statusAfter) + '</span>' +
+          '<span class="sw-delta">+' + fmtNum(w.delta) + 'h</span>' +
+          '</div>';
+      });
+      html += '<div class="sim-max-row" data-testid="sim-max" data-before="' + fmtNum(sim.maxBefore) + '" data-after="' + fmtNum(sim.maxAfter) + '" data-status="' + sim.statusAfter + '">' +
+        '<b>최대주간</b><span class="sw-before">' + fmtNum(sim.maxBefore) + 'h</span><span class="sw-arrow">→</span>' +
+        '<span class="sw-after st-text-' + sim.statusAfter + '">' + fmtNum(sim.maxAfter) + 'h</span>' +
+        '<span class="badge st-' + sim.statusAfter + '">' + statusLong(sim.statusAfter) + '</span>' +
+        '</div>';
+      if (sim.overflow) {
+        html += '<div class="sim-warning" data-testid="sim-warning">⚠️ <b>65시간 초과!</b> 반영하면 ' + sim.afterCalc.maxWeekIndex + '주계가 ' + fmtNum(sim.maxAfter) + 'h가 되어 주간 한도(64h)를 넘습니다.</div>';
+      } else if (sim.warn) {
+        html += '<div class="sim-note-warn" data-testid="sim-warn-limit">⚠️ 64h 한도에 닿습니다 (' + fmtNum(sim.maxAfter) + 'h · 주의). 65h가 되면 초과입니다.</div>';
+      } else {
+        html += '<div class="sim-note-good" data-testid="sim-ok">✅ 64h 한도 이내입니다 (최대 ' + fmtNum(sim.maxAfter) + 'h · ' + statusLabel(sim.statusAfter) + ').</div>';
+      }
+      html += '<div class="sim-actions">' +
+        '<button class="btn-primary" data-act="sim-apply" data-testid="sim-apply">실제 반영 (' + state.simDates.length + '일)</button>' +
+        '<button class="btn-ghost" data-act="sim-clear" data-testid="sim-clear">선택 해제</button>' +
+        '</div>';
+      html += '<div class="sheet-note">반영하면 선택한 날짜에 기존 시간 + ' + extraTxt + 'h(최대 24h)가 저장되고 구분이 “대근”으로 바뀝니다.</div>';
+    }
+    html += '</div></div></div>';
+    return html;
+  }
+
+  /* ============================================================
+     9. 탭 ③ 전체표 (모바일 카드 + PC 엑셀형 표 + CSV)
+     ============================================================ */
+  function renderTable() {
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const eff = effectiveTeamFilter();
+    const members = state.members.filter(m => eff === 'all' || String(m.team) === String(eff));
+    const maxWeekLabel = meta.weeks.length + '주계';
+
+    let html = '<div class="card">' + monthNavHtml() +
+      '<div class="chip-row">' +
+        '<button class="fchip' + (eff === 'all' ? ' on' : '') + '" data-act="team-filter" data-team="all" data-testid="team-chip-all">전체</button>' +
+        [1, 2, 3, 4].map(t => '<button class="fchip' + (eff === String(t) ? ' on' : '') + '" data-act="team-filter" data-team="' + t + '" data-testid="team-chip-' + t + '">' + t + '조</button>').join('') +
+      '</div>' +
+      '<div class="tbl-actions">' +
+        '<span class="tbl-count">' + (eff === 'all' ? '전체 ' + members.length + '명' : eff + '조 ' + members.length + '명') + '</span>' +
+        '<button class="btn-outline" data-act="csv-download" data-testid="csv-btn">⬇ CSV 내려받기</button>' +
+      '</div>' +
+      '<div class="table-hint">셀을 누르면 그 날 시간을 바로 수정 · <span class="pre-tag">전월</span> 칸을 누르면 전월 이월 보정 · PC(1024px 이상)에서는 엑셀과 같은 <b>4조 전체 월간표</b>로 보입니다.</div>' +
+      '</div>';
+
+    if (!members.length) {
+      html += '<div class="card"><div class="empty-state">표시할 인원이 없습니다.</div></div>';
+      return html;
+    }
+
+    /* ---- 모바일: 조별 회원 카드 ---- */
+    let mob = '<div class="only-mobile" data-testid="mobile-table">';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = members.filter(m => m.team === t);
+      if (!ms.length) return;
+      mob += '<div class="team-head">' + t + '조 <span class="th-count">' + ms.length + '명</span></div>';
+      ms.forEach(m => {
+        const calc = computeMemberMonth(m, meta);
+        const expanded = state.expandedMemberId === m.id;
+        mob += '<div class="mrow-card' + (expanded ? ' expanded' : '') + '" data-testid="member-card-' + esc(m.name) + '" data-expanded="' + (expanded ? '1' : '0') + '">' +
+          '<button class="mrow-head" data-act="member-expand" data-member="' + esc(m.id) + '">' +
+            '<div class="mrow-top">' +
+              '<span class="mrow-name">' + esc(m.name) + '</span>' +
+              '<span class="team-mini t' + m.team + '">' + m.team + '조</span>' +
+              '<span class="badge st-' + calc.status + '" data-testid="mstatus-' + esc(m.name) + '">' + statusLabel(calc.status) + '</span>' +
+              '<span class="mrow-max st-text-' + calc.status + '">최대 ' + fmtNum(calc.maxWeek) + 'h</span>' +
+              '<span class="mrow-chev">▾</span>' +
+            '</div>' +
+            '<div class="mrow-weeks">' +
+              calc.weeks.map(w => {
+                const st = statusOf(w.total);
+                return '<span class="wk-pill w-' + st + '" data-testid="mweek-' + esc(m.name) + '-' + w.index + '"><i>' + w.index + '주</i><b>' + fmtNum(w.total) + '</b></span>';
+              }).join('') +
+            '</div>' +
+          '</button>' +
+          (expanded ? '<div class="mrow-body">' + calendarHtml(calc, meta, { testPrefix: 'mday', testName: m.name, compact: true }) + '</div>' : '') +
+          '</div>';
+      });
+    });
+    mob += '</div>';
+
+    /* ---- PC: 엑셀형 4조 전체 월간표 ---- */
+    const lastDay = meta.lastDay;
+    const dayNums = [];
+    for (let d = 1; d <= lastDay; d++) dayNums.push(d);
+    const dkOf = d => monthFirstKey(state.viewYear, state.viewMonth).slice(0, 8) + pad2(d);
+
+    let cols = '<col style="width:36px"/><col style="width:62px"/><col style="width:36px"/>';
+    dayNums.forEach(() => { cols += '<col/>'; });
+    meta.weeks.forEach(() => { cols += '<col style="width:42px"/>'; });
+    cols += '<col style="width:50px"/><col style="width:62px"/>';
+
+    let head = '<thead><tr>' +
+      '<th class="col-team" rowspan="2">조</th>' +
+      '<th class="col-name" rowspan="2">이름</th>' +
+      '<th class="h-pre" rowspan="2">전월</th>' +
+      dayNums.map(d => { const w = weekdayOf(dkOf(d)); return '<th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + d + '</th>'; }).join('') +
+      meta.weeks.map(w => '<th class="h-wk" title="' + weekRangeLabel(w) + '">' + w.index + '주계</th>').join('') +
+      '<th class="h-max" rowspan="2">최대주간</th>' +
+      '<th rowspan="2">초과여부</th>' +
+      '</tr><tr>' +
+      dayNums.map(d => { const w = weekdayOf(dkOf(d)); return '<th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + WEEKDAYS[w] + '</th>'; }).join('') +
+      '</tr></thead>';
+
+    let patBody = '<tbody class="pattern-body">';
+    [1, 2, 3, 4].forEach(t => {
+      patBody += '<tr class="pat-row">' +
+        '<td class="col-team t' + t + '">' + t + '조</td>' +
+        '<td class="col-name">패턴</td>' +
+        '<td class="precol"></td>' +
+        dayNums.map(d => { const l = patternLetterFor(t, dkOf(d)); return '<td class="pat-cell p-' + l + '" title="' + esc(patternFull(l)) + '">' + l + '</td>'; }).join('') +
+        meta.weeks.map(() => '<td></td>').join('') +
+        '<td></td><td></td>' +
+        '</tr>';
+    });
+    patBody += '</tbody>';
+
+    let memBody = '<tbody class="member-body">';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = members.filter(m => m.team === t);
+      ms.forEach((m, i) => {
+        const calc = computeMemberMonth(m, meta);
+        memBody += '<tr class="mem-row' + (i === 0 ? ' team-sep' : '') + '" data-testid="pc-row-' + esc(m.name) + '">';
+        if (i === 0) memBody += '<td class="col-team t' + t + '" rowspan="' + ms.length + '">' + t + '조</td>';
+        memBody += '<td class="col-name">' + esc(m.name) + '</td>';
+        memBody += '<td class="precol" data-act="premonth-open" data-member="' + esc(m.id) + '" data-testid="pre-' + esc(m.name) + '" title="전월 이월 보정 (' + (meta.preDays.length ? shortMD(meta.preDays[0]) + '~' + shortMD(meta.preDays[meta.preDays.length - 1]) : '전월 없음') + ')">' + fmtNum(calc.preTotal) + '</td>';
+        dayNums.forEach(d => {
+          const dk = dkOf(d);
+          const info = calc.dayMap[dk];
+          const cls = 'col-day p-' + info.letter + (info.isOverride ? ' ov' : '') + (info.hours === 0 ? ' zero' : '');
+          const tip = ' title="' + esc(shortMD(dk) + ' (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(info.letter) + (info.isOverride || info.kind || info.memo ? ' · 현재 ' + describeDay(info.hours, info.kind, info.memo) : '')) + '"';
+          memBody += '<td class="' + cls + '" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '" data-testid="cell-' + esc(m.name) + '-' + d + '" data-hours="' + fmtNum(info.hours) + '"' + tip + '>' + fmtNum(info.hours) + '</td>';
+        });
+        calc.weeks.forEach(w => {
+          const st = statusOf(w.total);
+          memBody += '<td class="col-wk w-' + st + '" data-testid="wsum-' + esc(m.name) + '-' + w.index + '" data-hours="' + fmtNum(w.total) + '">' + fmtNum(w.total) + '</td>';
+        });
+        memBody += '<td class="col-max st-text-' + calc.status + '" data-testid="max-' + esc(m.name) + '" data-hours="' + fmtNum(calc.maxWeek) + '">' + fmtNum(calc.maxWeek) + '</td>';
+        memBody += '<td class="col-status" data-testid="status-' + esc(m.name) + '"><span class="st-chip st-' + calc.status + '">' + statusLabel(calc.status) + '</span>' + (calc.status === 'warn' ? '<span class="st-sub">64h 한도</span>' : '') + '</td>';
+        memBody += '</tr>';
+      });
+    });
+    memBody += '</tbody>';
+
+    const pc = '<div class="only-desktop" data-testid="pc-table-wrap"><div class="table-wrap" id="tableWrap"><table class="xtable" data-testid="pc-table">' +
+      '<colgroup>' + cols + '</colgroup>' + head + patBody + memBody + '</table></div>' +
+      '<div class="table-hint">전월 = 지난달 일~토 중 1주계에 합산되는 이월분 · 주계·최대주간 색: 초록 정상(~59h) / 노랑 주의(60~64h) / 빨강 초과(65h~) · 노란 셀은 예외가 저장된 날 · ' + PATTERN_LEGEND + '</div></div>';
+
+    html += mob + pc;
+    return html;
+  }
+
+  /* ---- CSV ---- */
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function buildCsv(year, month, teamFilter) {
+    const meta = getMonthMeta(year, month);
+    const nWeeks = meta.weeks.length;
+    const header = ['조', '이름', '전월'];
+    for (let d = 1; d <= meta.lastDay; d++) header.push(String(d));
+    for (let w = 1; w <= nWeeks; w++) header.push(w + '주계');
+    header.push('최대주간', '초과여부');
+    const wdRow = ['', '', ''];
+    const base = year + '-' + pad2(month) + '-';
+    for (let d = 1; d <= meta.lastDay; d++) wdRow.push(WEEKDAYS[weekdayOf(base + pad2(d))]);
+    for (let w = 1; w <= nWeeks; w++) wdRow.push('');
+    wdRow.push('', '');
+    const rows = [header, wdRow];
+    const tf = teamFilter || 'all';
+    const members = state.members.filter(m => tf === 'all' || String(m.team) === String(tf));
+    members.forEach(m => {
+      const calc = computeMemberMonth(m, meta);
+      const row = [m.team + '조', m.name, fmtNum(calc.preTotal)];
+      for (let d = 1; d <= meta.lastDay; d++) row.push(fmtNum(calc.dayMap[base + pad2(d)].hours));
+      calc.weeks.forEach(w => row.push(fmtNum(w.total)));
+      row.push(fmtNum(calc.maxWeek));
+      row.push(calc.status === 'over' ? '초과' : calc.status === 'warn' ? '주의(64h 한도)' : '정상');
+      rows.push(row);
+    });
+    return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function downloadCsv() {
+    const tf = effectiveTeamFilter();
+    const csv = '\ufeff' + buildCsv(state.viewYear, state.viewMonth, tf);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '근무표_' + state.viewYear + '-' + pad2(state.viewMonth) + (tf === 'all' ? '_전체' : '_' + tf + '조') + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 400);
+    toast('CSV 파일을 내려받았습니다.');
+  }
+
+  /* ============================================================
+     10. 탭 ④ 설정
+     ============================================================ */
+  function describeLog(l) {
+    const who = '<b>' + esc(l.actor) + '</b>';
+    const mem = '<b>' + esc(l.memberName) + '</b>';
+    const note = l.note ? ' <span class="log-note">· ' + esc(l.note) + '</span>' : '';
+    switch (l.action) {
+      case 'override': return who + ' 님이 ' + mem + ' ' + esc(shortMD(l.workDate)) + ' <span>' + esc(l.oldValue) + '</span> → <b>' + esc(l.newValue) + '</b> 수정' + note;
+      case 'override_reset': return who + ' 님이 ' + mem + ' ' + esc(shortMD(l.workDate)) + ' 예외(' + esc(l.oldValue) + ')를 기본값 ' + esc(l.newValue) + '으로 되돌림' + note;
+      case 'member_add': return who + ' 님이 ' + mem + ' 님을 ' + esc(l.newValue) + '에 추가' + note;
+      case 'member_move': return who + ' 님이 ' + mem + ' 님을 ' + esc(l.oldValue) + ' → <b>' + esc(l.newValue) + '</b> 이동';
+      case 'member_rename': return who + ' 님이 <b>' + esc(l.oldValue) + '</b> → <b>' + esc(l.newValue) + '</b> 이름 수정';
+      case 'member_delete': return who + ' 님이 ' + mem + ' 님(' + esc(l.oldValue) + ') 삭제';
+      case 'password_change': return who + ' 님이 공용 입장 비밀번호를 변경';
+      default: return who + ' ' + esc(l.action + ' ' + l.memberName + ' ' + l.oldValue + ' → ' + l.newValue);
+    }
+  }
+
+  function renderSettings() {
+    const me = myMember();
+    let html = '<div class="set-grid">';
+
+    /* 왼쪽 칼럼: 내 정보 / 인원 관리 / 비밀번호 / 사이클 */
+    let left = '';
+
+    left += '<div class="card" data-testid="settings-me">' +
+      '<div class="card-title">내 정보 · 잠금</div>' +
+      '<div class="set-info-row">' +
+        (state.user ? '<span>👤 <b>' + esc(state.user.name) + '</b>' + (me ? ' <span class="team-mini t' + me.team + '">' + me.team + '조</span>' : '') + ' 님으로 입장 중</span>' : '<span>입장 정보 없음</span>') +
+        '<button class="btn-outline" data-act="lock" data-testid="lock-btn">🔒 잠금 (이름 다시 선택)</button>' +
+      '</div>' +
+      '<div class="table-hint">잠그면 비밀번호부터 다시 입력합니다. 다른 사람이 쓰던 기기를 넘길 때 눌러 주세요.</div>' +
+      '</div>';
+
+    /* 인원 관리 */
+    let memberRows = '';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = state.members.filter(m => m.team === t);
+      memberRows += '<div class="set-team"><div class="set-team-head">' + t + '조 <small>' + ms.length + '명</small></div>';
+      if (!ms.length) memberRows += '<div class="table-hint" style="margin:0 0 6px 2px">아직 인원이 없습니다.</div>';
+      ms.forEach(m => {
+        const editing = state.editingMemberId === m.id;
+        memberRows += '<div class="set-mrow" data-testid="settings-row-' + esc(m.name) + '">' +
+          (editing
+            ? '<input class="inline-name-input" id="editNameInput" type="text" maxlength="30" value="' + esc(m.name) + '" data-testid="edit-name-input" />' +
+              '<button class="icon-btn" data-act="member-save-edit" data-member="' + esc(m.id) + '" data-testid="member-save-edit">저장</button>' +
+              '<button class="icon-btn" data-act="member-cancel-edit">취소</button>'
+            : '<span class="set-mname">' + esc(m.name) + '</span>' +
+              '<button class="icon-btn" data-act="member-edit" data-member="' + esc(m.id) + '" data-testid="member-edit-' + esc(m.name) + '" title="이름 수정">✏️</button>' +
+              '<select data-change="member-move" data-member="' + esc(m.id) + '" data-testid="member-team-' + esc(m.name) + '" aria-label="' + esc(m.name) + ' 조 이동">' +
+                [1, 2, 3, 4].map(tt => '<option value="' + tt + '"' + (tt === m.team ? ' selected' : '') + '>' + tt + '조</option>').join('') +
+              '</select>' +
+              '<button class="del-btn" data-act="member-delete" data-member="' + esc(m.id) + '" data-testid="member-del-' + esc(m.name) + '">삭제</button>') +
+          '</div>';
+      });
+      memberRows += '</div>';
+    });
+    const addForm = '<div class="add-form">' +
+      '<input id="addMemberName" type="text" maxlength="30" placeholder="새 이름" data-testid="add-member-name" autocomplete="off" />' +
+      '<select id="addMemberTeam" data-testid="add-member-team" aria-label="추가할 조">' +
+        [1, 2, 3, 4].map(t => '<option value="' + t + '">' + t + '조</option>').join('') +
+      '</select>' +
+      '<button class="btn-primary" style="padding:8px 12px" data-act="member-add" data-testid="member-add-btn">추가</button>' +
+      '</div>';
+
+    left += '<div class="card" data-testid="settings-members">' +
+      '<div class="card-title">인원 관리 <span class="ct-sub">추가 · 조 이동 · 이름 수정 · 삭제</span></div>' +
+      memberRows + addForm +
+      '</div>';
+
+    left += '<div class="card" data-testid="settings-password">' +
+      '<div class="card-title">공용 입장 비밀번호 변경</div>' +
+      '<div class="pw-form">' +
+        '<input id="newPassword" type="password" inputmode="numeric" maxlength="4" placeholder="새 4자리" data-testid="new-password" autocomplete="off" />' +
+        '<button class="btn-primary" data-act="password-change" data-testid="password-change-btn">변경</button>' +
+      '</div>' +
+      '<div class="table-hint">현재 비밀번호: 설정됨 (SHA-256 해시로만 저장되며 화면에 노출되지 않습니다) · 4자리 숫자로 바꿀 수 있습니다. 바꾸면 모든 팀원이 새 비밀번호로 입장해야 합니다.</div>' +
+      '</div>';
+
+    /* 사이클 */
+    const pvDays = [];
+    for (let i = 0; i < 8; i++) pvDays.push(addDaysKey(ANCHOR, i));
+    left += '<div class="card" data-testid="settings-cycle">' +
+      '<div class="card-title">8일 사이클 기준 <span class="ct-sub">참고용 · 변경 불가</span></div>' +
+      '<div class="cycle-meta">' +
+        '기준일 <code>' + ANCHOR + '</code> (' + WEEKDAYS[weekdayOf(ANCHOR)] + ') · 8일 사이클 <code>오프 · 오프 · 모닝 · 모닝 · 오프 · 오프 · 야간 · 야간</code><br/>' +
+        '조별 오프셋: <code>1조 +1</code> <code>2조 +3</code> <code>3조 +7</code> <code>4조 +5</code> · <b>O = 오프(휴무, 0h) · M = 모닝(주간, 12h) · N = 야간(12h)</b><br/>' +
+        '이 규칙으로 2027년 이후 모든 달이 자동으로 생성됩니다.' +
+      '</div>' +
+      '<table class="cycle-table" data-testid="cycle-preview"><thead><tr><th>조</th>' + pvDays.map(d => '<th>' + shortMD(d) + ' (' + WEEKDAYS[weekdayOf(d)] + ')</th>').join('') + '</tr></thead><tbody>' +
+      [1, 2, 3, 4].map(t => '<tr><th>' + t + '조</th>' + pvDays.map(d => { const l = patternLetterFor(t, d); return '<td class="p-' + l + '" title="' + esc(patternFull(l)) + '">' + l + '<small>' + PATTERN_NAMES[l] + '</small></td>'; }).join('') + '</tr>').join('') +
+      '</tbody></table>' +
+      '<div class="table-hint">' + PATTERN_LEGEND + '</div>' +
+      '</div>';
+
+    html += '<div>' + left + '</div>';
+
+    /* 오른쪽 칼럼: 연결 상태 / 수정 이력 */
+    let right = '';
+    let connHtml = '';
+    if (state.conn === 'live') {
+      connHtml = '<div class="conn-box live" data-testid="conn-box" data-conn="live"><b>🟢 실시간 DB 연결됨</b>' +
+        '<p>새 Supabase 프로젝트(<code>ywtspnwrppcvnrqmiowo</code>)와 연결되어 있습니다. 모든 팀원이 같은 데이터를 보고, 10초마다 자동으로 새로고침합니다.</p></div>';
+    } else if (state.conn === 'schema_missing') {
+      connHtml = '<div class="conn-box warn" data-testid="conn-box" data-conn="schema_missing"><b>🟡 로컬 데모 모드 — Supabase 테이블 없음</b>' +
+        '<p>Supabase 주소는 응답하지만 아직 테이블이 없습니다 (<code>' + esc(state.connMsg || 'PGRST205') + '</code>). 지금 수정한 내용은 이 기기의 저장공간(localStorage)에만 저장됩니다.</p>' +
+        '<p><b>실시간 DB로 전환하려면</b>: 아래 <b>schema.sql 복사</b> → Supabase Dashboard → SQL Editor → New query → 붙여넣기 → <b>Run</b> (1회). 그 뒤 <b>연결 다시 확인</b>을 누르면 자동으로 실시간 DB로 바뀝니다.</p></div>';
+    } else if (state.conn === 'offline') {
+      connHtml = '<div class="conn-box off" data-testid="conn-box" data-conn="offline"><b>⚪ 오프라인 — 로컬 데모 모드</b>' +
+        '<p>서버에 연결하지 못했습니다 (' + esc(state.connMsg || '네트워크 오류') + '). 이 기기의 localStorage에 저장 중이며, 연결이 돌아오면 <b>연결 다시 확인</b>을 눌러 주세요.</p></div>';
+    } else {
+      connHtml = '<div class="conn-box" data-testid="conn-box" data-conn="checking"><b>⏳ 연결 확인 중…</b><p>Supabase 프로젝트(<code>ywtspnwrppcvnrqmiowo</code>) 연결을 확인하고 있습니다.</p></div>';
+    }
+    connHtml += '<div class="conn-actions">' +
+      '<button class="btn-outline" data-act="conn-retry" data-testid="conn-retry">🔄 연결 다시 확인</button>' +
+      '<button class="btn-outline" data-act="schema-copy" data-testid="schema-copy">📋 schema.sql 복사</button>' +
+      '<a class="btn-outline" href="./schema.sql" download>⬇ schema.sql 파일</a>' +
+      '</div>';
+
+    right += '<div class="card" data-testid="settings-conn">' +
+      '<div class="card-title">Supabase 연결 상태</div>' +
+      connHtml +
+      '<div class="table-hint">프로젝트 Ref: <code>ywtspnwrppcvnrqmiowo</code> · 공개(publishable) 키만 사용하며 service_role 키는 쓰지 않습니다.</div>' +
+      '</div>';
+
+    const logs = state.logs.slice(0, state.logsShown);
+    right += '<div class="card" data-testid="settings-logs">' +
+      '<div class="card-title">수정 이력 <span class="ct-sub">누가 · 언제 · 몇 일을 몇 h → 몇 h</span></div>' +
+      '<div class="log-list">' +
+      (logs.length
+        ? logs.map((l, i) => '<div class="log-row" data-testid="log-row-' + i + '"><time>' + esc(fmtDateTime(l.createdAt)) + '</time><div class="log-body">' + describeLog(l) + '</div></div>').join('')
+        : '<div class="empty-state" style="padding:16px 8px">아직 수정 이력이 없습니다.<br/>날짜 시간 수정·대근 반영·인원 변경이 여기에 기록됩니다.</div>') +
+      '</div>' +
+      (state.logs.length > logs.length ? '<div style="margin-top:8px;text-align:center"><button class="btn-outline" data-act="logs-more" data-testid="logs-more">더 보기 (' + (state.logs.length - logs.length) + ')</button></div>' : '') +
+      '</div>';
+
+    html += '<div>' + right + '</div></div>';
+    return html;
+  }
+
+  function render() {
+    const scrollY = window.scrollY || 0;
+    const tw = document.getElementById('tableWrap');
+    const twLeft = tw ? tw.scrollLeft : 0;
+    renderHeader();
+    const app = document.getElementById('app');
+    let body = '';
+    if (state.tab === 'home') body = renderHome();
+    else if (state.tab === 'sim') body = renderSim();
+    else if (state.tab === 'table') body = renderTable();
+    else body = renderSettings();
+    app.innerHTML = body;
+    const tw2 = document.getElementById('tableWrap');
+    if (tw2 && twLeft) tw2.scrollLeft = twLeft;
+    window.scrollTo(0, scrollY);
+  }
+
+  /* ============================================================
+     11. 게이트 · 시트 · 토스트
+     ============================================================ */
+  let toastTimer = null;
+  function toast(msg, kind, ms) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show' + (kind === 'error' ? ' error' : kind === 'info' ? ' info' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast'; }, ms || 2400);
+  }
+
+  function gateErr(id, msg) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = msg || '';
+  }
+  function renderGate() {
+    const step = state.gate.step;
+    document.getElementById('gateStep1').style.display = step === 1 ? '' : 'none';
+    document.getElementById('gateStep2').style.display = step === 2 ? '' : 'none';
+    document.getElementById('gateSub').textContent = step === 1 ? '접속 비밀번호를 입력하세요' : '내 이름을 선택하거나 직접 입력하세요';
+    gateErr('gateErr', ''); gateErr('gateErr2', '');
+    if (step === 2) {
+      let html = '';
+      [1, 2, 3, 4].forEach(t => {
+        const ms = state.members.filter(m => m.team === t);
+        if (!ms.length) return;
+        html += '<div class="gate-team-title">' + t + '조</div><div class="gate-name-grid">' +
+          ms.map(m => '<button type="button" class="gate-name-btn" data-act="gate-pick" data-member="' + esc(m.id) + '" data-testid="gate-member-' + esc(m.name) + '">' + esc(m.name) + '</button>').join('') +
+          '</div>';
+      });
+      document.getElementById('gateMemberList').innerHTML = html || '<div class="empty-state" style="padding:10px 4px">명단이 비어 있습니다. 아래에 이름을 직접 입력해 주세요.</div>';
+      document.getElementById('gateName').value = '';
+      document.getElementById('gateTeamRow').style.display = 'none';
+    }
+  }
+  function openGate(step) {
+    state.gate.step = step || 1;
+    document.body.classList.add('gate-active');
+    document.getElementById('lockGate').classList.add('open');
+    renderGate();
+    if (state.gate.step === 1) {
+      const p = document.getElementById('gatePass'); if (p) { p.value = ''; setTimeout(() => { try { p.focus(); } catch (e) {} }, 60); }
+    }
+  }
+  function closeGate() {
+    document.body.classList.remove('gate-active');
+    document.getElementById('lockGate').classList.remove('open');
+  }
+  function gateKey(k) {
+    const p = document.getElementById('gatePass');
+    if (!p) return;
+    if (p.value.length < 4) p.value += k;
+    gateErr('gateErr', '');
+  }
+  async function submitGatePass() {
+    const p = document.getElementById('gatePass');
+    const v = (p ? p.value : '').trim();
+    if (!v) { gateErr('gateErr', '비밀번호를 입력해 주세요.'); return; }
+    const ok = await checkPassword(v);
+    if (!ok) { gateErr('gateErr', '비밀번호가 올바르지 않습니다. 다시 입력해 주세요.'); if (p) p.value = ''; return; }
+    state.gate.step = 2;
+    renderGate();
+  }
+  function gateNameChanged() {
+    const inp = document.getElementById('gateName');
+    const row = document.getElementById('gateTeamRow');
+    const name = (inp ? inp.value : '').trim();
+    const found = state.members.some(m => m.name === name);
+    if (row) row.style.display = (name && !found) ? '' : 'none';
+  }
+  function enterAs(name, memberId) {
+    state.user = { name, memberId };
+    saveSession();
+    closeGate();
+    render();
+    toast(name + ' 님, 반갑습니다!');
+  }
+  async function submitGateName() {
+    const inp = document.getElementById('gateName');
+    const name = (inp ? inp.value : '').trim();
+    if (!name) { gateErr('gateErr2', '이름을 선택하거나 입력해 주세요.'); return; }
+    const found = state.members.find(m => m.name === name);
+    if (found) { enterAs(found.name, found.id); return; }
+    const team = Number(document.getElementById('gateTeam').value) || 1;
+    const m = await addMember(name, team, { note: '입장 화면에서 추가' });
+    if (m) enterAs(m.name, m.id);
+  }
+  function lockApp() {
+    state.user = null; state.simDates = []; state.expandedMemberId = null; state.editingMemberId = null;
+    state.tab = 'home';
+    clearSession();
+    closeSheet();
+    render();
+    openGate(1);
+  }
+
+  function openSheet(html) {
+    document.getElementById('sheet').innerHTML = html;
+    document.getElementById('sheetBackdrop').classList.add('open');
+    document.body.classList.add('sheet-open');
+    const inp = document.getElementById('draftHoursInput');
+    if (inp) inp.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.hours = inp.value; syncDraftChips(); } });
+  }
+  function closeSheet() {
+    document.getElementById('sheetBackdrop').classList.remove('open');
+    document.body.classList.remove('sheet-open');
+    state.dayDraft = null;
+    state.confirm = null;
+  }
+  function syncDraftChips() {
+    if (!state.dayDraft) return;
+    const val = Number(state.dayDraft.hours);
+    document.querySelectorAll('#sheet .time-chip').forEach(c => c.classList.toggle('on', Number(c.dataset.value) === val));
+  }
+
+  function openDaySheet(memberId, dateKey) {
+    const m = memberById(memberId);
+    if (!m) return;
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const info = effectiveInfoFor(m.team, dateKey, m.id, state.overrides);
+    state.dayDraft = { memberId, dateKey, hours: info.hours, kind: info.kind, memo: info.memo };
+    openSheet(daySheetHtml());
+  }
+  function daySheetHtml() {
+    const d = state.dayDraft; if (!d) return '';
+    const m = memberById(d.memberId); if (!m) return '';
+    const letter = patternLetterFor(m.team, d.dateKey);
+    const def = PATTERN_HOURS[letter];
+    const wd = WEEKDAYS[weekdayOf(d.dateKey)];
+    const ov = state.overrides[m.id + '|' + d.dateKey];
+    const chips = [0, 8, 10, 12, 16];
+    return '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div>' +
+        '<div class="sheet-title">' + esc(m.name) + ' <span class="team-mini t' + m.team + '">' + m.team + '조</span></div>' +
+        '<div class="sheet-sub">' + Number(d.dateKey.slice(5, 7)) + '월 ' + Number(d.dateKey.slice(8, 10)) + '일 (' + wd + ') · 기본 ' + patternFull(letter) + (ov ? ' · <b style="color:#b45309">예외 저장됨</b>' : '') + '</div>' +
+      '</div><button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button></div>' +
+      '<div class="field"><label>근무 시간</label>' +
+        '<div class="chip-row">' + chips.map(v => '<button class="time-chip' + (Number(d.hours) === v ? ' on' : '') + '" data-act="draft-hours" data-value="' + v + '" data-testid="chip-' + v + 'h">' + v + 'h</button>').join('') + '</div>' +
+        '<div class="hours-direct"><label for="draftHoursInput">n시간 직접 입력</label><input id="draftHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(d.hours) + '" data-testid="day-hours-input" aria-label="근무 시간 직접 입력" /><b>h</b><small>0~24 · 정수·소수점 0.5 단위 모두 가능<br/>예: 4.5, 6.5, 8, 16</small></div>' +
+      '</div>' +
+      '<div class="field"><label>구분</label>' +
+        '<div class="chip-row">' + KINDS.map(k => '<button class="kind-chip' + (d.kind === k ? ' on' : '') + '" data-act="draft-kind" data-kind="' + k + '" data-testid="kind-' + (k || '기본') + '">' + (k || '기본') + '</button>').join('') + '</div>' +
+      '</div>' +
+      '<div class="field"><label>메모 (선택)</label>' +
+        '<input id="draftMemoInput" type="text" maxlength="80" placeholder="예: 대근, 조퇴, 승강기 점검" value="' + esc(d.memo) + '" data-testid="day-memo-input" />' +
+      '</div>' +
+      '<div class="sheet-actions">' +
+        (ov ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본값으로</button>' : '') +
+        '<button class="btn-primary" data-act="day-save" data-testid="day-save">저장</button>' +
+      '</div>' +
+      '<div class="sheet-note">기본값(기본 사이클 시간 · 구분 기본 · 메모 없음)으로 저장하면 예외가 삭제됩니다.</div>';
+  }
+  async function saveDaySheet() {
+    const d = state.dayDraft; if (!d) return;
+    const inp = document.getElementById('draftHoursInput');
+    let hours = parseFloat(inp ? inp.value : d.hours);
+    if (!isFinite(hours)) hours = 0;
+    hours = clampHours(hours);
+    const memoEl = document.getElementById('draftMemoInput');
+    const memo = (memoEl ? memoEl.value : '').trim();
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: d.kind, memo }, {});
+    if (ok) {
+      const m = memberById(d.memberId);
+      closeSheet();
+      render();
+      toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' 근무시간을 저장했습니다.');
+    }
+  }
+  async function resetDaySheet() {
+    const d = state.dayDraft; if (!d) return;
+    const m = memberById(d.memberId); if (!m) return;
+    const letter = patternLetterFor(m.team, d.dateKey);
+    const def = PATTERN_HOURS[letter];
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours: def, kind: '', memo: '' }, {});
+    if (ok) { closeSheet(); render(); toast('기본값으로 되돌렸습니다.'); }
+  }
+
+  function openPreMonthModal(memberId) {
+    const m = memberById(memberId); if (!m) return;
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const pre = meta.preDays;
+    if (!pre.length) { toast('이 달은 1일이 일요일이라 전월 이월이 없습니다.', 'info'); return; }
+    const calc = computeMemberMonth(m, meta);
+    let html = '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div>' +
+        '<div class="sheet-title">전월 보정 · ' + esc(m.name) + ' <span class="team-mini t' + m.team + '">' + m.team + '조</span></div>' +
+        '<div class="sheet-sub">' + state.viewMonth + '월 1주계에 합산되는 전월 이월분 · 합계 ' + fmtNum(calc.preTotal) + 'h</div>' +
+      '</div><button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    pre.forEach(dk => {
+      const info = calc.dayMap[dk];
+      html += '<div class="pm-row" data-testid="pre-row-' + dk + '">' +
+        '<span class="pm-date">' + shortMD(dk) + ' (' + WEEKDAYS[weekdayOf(dk)] + ')</span>' +
+        '<span class="pm-info">기본 ' + patternFull(info.letter) + (info.isOverride ? ' · 예외 적용 중' : '') + '</span>' +
+        '<span class="pm-hours">' + fmtNum(info.hours) + 'h</span>' +
+        '<button class="icon-btn" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '">수정</button>' +
+        '</div>';
+    });
+    html += '<div class="sheet-note">전월 날짜를 수정하면 이 달 1주계와 최대주간에 바로 반영됩니다.</div>';
+    openSheet(html);
+  }
+
+  function askConfirm(opts) {
+    state.confirm = opts;
+    openSheet('<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div class="sheet-title">' + esc(opts.title || '확인') + '</div><button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button></div>' +
+      '<div class="confirm-msg">' + (opts.messageHtml || esc(opts.message || '')) + '</div>' +
+      '<div class="sheet-actions">' +
+        '<button class="btn-ghost" data-act="confirm-cancel" data-testid="confirm-cancel">' + esc(opts.cancelLabel || '취소') + '</button>' +
+        '<button class="' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-act="confirm-ok" data-testid="confirm-ok">' + esc(opts.confirmLabel || '확인') + '</button>' +
+      '</div>');
+  }
+
+  /* ============================================================
+     12. 이벤트 · 탭 전환 · 자동 동기화
+     ============================================================ */
+  function setTab(tab) {
+    if (!TABS.some(t => t.id === tab)) return;
+    state.tab = tab;
+    state.editingMemberId = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function changeMonth(delta) {
+    let m = state.viewMonth + delta, y = state.viewYear;
+    while (m < 1) { m += 12; y -= 1; }
+    while (m > 12) { m -= 12; y += 1; }
+    state.viewYear = y; state.viewMonth = m;
+    state.simDates = [];
+    state.expandedMemberId = null;
+    render();
+  }
+  function goTodayMonth() {
+    const d = new Date();
+    state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth() + 1;
+    state.simDates = [];
+    state.expandedMemberId = null;
+    render();
+  }
+  function toggleSimDate(dk) {
+    const i = state.simDates.indexOf(dk);
+    if (i >= 0) state.simDates.splice(i, 1); else state.simDates.push(dk);
+    render();
+  }
+  async function applySim() {
+    if (busy) return;
+    const meta = getMonthMeta(state.viewYear, state.viewMonth);
+    const member = memberById(state.simMemberId) || myMember() || state.members[0];
+    if (!member || !state.simDates.length) return;
+    const dates = state.simDates.slice().sort();
+    const extra = clampExtraHours(state.simHours);
+    busy = true;
+    let okCount = 0;
+    try {
+      for (const dk of dates) {
+        const info = effectiveInfoFor(member.team, dk, member.id, state.overrides);
+        const after = Math.min(24, Math.round((info.hours + extra) * 10) / 10);
+        if (after === info.hours) continue;
+        busy = false; // saveOverride 자체 busy 가드 사용
+        const ok = await saveOverride(member.id, dk, { hours: after, kind: '대근', memo: info.memo || '' }, { note: '대근 시뮬레이션 반영' });
+        if (!ok) break;
+        okCount++;
+      }
+    } finally { busy = false; }
+    state.simDates = [];
+    render();
+    if (okCount) toast(member.name + ' 님 대근 ' + okCount + '일을 실제로 반영했습니다.');
+  }
+  async function handleMemberAdd() {
+    const nameEl = document.getElementById('addMemberName');
+    const teamEl = document.getElementById('addMemberTeam');
+    const name = (nameEl ? nameEl.value : '').trim();
+    const team = Number(teamEl ? teamEl.value : 1);
+    if (!name) { toast('추가할 이름을 입력해 주세요.', 'error'); if (nameEl) nameEl.focus(); return; }
+    const m = await addMember(name, team, {});
+    if (m) { render(); toast(m.name + ' 님을 ' + team + '조에 추가했습니다.'); }
+  }
+  async function handlePasswordChange() {
+    const el = document.getElementById('newPassword');
+    const v = (el ? el.value : '').trim();
+    if (!/^\d{4}$/.test(v)) { toast('4자리 숫자를 입력해 주세요.', 'error'); return; }
+    const ok = await changePassword(v);
+    if (ok) { render(); toast('공용 입장 비밀번호를 변경했습니다.'); }
+  }
+
+  function onClick(e) {
+    if (e.target && e.target.id === 'sheetBackdrop') { closeSheet(); return; }
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    switch (act) {
+      case 'gate-key': gateKey(el.getAttribute('data-key')); break;
+      case 'gate-clear': { const p = document.getElementById('gatePass'); if (p) p.value = ''; break; }
+      case 'gate-del': { const p = document.getElementById('gatePass'); if (p) p.value = p.value.slice(0, -1); break; }
+      case 'gate-pass-submit': submitGatePass(); break;
+      case 'gate-pick': { const m = memberById(el.getAttribute('data-member')); if (m) enterAs(m.name, m.id); break; }
+      case 'gate-name-submit': submitGateName(); break;
+      case 'gate-back': state.gate.step = 1; renderGate(); break;
+
+      case 'tab': setTab(el.getAttribute('data-tab')); break;
+      case 'go-settings': setTab('settings'); break;
+      case 'month-prev': changeMonth(-1); break;
+      case 'month-next': changeMonth(1); break;
+      case 'month-today': goTodayMonth(); break;
+
+      case 'day-open': openDaySheet(el.getAttribute('data-member'), el.getAttribute('data-date')); break;
+      case 'premonth-open': openPreMonthModal(el.getAttribute('data-member')); break;
+      case 'sheet-close': closeSheet(); break;
+
+      case 'draft-hours': if (state.dayDraft) {
+          state.dayDraft.hours = Number(el.getAttribute('data-value'));
+          const inp = document.getElementById('draftHoursInput'); if (inp) inp.value = state.dayDraft.hours;
+          syncDraftChips();
+        } break;
+      case 'draft-kind': if (state.dayDraft) {
+          state.dayDraft.kind = el.getAttribute('data-kind') || '';
+          document.querySelectorAll('#sheet .kind-chip').forEach(c => c.classList.toggle('on', (c.getAttribute('data-kind') || '') === state.dayDraft.kind));
+        } break;
+      case 'day-save': saveDaySheet(); break;
+      case 'day-reset': resetDaySheet(); break;
+
+      case 'team-filter': state.teamFilter = el.getAttribute('data-team'); render(); break;
+      case 'member-expand': {
+        const id = el.getAttribute('data-member');
+        state.expandedMemberId = (state.expandedMemberId === id) ? null : id;
+        render();
+        break;
+      }
+      case 'csv-download': downloadCsv(); break;
+
+      case 'sim-toggle': toggleSimDate(el.getAttribute('data-date')); break;
+      case 'sim-clear': state.simDates = []; render(); break;
+      case 'sim-apply': applySim(); break;
+      case 'sim-quick': state.simHours = clampExtraHours(el.getAttribute('data-hours')); render(); break;
+
+      case 'lock': lockApp(); break;
+      case 'relock': lockApp(); break;
+
+      case 'member-add': handleMemberAdd(); break;
+      case 'member-edit': state.editingMemberId = el.getAttribute('data-member'); render(); {
+        const inp = document.getElementById('editNameInput'); if (inp) { inp.focus(); try { inp.select(); } catch (er) {} }
+      } break;
+      case 'member-cancel-edit': state.editingMemberId = null; render(); break;
+      case 'member-save-edit': {
+        const mid = el.getAttribute('data-member');
+        const inp = document.getElementById('editNameInput');
+        if (inp) renameMember(mid, inp.value);
+        break;
+      }
+      case 'member-delete': {
+        const m = memberById(el.getAttribute('data-member'));
+        if (!m) break;
+        const ovCount = Object.keys(state.overrides).filter(k => k.startsWith(m.id + '|')).length;
+        askConfirm({
+          title: m.name + ' 님을 삭제할까요?',
+          messageHtml: '<b>' + esc(m.name) + '</b> 님(' + m.team + '조)을 명단에서 삭제합니다.' + (ovCount ? '<br/>이 분의 예외 근무시간 <b>' + ovCount + '건</b>도 함께 삭제됩니다.' : '') + '<br/>삭제 후에는 되돌릴 수 없습니다.',
+          confirmLabel: '삭제', danger: true,
+          onOk: async () => { closeSheet(); await deleteMember(m.id); }
+        });
+        break;
+      }
+      case 'confirm-ok': { const c = state.confirm; if (c && c.onOk) { const f = c.onOk; state.confirm = null; f(); } else closeSheet(); break; }
+      case 'confirm-cancel': closeSheet(); break;
+
+      case 'password-change': handlePasswordChange(); break;
+      case 'schema-copy': copySchema(); break;
+      case 'conn-retry': probeConnection(true); break;
+      case 'logs-more': state.logsShown += 60; render(); break;
+    }
+  }
+
+  function onChange(e) {
+    const el = e.target.closest('[data-change]');
+    if (!el) return;
+    const ch = el.getAttribute('data-change');
+    if (ch === 'member-move') moveMember(el.getAttribute('data-member'), Number(el.value));
+    else if (ch === 'sim-member') { state.simMemberId = el.value; state.simDates = []; render(); }
+    else if (ch === 'sim-hours') { state.simHours = clampExtraHours(el.value); render(); }
+  }
+
+  function onKeydown(e) {
+    if (e.key === 'Escape') {
+      if (document.getElementById('sheetBackdrop').classList.contains('open')) { closeSheet(); return; }
+      if (document.getElementById('lockGate').classList.contains('open') && state.gate.step === 2) { state.gate.step = 1; renderGate(); return; }
+      return;
+    }
+    const gateOpen = document.getElementById('lockGate').classList.contains('open');
+    if (gateOpen) {
+      if (e.key === 'Enter') {
+        if (state.gate.step === 1) { e.preventDefault(); submitGatePass(); }
+        else if (state.gate.step === 2 && document.activeElement && document.activeElement.id === 'gateName') { e.preventDefault(); submitGateName(); }
+      }
+      return;
+    }
+    if (state.gate.step === 1 && document.activeElement && document.activeElement.id === 'gatePass' && /^[0-9]$/.test(e.key)) {
+      e.preventDefault(); gateKey(e.key);
+      if (document.getElementById('gatePass').value.length >= 4) submitGatePass();
+      return;
+    }
+    if (state.gate.step === 2 && document.activeElement && document.activeElement.id === 'gateName' && e.key === 'Enter') {
+      e.preventDefault(); submitGateName();
+    }
+  }
+
+  function onResize() {
+    const d = isDesktop();
+    if (lastDesktop !== null && d !== lastDesktop) render();
+    lastDesktop = d;
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', onClick);
+    document.addEventListener('change', onChange);
+    document.addEventListener('keydown', onKeydown);
+    window.addEventListener('resize', () => { clearTimeout(window.__rsz); window.__rsz = setTimeout(onResize, 120); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) backgroundSync('visible'); });
+    window.addEventListener('focus', () => backgroundSync('focus'));
+    const gatePass = document.getElementById('gatePass');
+    if (gatePass) gatePass.addEventListener('input', () => {
+      gatePass.value = gatePass.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (gatePass.value.length >= 4) submitGatePass();
+    });
+    const gateName = document.getElementById('gateName');
+    if (gateName) gateName.addEventListener('input', gateNameChanged);
+  }
+
+  /* ============================================================
+     13. 부팅 · 공개 테스트 API
+     ============================================================ */
+  function boot() {
+    loadLocal();
+    const sess = readSession();
+    if (sess && sess.name) {
+      state.user = { name: String(sess.name), memberId: sess.memberId || null };
+      const me = myMember();
+      if (me) { state.user.memberId = me.id; saveSession(); }
+    }
+    lastDesktop = isDesktop();
+    bindEvents();
+    if (state.user) closeGate(); else openGate(1);
+    render();
+    probeConnection(false);
+    setInterval(() => backgroundSync('interval'), 10000);
+  }
+
+  window.SHIFT = {
+    ANCHOR, PATTERN, TEAM_OFFSETS, WEEKDAYS, KINDS, SEED_MEMBERS, LIMIT, PATTERN_NAMES,
+    pad2, addDaysKey, dayDiff, weekdayOf, todayKey, getMonthMeta, clampExtraHours,
+    patternLetterFor, defaultHoursFor, effectiveInfoFor, computeMemberMonth,
+    computeSimulation, statusOf, statusLabel, statusLong, clampHours, fmtNum,
+    buildCsv, snapshot: () => JSON.parse(JSON.stringify({
+      members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
+      user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
+      viewYear: state.viewYear, viewMonth: state.viewMonth, simDates: state.simDates, simHours: state.simHours
+    })),
+    state
+  };
+
+  boot();
+  </script>
+</body>
+</html>
