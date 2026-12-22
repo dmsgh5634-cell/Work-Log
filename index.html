@@ -1164,6 +1164,7 @@
     if (!state.user) return true;
     if (document.body.classList.contains('gate-active')) return true;
     if (document.getElementById('sheetBackdrop').classList.contains('open')) return true;
+    if (calSwipe) return true;
     if (state.tab === 'settings') return true;
     const ae = document.activeElement;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
