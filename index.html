@@ -363,7 +363,11 @@
     .cc-badge.q-otn { color: #1d4ed8; background: #dbeafe; }
     .cc-badge.q-am { color: #047857; background: #d1fae5; }
     .cc-badge.q-pm { color: #92400e; background: #fef3c7; }
+    .cc-badge.q-amot { color: #0f766e; background: #ccfbf1; }
+    .cc-badge.q-pmot { color: #c2410c; background: #ffedd5; }
     .cc-badge.q-leave { color: #9f1239; background: #ffe4e6; }
+    .cc-badge.k-조퇴 { color: #92400e; background: #fef3c7; }
+    .cc-badge.k-기타 { color: #6d28d9; background: #ede9fe; }
     .cc-base { font-size: 8px; color: var(--muted); text-align: center; line-height: 1.1; white-space: nowrap; }
     .cal-cell.compact { min-height: 48px; }
     .cal-cell.compact .cc-hours { font-size: 12px; }
@@ -450,6 +454,8 @@
     .xtable td.col-day .cd-t.q-otn { color: #1d4ed8; }
     .xtable td.col-day .cd-t.q-am { color: #047857; }
     .xtable td.col-day .cd-t.q-pm { color: #92400e; }
+    .xtable td.col-day .cd-t.q-amot { color: #0f766e; }
+    .xtable td.col-day .cd-t.q-pmot { color: #c2410c; }
     .xtable td.col-day .cd-t.q-leave { color: #9f1239; }
     .xtable td.col-day .cd-t.k-연차 { color: #047857; }
     .xtable td.col-day .cd-t.k-조퇴 { color: #92400e; }
@@ -597,6 +603,10 @@
     .qt-btn.q-am.on { background: #047857; border-color: #047857; color: #fff; }
     .qt-btn.q-pm { border-color: #fcd34d; }
     .qt-btn.q-pm.on { background: #b45309; border-color: #b45309; color: #fff; }
+    .qt-btn.q-amot { border-color: #5eead4; }
+    .qt-btn.q-amot.on { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .qt-btn.q-pmot { border-color: #fdba74; }
+    .qt-btn.q-pmot.on { background: #c2410c; border-color: #c2410c; color: #fff; }
     .qt-btn.q-leave { border-color: #fda4af; }
     .qt-btn.q-leave.on { background: #9f1239; border-color: #9f1239; color: #fff; }
     .qt-btn.q-edu { border-color: #c4b5fd; }
@@ -826,16 +836,48 @@
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const KINDS = ['', '대근', '조퇴', '연차', '기타'];
   /* 빠른 유형 — 기존 shift_overrides.kind CHECK('', '대근', '조퇴', '연차', '기타') 와 호환되도록
-     kind 에는 허용값(대근/연차)을 저장하고, 유형 라벨은 memo 앞부분에 '대근(M) | 실제 메모' 형식으로 보관합니다. */
+     kind 에는 허용값(대근/연차/기타)을 저장하고, 유형 라벨은 memo 앞부분에 '대근(M) | 실제 메모' 형식으로 보관합니다.
+     hours 는 근무일(M/N 12h) 기준 실제 적용 시간 — 전반차·후반차 8h(12−4), 전반차·후반차 대근 16h(12+4).
+     badge 는 달력 배지용 짧은 라벨(모바일 390·360px에서 잘리지 않도록). */
   const QUICK_TYPES = [
-    { id: 'otM', label: '대근(M)', hours: 12, kind: '대근', cls: 'q-otm' },
-    { id: 'otN', label: '대근(N)', hours: 12, kind: '대근', cls: 'q-otn' },
-    { id: 'edu', label: '교육', hours: 8, kind: '기타', cls: 'q-edu' },
-    { id: 'leave', label: '휴가', hours: 0, kind: '연차', cls: 'q-leave' },
-    { id: 'am', label: '전반차', hours: 4, kind: '연차', cls: 'q-am' },
-    { id: 'pm', label: '후반차', hours: 4, kind: '연차', cls: 'q-pm' }
+    { id: 'otM', label: '대근(M)', hours: 12, kind: '대근', cls: 'q-otm', badge: '대근(M)' },
+    { id: 'otN', label: '대근(N)', hours: 12, kind: '대근', cls: 'q-otn', badge: '대근(N)' },
+    { id: 'amOt', label: '전반차 대근', hours: 16, kind: '대근', cls: 'q-amot', badge: '전반대근' },
+    { id: 'pmOt', label: '후반차 대근', hours: 16, kind: '대근', cls: 'q-pmot', badge: '후반대근' },
+    { id: 'edu', label: '교육', hours: 8, kind: '기타', cls: 'q-edu', badge: '교육' },
+    { id: 'leave', label: '휴가', hours: 0, kind: '연차', cls: 'q-leave', badge: '휴가' },
+    { id: 'am', label: '전반차', hours: 8, kind: '연차', cls: 'q-am', badge: '전반차' },
+    { id: 'pm', label: '후반차', hours: 8, kind: '연차', cls: 'q-pm', badge: '후반차' }
   ];
+  /* 내 근무일(M/N 12h) · 오프일(O 0h) 빠른 유형 버튼 배치 (3열×2행 유지 · 휴가는 항상 마지막 칸) */
+  const WORKDAY_QUICK_IDS = ['amOt', 'pmOt', 'edu', 'am', 'pm', 'leave'];
+  const OFFDAY_QUICK_IDS = ['otM', 'otN', 'edu', 'am', 'pm', 'leave'];
   function quickTypeById(id) { return QUICK_TYPES.find(q => q.id === id) || null; }
+  function quickTypeByLabel(label) { return QUICK_TYPES.find(q => q.label === label) || null; }
+  /* 빠른 유형별 실제 적용 시간 — M/N 12h 기준: 반차는 12−4=8h, 반차 대근은 12+4=16h, 최소 0h */
+  function quickHoursFor(q, letter) {
+    if (!q) return 0;
+    const base = PATTERN_HOURS[letter] || 0;
+    if (q.id === 'amOt' || q.id === 'pmOt') return clampHours(Math.max(0, base + 4));
+    if (q.id === 'am' || q.id === 'pm') return clampHours(Math.max(0, base - 4));
+    return q.hours;
+  }
+  /* 원근무자 지정 대상이 되는 대근 유형: 전일 대근(M/N) + 반차 대근(전반차/후반차 대근) */
+  function isOvertimeOriginQuick(label) {
+    return label === '대근(M)' || label === '대근(N)' || label === '전반차 대근' || label === '후반차 대근';
+  }
+  function isOvertimeOriginDraft(d) {
+    return !!(d && isOvertimeOriginQuick(d.quickType));
+  }
+  /* 원근무자 지정이 필요 없는 자유 입력의 kind 자동 결정(구분 칩 제거 후 내부 kind 유지용) */
+  function autoManualKind(hours, base, memo) {
+    const h = Number(hours) || 0, b = Number(base) || 0;
+    if (h === b) return '';
+    if (h > b) return '대근';
+    if (h === 0) return '연차';
+    if (h < b) return '조퇴';
+    return memo ? '기타' : '';
+  }
   function parseQuickMemo(memo) {
     const s = String(memo || '');
     for (const q of QUICK_TYPES) {
@@ -956,6 +998,26 @@
     const letter = patternLetterFor(subMember.team, dateKey);
     const def = PATTERN_HOURS[letter];
     return await saveOverride(subMember.id, dateKey, { hours: def, kind: '', memo: '' }, { note: '자동 대근자 정리 · ' + owner.name + '근무 대근' });
+  }
+  /* 자동 연동된 원근무자 예외인지 식별: '휴가 | 대근자 ○○○' · '전반차 | 대근자 ○○○' · '후반차 | 대근자 ○○○' */
+  function isAutoOriginMemoFor(memo, ownerName) {
+    if (!ownerName) return false;
+    const pq = parseQuickMemo(memo);
+    if (!pq.qt) return false;
+    if (!(pq.qt.label === '휴가' || pq.qt.label === '전반차' || pq.qt.label === '후반차')) return false;
+    const s = String(pq.memo || '').trim();
+    const tag = '대근자 ' + ownerName;
+    return s === tag || s.indexOf(tag + ' · ') === 0;
+  }
+  /* 자동 연동된 원근무자만 안전하게 정리: 원근무자 예외 메모가 '<대근자> | 대근자 ○○○'일 때만 기본 근무로 되돌립니다. */
+  async function clearAutoOriginFor(owner, dateKey, origMember) {
+    if (!owner || !origMember) return false;
+    const ov = state.overrides[origMember.id + '|' + dateKey];
+    if (!ov) return false;
+    if (!isAutoOriginMemoFor(ov.memo, owner.name)) return false;
+    const letter = patternLetterFor(origMember.team, dateKey);
+    const def = PATTERN_HOURS[letter];
+    return await saveOverride(origMember.id, dateKey, { hours: def, kind: '', memo: '' }, { note: '자동 원근무자 정리 · ' + owner.name + '근무 대근 해제' });
   }
   const LIMIT = 64;
   const MAX_HOURS = 80; // 게이지 눈금 최대
@@ -1122,14 +1184,15 @@
     const rawMemo = ov ? (ov.memo || '') : '';
     const pq = parseQuickMemo(rawMemo);
     const quickType = pq.qt ? pq.qt.label : '';
-    const typeLabel = pq.qt ? pq.qt.label : kind;
+    const typeLabel = pq.qt ? pq.qt.label : (kind || '');
+    const badgeLabel = pq.qt ? (pq.qt.badge || pq.qt.label) : '';
     const typeCls = pq.qt ? pq.qt.cls : (kind ? 'k-' + kind : '');
     return {
       date: dateKey, letter, defaultHours: def,
       hours: ov ? Number(ov.hours) : def,
       isOverride: !!ov,
       kind, memo: rawMemo,
-      quickType, typeLabel, typeCls,
+      quickType, typeLabel, badgeLabel, typeCls,
       subName: pq.qt ? (pq.subName || '') : '',
       userMemo: pq.qt ? pq.memo : rawMemo
     };
@@ -1800,7 +1863,7 @@
         if (info.isOverride) cls += ' override';
         if (wkOver) cls += ' wk-over';
         if (compact) cls += ' compact';
-        const badge = info.typeLabel || (info.userMemo ? '메모' : (info.isOverride ? '수정' : ''));
+        const badge = info.badgeLabel || info.typeLabel || (info.userMemo ? '메모' : (info.isOverride ? '수정' : ''));
         const badgeCls = info.typeCls ? ' ' + info.typeCls : '';
         const dutyT = dutyTeamsFor(dk);
         const dutyHtml = (dutyT.m && dutyT.n)
@@ -2187,7 +2250,7 @@
           const info = calc.dayMap[dk];
           const cls = 'col-day p-' + info.letter + (info.isOverride ? ' ov' : '') + (info.hours === 0 ? ' zero' : '');
           const tip = ' title="' + esc(shortMD(dk) + ' (' + WEEKDAYS[weekdayOf(dk)] + ') · ' + patternFull(info.letter) + (info.isOverride || info.kind || info.memo ? ' · 현재 ' + describeDay(info.hours, info.kind, info.memo) : '')) + '"';
-          const typeTxt = info.typeLabel ? '<span class="cd-t ' + esc(info.typeCls) + '">' + esc(info.typeLabel) + '</span>' : '';
+          const typeTxt = info.typeLabel ? '<span class="cd-t ' + esc(info.typeCls) + '">' + esc(info.badgeLabel || info.typeLabel) + '</span>' : '';
           memBody += '<td class="' + cls + '" data-act="day-open" data-member="' + esc(m.id) + '" data-date="' + dk + '" data-testid="cell-' + esc(m.name) + '-' + d + '" data-hours="' + fmtNum(info.hours) + '" data-type="' + esc(info.typeLabel) + '"' + tip + '>' + '<span class="cd-h">' + fmtNum(info.hours) + '</span>' + typeTxt + '</td>';
         });
         calc.weeks.forEach(w => {
@@ -2605,9 +2668,9 @@
         }
       }
     }
-    // 대근(M)·대근(N) 메모에 '<이름>근무 대근'이 있으면 원근무자 지정을 미리 선택해 두고, 그 토큰은 메모 입력값에서 분리합니다.
+    // 대근(M)·대근(N)·전반차 대근·후반차 대근 메모에 '<이름>근무 대근'이 있으면 원근무자 지정을 미리 선택해 두고, 그 토큰은 메모 입력값에서 분리합니다.
     let origId = '', draftMemo = info.userMemo;
-    if (info.quickType === '대근(M)' || info.quickType === '대근(N)') {
+    if (isOvertimeOriginQuick(info.quickType)) {
       const on = parseOriginNameFromMemo(info.userMemo);
       if (on) {
         const om = state.members.find(x => x.name === on && x.id !== memberId);
@@ -2619,7 +2682,7 @@
     }
     const draft = {
       memberId, dateKey, hours: info.hours, kind: info.kind, memo: draftMemo,
-      quickType: info.quickType, memoOpen: !!draftMemo, manualKind: false,
+      quickType: info.quickType, memoOpen: !!draftMemo,
       subId, subHours, subType, origId
     };
     if (subHours === null) draft.subHours = defaultSubHoursForSub(draft, subId ? memberById(subId) : null, dateKey);
@@ -2697,12 +2760,14 @@
       '<div class="sub-hint" id="subHintText">저장하면 ' + esc(sub.name) + ' 님은 ' + esc(shortMD(d.dateKey)) + ' ' + esc(effType) + ' ' + fmtNum(curH) + 'h로 자동 등록됩니다.</div>';
     return html + '</div>';
   }
-  /* 대근(M)·대근(N) 선택 시 원근무자(대신 서는 상대) 되짚기 지정. 본인·같은 조는 목록에서 제외하고,
-     해당 날 같은 근무(M 또는 N) 중인 다른 조원을 맨 위 그룹으로 보여줍니다. 원근무자 행은 건드리지 않습니다. */
+  /* 대근(M)·대근(N)·전반차 대근·후반차 대근 선택 시 원근무자(대신 서는 상대) 지정.
+     본인·같은 조는 제외하고, 대근(M/N)은 해당 날 같은 근무(M 또는 N) 중인 다른 조원을,
+     반차 대근은 해당 날 근무 중(M/N)인 다른 조원을 맨 위 그룹으로 보여줍니다.
+     원근무자를 고르면 그분 시간표에도 휴가(0h)·반차(8h)가 자동으로 반영됩니다. */
   function originSectionHtml(d, m) {
-    const isOt = d.quickType === '대근(M)' || d.quickType === '대근(N)';
-    if (!isOt) return '';
-    const shiftLetter = d.quickType === '대근(M)' ? 'M' : 'N';
+    if (!isOvertimeOriginDraft(d)) return '';
+    const isHalfOt = d.quickType === '전반차 대근' || d.quickType === '후반차 대근';
+    const shiftLetter = d.quickType === '대근(M)' ? 'M' : d.quickType === '대근(N)' ? 'N' : '';
     const dutyList = [], otherList = [];
     state.members.forEach(x => {
       if (!x || x.id === m.id) return;
@@ -2715,7 +2780,8 @@
       else if (info.quickType === '교육') dayTxt = '이날 교육';
       else dayTxt = works ? '이날 ' + works + ' ' + fmtNum(info.hours) + 'h' : '이날 오프';
       const item = { id: x.id, label: x.team + '조 · ' + x.name + ' · ' + dayTxt };
-      if (works === shiftLetter) dutyList.push(item); else otherList.push(item);
+      const preferred = isHalfOt ? (works === 'M' || works === 'N') : (works === shiftLetter);
+      if (preferred) dutyList.push(item); else otherList.push(item);
     });
     const opt = it => '<option value="' + esc(it.id) + '"' + (d.origId === it.id ? ' selected' : '') + '>' + esc(it.label) + '</option>';
     const savedOrig = d.origId ? memberById(d.origId) : null;
@@ -2725,10 +2791,13 @@
           '<option value="' + esc(savedOrig.id) + '" selected>' + esc(savedOrig.team + '조 · ' + savedOrig.name + ' · 같은 조원 (기존 지정)') + '</option>' +
         '</optgroup>'
       : '';
-    const dutyGroup = '<optgroup label="이날 ' + shiftLetter + ' 근무 중 (' + dutyList.length + '명)" data-testid="orig-group-duty">' + dutyList.map(opt).join('') + '</optgroup>';
+    const dutyLabel = isHalfOt ? '이날 근무 중 (M/N)' : '이날 ' + shiftLetter + ' 근무 중';
+    const dutyGroup = '<optgroup label="' + dutyLabel + ' (' + dutyList.length + '명)" data-testid="orig-group-duty">' + dutyList.map(opt).join('') + '</optgroup>';
     const otherGroup = '<optgroup label="그 외 다른 조 (' + otherList.length + '명)" data-testid="orig-group-other">' + otherList.map(opt).join('') + '</optgroup>';
+    const subDesc = isHalfOt ? '빠지는 4시간을 대신하는 분을 고르면 자동으로 시간표에 반영돼요' : shiftLetter + ' 근무를 대신하는 분을 고르면 자동으로 시간표에 반영돼요';
+    const linkLabel = isHalfOt ? (d.quickType === '전반차 대근' ? '전반차 8h' : '후반차 8h') : '휴가 0h';
     let html = '<div class="field sub-field" data-testid="origin-section">' +
-      '<label for="draftOriginSelect">원근무자 지정 (선택) <span style="font-weight:600">— ' + shiftLetter + ' 근무를 대신하는 분을 고르면 메모에 자동으로 남아요 · 같은 조원 제외</span></label>' +
+      '<label for="draftOriginSelect">원근무자 지정 (선택) <span style="font-weight:600">— ' + subDesc + ' · 같은 조원 제외</span></label>' +
       '<select id="draftOriginSelect" class="sub-select" data-testid="origin-select" aria-label="원근무자 선택">' +
         '<option value=""' + (!d.origId ? ' selected' : '') + '>원근무자 지정 안 함</option>' +
         dutyGroup + otherGroup + savedGroup +
@@ -2736,9 +2805,9 @@
     if (savedSameTeam) {
       html += '<div class="sub-guide" data-testid="origin-same-team-note">기존에 같은 조원(' + esc(savedOrig.name) + ')이 원근무자로 적혀 있어요. 같은 조원은 새로 지정할 수 없으며, 다른 조원으로 바꾸거나 ‘원근무자 지정 안 함’으로 저장하면 정리됩니다.</div>';
     } else if (savedOrig) {
-      html += '<div class="sub-hint" data-testid="origin-hint">저장하면 메모가 <b>' + esc(d.quickType) + ' | ' + esc(savedOrig.name) + '근무 대근</b> 형식으로 남고, ' + esc(savedOrig.name) + ' 님의 시간표는 바꾸지 않아요.</div>';
+      html += '<div class="sub-hint" data-testid="origin-hint">저장하면 메모가 <b>' + esc(d.quickType) + ' | ' + esc(savedOrig.name) + '근무 대근</b> 형식으로 남고, ' + esc(savedOrig.name) + ' 님 시간표에 <b>' + esc(linkLabel) + '</b>가 자동 연동돼요.</div>';
     } else {
-      html += '<div class="sub-hint">고르지 않아도 그대로 저장됩니다. 원근무자 시간표는 바꾸지 않고 본인 메모에만 남겨요.</div>';
+      html += '<div class="sub-hint">고르지 않아도 그대로 저장됩니다. 원근무자를 고르면 그분 시간표에 ' + esc(linkLabel) + '가 자동 반영돼요.</div>';
     }
     return html + '</div>';
   }
@@ -2753,12 +2822,16 @@
     const curHours = Number(d.hours);
     const isOffDay = letter === 'O';
     const showReset = !!ov || !!d.quickType || !!d.kind || curHours !== def || !!String(d.memo || '').trim() || (isLeaveDraft(d) && !!d.subId);
-    const quickBtns = QUICK_TYPES.map(q => {
+    const quickIds = isOffDay ? OFFDAY_QUICK_IDS : WORKDAY_QUICK_IDS;
+    const quickBtns = quickIds.map(id => {
+      const q = quickTypeById(id);
+      if (!q) return '';
       // 오프(O)날은 휴가·전반차·후반차 선택 불가 (대근(M)·대근(N)·교육은 가능)
       const dis = isOffDay && (q.id === 'leave' || q.id === 'am' || q.id === 'pm');
+      const subTxt = (q.id === 'amOt' || q.id === 'pmOt') ? '+4h · 16h' : (q.hours + 'h');
       return '<button type="button" class="qt-btn ' + q.cls + (d.quickType === q.label ? ' on' : '') + (dis ? ' disabled' : '') + '" data-act="draft-quick" data-quick="' + q.id + '" data-testid="qt-' + q.id + '" aria-pressed="' + (d.quickType === q.label ? 'true' : 'false') + '"' +
         (dis ? ' disabled aria-disabled="true" title="오프(O)날은 휴가·반차를 선택할 수 없습니다."' : '') + '>' +
-        '<span>' + esc(q.label) + '</span><small>' + q.hours + 'h</small></button>';
+        '<span>' + esc(q.label) + '</span><small>' + subTxt + '</small></button>';
     }).join('');
     const subHtml = subSectionHtml(d, m) + originSectionHtml(d, m);
     const memoOpen = d.memoOpen || !!String(d.memo || '').trim();
@@ -2780,15 +2853,12 @@
         '<div class="chip-row">' + chips.map(v => '<button class="time-chip' + (Number(d.hours) === v ? ' on' : '') + '" data-act="draft-hours" data-value="' + v + '" data-testid="chip-' + v + 'h">' + v + 'h</button>').join('') + '</div>' +
         '<div class="hours-direct"><label for="draftHoursInput">n시간 직접 입력</label><input id="draftHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(d.hours) + '" data-testid="day-hours-input" aria-label="근무 시간 직접 입력" /><b>h</b><small>0~24 · 정수·소수점 0.5 단위 모두 가능<br/>예: 4.5, 6.5, 8, 16</small></div>' +
       '</div>' +
-      '<div class="field"><label>구분 (조퇴·기타 등)</label>' +
-        '<div class="chip-row">' + KINDS.map(k => '<button class="kind-chip' + (d.kind === k && !d.quickType && (k !== '' || d.manualKind) ? ' on' : '') + '" data-act="draft-kind" data-kind="' + k + '" data-testid="kind-' + (k || '기본') + '">' + (k || '기본') + '</button>').join('') + '</div>' +
-      '</div>' +
       memoField +
       '<div class="sheet-actions">' +
         (showReset ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본 근무로 되돌리기</button>' : '') +
         '<button class="btn-primary" data-act="day-save" data-testid="day-save">저장</button>' +
       '</div>' +
-      '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(대근 12h · 반차 4h · 휴가 0h · 교육 8h). 휴가·반차·연차에는 대근자를 골라 대근자 시간표에 자동 등록할 수 있습니다(반차 대근자는 그날 근무+4h). 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
+      '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(전반차 대근 16h · 전반차·후반차 8h · 휴가 0h · 교육 8h · 대근 12h). 전반차·후반차·휴가에는 대근자를, 대근·전반차 대근·후반차 대근에는 원근무자를 골라 서로 시간표에 자동 반영할 수 있습니다(반차 대근자는 그날 근무+4h). 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
   }
   async function saveDaySheet() {
     const d = state.dayDraft; if (!d) return;
@@ -2800,11 +2870,20 @@
     const memoEl = document.getElementById('draftMemoInput');
     const userMemo = (memoEl ? memoEl.value : (d.memo || '')).trim();
     const leave = isLeaveDraft(d);
+    const letter = patternLetterFor(m.team, d.dateKey);
+    const def = PATTERN_HOURS[letter];
+    const curQuick = d.quickType || '';
 
-    // 저장 전 기존 예외에 적힌 자동 연결 대근자 ('대근:<이름>' 토큰)
+    // 저장 전 기존 예외에 적힌 자동 연결 대근자('대근:<이름>') / 원근무자('<이름>근무 대근')
     const prevOv = state.overrides[m.id + '|' + d.dateKey];
-    const prevSubName = prevOv ? (parseQuickMemo(prevOv.memo).subName || '') : '';
+    const prevPq = prevOv ? parseQuickMemo(prevOv.memo) : null;
+    const prevSubName = prevPq ? (prevPq.subName || '') : '';
     const prevSub = prevSubName ? state.members.find(x => x.name === prevSubName && x.id !== m.id) : null;
+    let prevOrigName = '';
+    if (prevOv && prevPq && prevPq.qt && isOvertimeOriginQuick(prevPq.qt.label)) {
+      prevOrigName = parseOriginNameFromMemo(prevPq.memo);
+    }
+    const prevOrig = prevOrigName ? state.members.find(x => x.name === prevOrigName && x.id !== m.id) : null;
 
     let sub = null, subHours = 0, subType = '';
     if (leave && d.subId) {
@@ -2821,49 +2900,78 @@
       subType = autoSubTypeFor(m, d.dateKey) || d.subType || '대근(M)';
     }
 
-    // 대근(M)·대근(N)에 원근무자를 골랐으면 본인 메모를 '대근(M) | ○○○근무 대근' 형식으로 남깁니다(원근무자 행은 수정하지 않음).
+    // 대근(M/N)·전반차 대근·후반차 대근에 원근무자를 골랐으면 원근무자 시간표에도 자동 반영합니다.
     let orig = null;
-    const isOtDraft = d.quickType === '대근(M)' || d.quickType === '대근(N)';
-    if (!leave && isOtDraft && d.origId) {
+    if (!leave && isOvertimeOriginDraft(d) && d.origId) {
       orig = memberById(d.origId);
       if (!orig || orig.id === m.id) orig = null;
     }
+
     let ownMemo;
     if (sub) {
-      ownMemo = encodeMemo(d.quickType, userMemo, sub.name);
+      ownMemo = encodeMemo(curQuick, userMemo, sub.name);
     } else if (orig) {
-      ownMemo = encodeMemo(d.quickType, orig.name + '근무 대근' + (userMemo ? ' · ' + userMemo : ''), '');
+      ownMemo = encodeMemo(curQuick, orig.name + '근무 대근' + (userMemo ? ' · ' + userMemo : ''), '');
     } else {
-      ownMemo = encodeMemo(d.quickType, userMemo, '');
+      ownMemo = encodeMemo(curQuick, userMemo, '');
     }
-    const ownNote = sub
-      ? ('대근자 ' + sub.name + ' ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록')
-      : (orig ? ('원근무자 ' + orig.name + ' · ' + d.quickType + ' 대근') : (prevSub ? '자동 대근자 ' + prevSub.name + ' 연결 해제' : ''));
-    const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: d.kind, memo: ownMemo }, { note: ownNote });
+    // 구분 칩 제거 후 내부 kind는 빠른 유형 또는 직접 입력 시간에 맞춰 자동 결정합니다.
+    let saveKind;
+    if (curQuick) {
+      const qt = quickTypeByLabel(curQuick);
+      saveKind = qt ? qt.kind : (d.kind || '');
+    } else {
+      saveKind = autoManualKind(hours, def, userMemo);
+    }
+    let ownNote = '';
+    if (sub) ownNote = '대근자 ' + sub.name + ' ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록';
+    else if (orig) ownNote = '원근무자 ' + orig.name + ' 자동 연동 · ' + curQuick + ' ' + fmtNum(hours) + 'h';
+    else if (prevOrig) ownNote = '자동 원근무자 ' + prevOrig.name + ' 연결 해제';
+    else if (prevSub) ownNote = '자동 대근자 ' + prevSub.name + ' 연결 해제';
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours, kind: saveKind, memo: ownMemo }, { note: ownNote });
     if (!ok) return;
 
-    // 대근자를 바꾸거나 해제했으면 기존에 자동 연결된 대근자만 안전하게 기본 근무로 되돌립니다.
+    // 대상자를 바꾸거나 해제했으면 기존에 자동 연결된 대근자/원근무자만 안전하게 기본 근무로 되돌립니다.
     if (prevSub && (!sub || prevSub.id !== sub.id)) {
       await clearAutoSubFor(m, d.dateKey, prevSub);
     }
+    if (prevOrig && (!orig || prevOrig.id !== orig.id)) {
+      await clearAutoOriginFor(m, d.dateKey, prevOrig);
+    }
 
-    let subToast = '';
+    let counterpartToast = '';
     if (sub) {
       // 대근자 메모: '대근(M) | 이호준근무 대근' 형식으로 원근무자와 대근 유형을 명확히 남깁니다.
       const subMemo = encodeMemo(subType, m.name + '근무 대근');
       const subOk = await saveOverride(sub.id, d.dateKey, { hours: subHours, kind: '대근', memo: subMemo },
-        { note: '대근자 자동 등록 · ' + m.name + '근무 대근 ' + (d.quickType || '연차') + ' → ' + subType + ' ' + fmtNum(subHours) + 'h' });
+        { note: '대근자 자동 등록 · ' + m.name + '근무 대근 ' + (curQuick || '연차') + ' → ' + subType + ' ' + fmtNum(subHours) + 'h' });
       if (!subOk) {
         closeSheet(); render();
         toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' 저장은 됐지만 대근자 등록에 실패했습니다.', 'error');
         return;
       }
-      subToast = ' + ' + sub.name + '님 ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록';
+      counterpartToast = ' + ' + sub.name + '님 ' + subType + ' ' + fmtNum(subHours) + 'h 자동 등록';
+    } else if (orig) {
+      // 대근(M/N) → 원근무자 휴가(0h) / 전반차·후반차 대근 → 원근무자 전반차·후반차(8h = 기본 12h−4h)
+      const isHalfOt = curQuick === '전반차 대근' || curQuick === '후반차 대근';
+      const origLetter = patternLetterFor(orig.team, d.dateKey);
+      const origBase = PATTERN_HOURS[origLetter] || 0;
+      const linkQuick = isHalfOt ? (curQuick === '전반차 대근' ? '전반차' : '후반차') : '휴가';
+      const origHours = isHalfOt ? clampHours(Math.max(0, origBase - 4)) : 0;
+      const origMemo = encodeMemo(linkQuick, '대근자 ' + m.name, '');
+      const origOk = await saveOverride(orig.id, d.dateKey, { hours: origHours, kind: '연차', memo: origMemo },
+        { note: '원근무자 자동 등록 · ' + m.name + ' ' + curQuick + ' → ' + linkQuick + ' ' + fmtNum(origHours) + 'h' });
+      if (!origOk) {
+        closeSheet(); render();
+        toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' 저장은 됐지만 원근무자 자동 연동에 실패했습니다.', 'error');
+        return;
+      }
+      counterpartToast = ' + ' + orig.name + '님 ' + linkQuick + ' ' + fmtNum(origHours) + 'h 자동 연동';
     }
-    const label = d.quickType || (leave ? '연차' : '');
+    const label = curQuick || (leave ? '연차' : '');
     closeSheet();
     render();
-    toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' ' + label + ' 저장' + subToast);
+    toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' ' + label + ' 저장' + counterpartToast);
   }
   async function resetDaySheet() {
     const d = state.dayDraft; if (!d) return;
@@ -2871,14 +2979,23 @@
     const letter = patternLetterFor(m.team, d.dateKey);
     const def = PATTERN_HOURS[letter];
     const prevOv = state.overrides[m.id + '|' + d.dateKey];
-    const prevSubName = prevOv ? (parseQuickMemo(prevOv.memo).subName || '') : '';
+    const prevPq = prevOv ? parseQuickMemo(prevOv.memo) : null;
+    const prevSubName = prevPq ? (prevPq.subName || '') : '';
     const prevSub = prevSubName ? state.members.find(x => x.name === prevSubName && x.id !== m.id) : null;
-    const ok = await saveOverride(d.memberId, d.dateKey, { hours: def, kind: '', memo: '' }, { note: prevSub ? '자동 대근자 ' + prevSub.name + ' 연결 해제' : '' });
+    let prevOrigName = '';
+    if (prevOv && prevPq && prevPq.qt && isOvertimeOriginQuick(prevPq.qt.label)) {
+      prevOrigName = parseOriginNameFromMemo(prevPq.memo);
+    }
+    const prevOrig = prevOrigName ? state.members.find(x => x.name === prevOrigName && x.id !== m.id) : null;
+    const note = prevSub ? ('자동 대근자 ' + prevSub.name + ' 연결 해제') : (prevOrig ? ('자동 원근무자 ' + prevOrig.name + ' 연결 해제') : '');
+    const ok = await saveOverride(d.memberId, d.dateKey, { hours: def, kind: '', memo: '' }, { note });
     if (ok) {
-      let cleared = false;
-      if (prevSub) cleared = await clearAutoSubFor(m, d.dateKey, prevSub);
+      let clearedSub = false, clearedOrig = false;
+      if (prevSub) clearedSub = await clearAutoSubFor(m, d.dateKey, prevSub);
+      if (prevOrig) clearedOrig = await clearAutoOriginFor(m, d.dateKey, prevOrig);
       closeSheet(); render();
-      toast('기본값으로 되돌렸습니다.' + (cleared ? ' (대근자 ' + prevSub.name + ' 자동 해제)' : ''));
+      const msg = clearedSub ? ' (대근자 ' + prevSub.name + ' 자동 해제)' : (clearedOrig ? ' (원근무자 ' + prevOrig.name + ' 자동 해제)' : '');
+      toast('기본값으로 되돌렸습니다.' + msg);
     }
   }
 
@@ -3062,20 +3179,28 @@
           if (el.disabled) break;
           const q = quickTypeById(el.getAttribute('data-quick'));
           if (!q) break;
-          const prevQuick = state.dayDraft.quickType;
-          state.dayDraft.quickType = q.label;
-          state.dayDraft.kind = q.kind;
-          state.dayDraft.manualKind = false;
-          state.dayDraft.hours = q.hours;
-          if (isLeaveDraft(state.dayDraft)) {
-            const curSub = state.dayDraft.subId ? memberById(state.dayDraft.subId) : null;
-            state.dayDraft.subHours = defaultSubHoursForSub(state.dayDraft, curSub, state.dayDraft.dateKey);
-            state.dayDraft.origId = '';
+          const d = state.dayDraft;
+          const dm = memberById(d.memberId);
+          const qLetter = dm ? patternLetterFor(dm.team, d.dateKey) : 'O';
+          const prevQuick = d.quickType;
+          d.quickType = q.label;
+          d.kind = q.kind;
+          d.hours = quickHoursFor(q, qLetter);
+          if (isLeaveDraft(d)) {
+            const curSub = d.subId ? memberById(d.subId) : null;
+            d.subHours = defaultSubHoursForSub(d, curSub, d.dateKey);
+            d.origId = '';
+          } else if (isOvertimeOriginDraft(d)) {
+            d.subId = '';
+            d.subType = '';
+            d.subHours = null;
+            // 대근 종류가 M↔N 또는 일반↔반차 대근으로 바뀌면 원근무자 지정은 다시 고르게 비웁니다.
+            if (prevQuick !== q.label) d.origId = '';
           } else {
-            state.dayDraft.subId = '';
-            state.dayDraft.subType = '';
-            // 대근 종류가 M↔N으로 바뀌면 원근무자 지정은 다시 고르게 비웁니다.
-            if ((q.label !== '대근(M)' && q.label !== '대근(N)') || (prevQuick !== q.label && (prevQuick === '대근(M)' || prevQuick === '대근(N)'))) state.dayDraft.origId = '';
+            d.subId = '';
+            d.subType = '';
+            d.subHours = null;
+            d.origId = '';
           }
           rerenderDaySheet();
         } break;
@@ -3083,20 +3208,6 @@
           state.dayDraft.memoOpen = true;
           rerenderDaySheet();
           const mi = document.getElementById('draftMemoInput'); if (mi) { try { mi.focus(); } catch (er) {} }
-        } break;
-      case 'draft-kind': if (state.dayDraft) {
-          state.dayDraft.kind = el.getAttribute('data-kind') || '';
-          state.dayDraft.quickType = '';
-          state.dayDraft.manualKind = true;
-          state.dayDraft.origId = '';
-          if (isLeaveDraft(state.dayDraft)) {
-            const curSub = state.dayDraft.subId ? memberById(state.dayDraft.subId) : null;
-            state.dayDraft.subHours = defaultSubHoursForSub(state.dayDraft, curSub, state.dayDraft.dateKey);
-          } else {
-            state.dayDraft.subId = '';
-            state.dayDraft.subType = '';
-          }
-          rerenderDaySheet();
         } break;
       case 'day-save': saveDaySheet(); break;
       case 'day-reset': resetDaySheet(); break;
@@ -3234,11 +3345,12 @@
 
   window.SHIFT = {
     ANCHOR, PATTERN, TEAM_OFFSETS, WEEKDAYS, KINDS, QUICK_TYPES, SEED_MEMBERS, LIMIT, PATTERN_NAMES,
+    WORKDAY_QUICK_IDS, OFFDAY_QUICK_IDS,
     pad2, addDaysKey, dayDiff, weekdayOf, todayKey, getMonthMeta, clampExtraHours,
     patternLetterFor, defaultHoursFor, effectiveInfoFor, computeMemberMonth,
     computeSimulation, statusOf, statusLabel, statusLong, clampHours, fmtNum,
-    parseQuickMemo, encodeMemo, quickTypeById, describeDay,
-    isLeaveDraft, defaultSubHoursFor, defaultSubHoursForSub, isAutoSubMemoFor, dutyLetterOf, autoSubTypeFor, isOffOnDate, subWeekProjection,
+    parseQuickMemo, encodeMemo, quickTypeById, quickTypeByLabel, quickHoursFor, isOvertimeOriginQuick, isOvertimeOriginDraft, autoManualKind, describeDay,
+    isLeaveDraft, defaultSubHoursFor, defaultSubHoursForSub, isAutoSubMemoFor, isAutoOriginMemoFor, dutyLetterOf, autoSubTypeFor, isOffOnDate, subWeekProjection,
     buildCsv, snapshot: () => JSON.parse(JSON.stringify({
       members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
       user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
