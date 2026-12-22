@@ -1024,6 +1024,225 @@
       .table-toolbar .btn-outline { padding: 6px 10px; font-size: 12px; }
       .table-toolbar .table-hint { margin-top: 4px; font-size: 10px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
+    /* ---------- PC 글씨 확대 (id 217): 1024px 이상 전반 +1.5~2.5px, 모바일은 위 규칙 그대로 ---------- */
+    @media (min-width: 1024px) {
+      /* 헤더 1줄 (46 → 50px) */
+      header.app-head .head-inner { height: 50px; }
+      header.app-head .brand-ico { font-size: 19px; }
+      .head-title { font-size: 17.5px; }
+      .head-tabs .htab { font-size: 14.5px; padding: 0 14px; gap: 5px; }
+      .head-right .mode-badge { font-size: 11.5px; padding: 3px 9px; }
+      .head-right .user-chip, .head-right .head-gear { font-size: 12.5px; padding: 4px 10px; }
+      /* 내 현황: 월 이동·요약 카드 */
+      .mnav-label { font-size: 17px; }
+      .mnav-btn { font-size: 19px; }
+      .mnav-today { font-size: 13px; }
+      .sum-top .me-name { font-size: 18.5px; }
+      .sum-card .team-badge { font-size: 12.5px; }
+      .btn-primary.sum-sim-btn { font-size: 13px; }
+      .sum-card .stat-label { font-size: 12.5px; }
+      .sum-card .stat-val { font-size: 22.5px; }
+      .sum-card .stat-val i { font-size: 12px; }
+      .sum-card .stat-chip { font-size: 11.5px; }
+      .sum-card .stat-sub { font-size: 11px; }
+      .sum-card .gauge-labels { font-size: 10.5px; height: 13px; }
+      .sum-card .gauge-note { font-size: 11px; }
+      .sum-card .gauge-track { height: 8px; }
+      /* 내 현황: 달력 */
+      .card-title { font-size: 15.5px; }
+      .card-title.cal-title .ct-sub { font-size: 12.5px; }
+      .cal-legend .lg-chip { font-size: 10.5px; padding: 2px 6px; }
+      .cal-dow { font-size: 12.5px; }
+      .cal-dow.wk-head { font-size: 11.5px; }
+      .cal-wk .cwk-hours { font-size: 16.5px; }
+      .cal-wk .cwk-hours i { font-size: 10.5px; }
+      .cal-wk .cwk-status { font-size: 10.5px; }
+      .cal-cell { min-height: 76px; }
+      .cal-cell.compact .cc-hours { font-size: 13.5px; }
+      .cc-d { font-size: 12.5px; }
+      .cc-tag { font-size: 10.5px; }
+      .cc-duty { font-size: 15px; }
+      .cal-cell .cc-hours { font-size: 19.5px; }
+      .cal-cell .cc-hours i { font-size: 9.5px; }
+      .cc-badge { font-size: 10px; letter-spacing: -0.5px; }
+      .cc-base { font-size: 9.5px; }
+      /* 내 현황: 수정 내역 패널 */
+      .home-history-card .history-search { font-size: 14.5px; }
+      .home-history-card .fchip { font-size: 13px; padding: 5px 11px; }
+      .home-history-card .history-count { font-size: 12.5px; }
+      .home-history-card .log-row { font-size: 14.5px; padding: 8px 10px; }
+      .home-history-card .log-row time { font-size: 12px; }
+      /* 우리팀: 월간 달력 */
+      .team-cal-label { font-size: 18.5px; }
+      .team-cal-legend { font-size: 12px; }
+      .tcal-dow { font-size: 13.5px; }
+      .tcal-cell { min-height: 104px; padding: 5px 5px; }
+      .tcal-d { font-size: 15px; }
+      .tcal-duty { font-size: 14px; }
+      .tcal-chip { font-size: 12.5px; padding: 2px 5px; letter-spacing: -0.4px; }
+      .tcal-more { font-size: 11.5px; padding: 0 5px; }
+      .team-cal-foot { font-size: 13px; }
+      .team-quick-add { font-size: 15px; padding: 10px 10px; }
+      .team-quick-add span { font-size: 12px; }
+      .team-quick-add.in-hero { font-size: 13.5px; padding: 9px 11px; }
+      /* 우리팀: 오늘 근무인원·변동 현황 */
+      .tnav-btn { font-size: 13.5px; padding: 7px 9px; }
+      .tnav-label { font-size: 18px; }
+      .tnav-today { font-size: 13.5px; padding: 6px 11px; }
+      .team-hero-pair { font-size: 62px; }
+      .team-hero-title { font-size: 16.5px; }
+      .hero-ct { font-size: 13px; }
+      .team-chip { font-size: 13px; padding: 4px 10px; }
+      .tc-name { font-size: 16px; }
+      .tc-badge { font-size: 12px; padding: 2px 7px; }
+      .tc-count { font-size: 12.5px; }
+      .tc-mem { font-size: 13px; padding: 2px 6px; }
+      .tc-mem i { font-size: 11px; }
+      .tr-sub { font-size: 12.5px; }
+      .tr-leave-tag { font-size: 11px; padding: 1px 6px; }
+      .tr-sub-name { font-size: 11.5px; }
+      .tc-mem.tr-sub-in i { font-size: 11px; }
+      .tc-mem.tr-sub-in .team-mini { font-size: 10.5px; }
+      .tr-off-names { font-size: 12.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+      .team-sec-title { font-size: 15px; }
+      .team-sec-title .ct-sub { font-size: 12.5px; }
+      .tchg-empty { font-size: 14px; }
+      .tchg-subhead { font-size: 12.5px; }
+      .tchg-row { font-size: 14px; padding: 8px 10px; }
+      .tchg-who { font-size: 14.5px; }
+      .tchg-type { font-size: 12px; padding: 2px 7px; }
+      .tchg-hours { font-size: 13.5px; }
+      .tchg-arrow { font-size: 15px; }
+      .tchg-sub { font-size: 13.5px; padding: 2px 7px; }
+      .tchg-nosub { font-size: 12px; }
+      .tchg-note, .tchg-base { font-size: 12px; }
+      .tm-edit { font-size: 13px; padding: 3px 7px; }
+      .tm-row { font-size: 13.5px; padding: 8px 9px; }
+      .tm-date { font-size: 12.5px; min-width: 70px; }
+      .tn-row { font-size: 13.5px; }
+      .tn-tag { font-size: 11.5px; }
+      .tn-team { font-size: 13.5px; }
+      /* 전체표 */
+      .table-toolbar .tt-nav .mnav-btn { font-size: 18px; }
+      .table-toolbar .tt-nav .mnav-label { font-size: 16.5px; min-width: 104px; }
+      .table-toolbar .tt-nav .mnav-today { font-size: 13px; }
+      .table-toolbar .tt-chips .fchip { font-size: 13.5px; }
+      .table-toolbar .tbl-count { font-size: 13.5px; }
+      .table-toolbar .btn-outline { font-size: 13.5px; }
+      .table-toolbar .table-hint { font-size: 11px; }
+      .xtable { font-size: 12.5px; }
+      .xtable th, .xtable td { height: 27px; }
+      .xtable thead th { font-size: 12.5px; }
+      .xtable .col-team { width: 36px; min-width: 36px; }
+      .xtable .col-name { left: 36px; }
+      .xtable td.col-day { font-size: 12.5px; padding-left: 0; padding-right: 0; }
+      .xtable td.col-day .cd-t { font-size: 8px; letter-spacing: -0.85px; }
+      .xtable td.col-wk { font-size: 12.5px; }
+      .xtable td.col-max { font-size: 13px; }
+      .xtable .st-chip { font-size: 11px; }
+      .xtable .st-sub { font-size: 9px; }
+      .xtable .pat-row td { font-size: 12px; }
+      /* 공통: 버튼·안내·시트·모달·설정 */
+      .btn-primary { font-size: 15px; }
+      .btn-outline { font-size: 14px; }
+      .btn-ghost { font-size: 14.5px; }
+      .btn-danger { font-size: 15px; }
+      .badge { font-size: 12.5px; }
+      .small { font-size: 12.5px; }
+      .demo-banner { font-size: 13px; }
+      .demo-banner button { font-size: 12.5px; }
+      .toast { font-size: 14px; }
+      .empty-state { font-size: 14px; }
+      .subview-title { font-size: 17px; }
+      .subview-sub { font-size: 12.5px; }
+      .sim-desc { font-size: 13px; }
+      .member-select { font-size: 14.5px; }
+      .sim-preview-head b { font-size: 16px; }
+      .sim-preview-head span { font-size: 12.5px; }
+      .sim-week-row { font-size: 14px; }
+      .sim-week-row .sw-after { font-size: 16px; }
+      .sim-week-row .sw-delta { font-size: 12px; }
+      .sim-max-row { font-size: 14px; }
+      .sim-max-row .sw-after { font-size: 18px; }
+      .sim-warning, .sim-note-good, .sim-note-warn { font-size: 13px; }
+      .sim-empty { font-size: 13.5px; }
+      .history-search { font-size: 14.5px; }
+      .history-count { font-size: 12.5px; }
+      .history-card .log-row { font-size: 14.5px; padding: 8px 10px; }
+      .history-card .log-row time { font-size: 12px; }
+      .history-chips .fchip { font-size: 13px; padding: 5px 11px; }
+      .set-info-row { font-size: 14.5px; }
+      .set-team-head { font-size: 15px; }
+      .set-team-head small { font-size: 12px; }
+      .set-mname { font-size: 15px; }
+      .set-mrow select { font-size: 13.5px; width: 64px; }
+      .inline-name-input { font-size: 14.5px; }
+      .icon-btn { font-size: 13.5px; }
+      .del-btn { font-size: 13.5px; }
+      .add-form input { font-size: 14.5px; }
+      .add-form select { font-size: 14px; }
+      .pw-form input { font-size: 15.5px; }
+      .cycle-table { font-size: 12.5px; }
+      .cycle-table td small { font-size: 9.5px; }
+      .cycle-meta { font-size: 13px; }
+      .cycle-meta code { font-size: 12px; }
+      .conn-box { font-size: 13px; }
+      .conn-box > b { font-size: 14px; }
+      .conn-box code { font-size: 12px; }
+      .sheet { max-width: 560px; padding: 16px 20px 20px; }
+      .sheet-title { font-size: 18.5px; }
+      .sheet-sub { font-size: 13px; }
+      .sheet-x { font-size: 15px; width: 32px; height: 32px; }
+      .field > label { font-size: 13px; }
+      .field input, .field select { font-size: 15px; }
+      .time-chip, .kind-chip { font-size: 14.5px; }
+      .quick-types .qt-btn { font-size: 14.5px; min-height: 56px; }
+      .qt-btn small { font-size: 11.5px; }
+      .qt-off-guide { font-size: 12px; }
+      .sub-select { font-size: 14.5px; }
+      .sub-guide { font-size: 12.5px; }
+      .sub-type-row { font-size: 13px; }
+      .sub-type-row select { font-size: 14px; }
+      .sub-selected { font-size: 14px; }
+      .sub-week { font-size: 13px; }
+      .sub-hint { font-size: 12px; }
+      .memo-toggle { font-size: 13px; }
+      .hours-direct { font-size: 13px; }
+      .hours-direct input { font-size: 20px; }
+      .hours-direct small { font-size: 11.5px; }
+      .hours-direct b { font-size: 14.5px; }
+      .sim-hours-field { font-size: 13.5px; }
+      .sim-hours-field input { font-size: 19px; }
+      .sim-hours-field small { font-size: 11.5px; }
+      .sim-quick button { font-size: 12.5px; }
+      .sheet-actions .btn-primary { font-size: 16px; }
+      .sheet-actions .btn-ghost { font-size: 14.5px; }
+      .sheet-note { font-size: 11.5px; }
+      .pm-row { font-size: 14px; }
+      .pm-row .pm-info { font-size: 12.5px; }
+      .pm-row .pm-hours { font-size: 15.5px; }
+      .confirm-msg { font-size: 14.5px; }
+      .day-member-select { font-size: 15px; }
+      /* 접속 잠금·입장 게이트(모달) */
+      .gate-card { max-width: 400px; }
+      .gate-title { font-size: 18px; }
+      .gate-sub { font-size: 13px; }
+      .gate-pass { font-size: 24px; }
+      .gate-key { font-size: 18.5px; }
+      .gate-key.fn { font-size: 13.5px; }
+      .gate-err { font-size: 12.5px; }
+      .gate-step-label { font-size: 12.5px; }
+      .gate-note { font-size: 12px; }
+      .gate-team-title { font-size: 12px; }
+      .gate-name-btn { font-size: 13.5px; padding: 9px 4px; }
+      .btn-full { font-size: 16px; }
+    }
+    /* 1024~1199px: 좁은 2:1 우리팀 달력 칸에 맞춰 칩·근무조 라벨만 완만하게 */
+    @media (min-width: 1024px) and (max-width: 1199px) {
+      .tcal-chip { font-size: 11px; }
+      .tcal-duty { font-size: 13px; }
+      .tcal-d { font-size: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -3080,9 +3299,9 @@
     meta.weeks.forEach(w => { wkIndexAtDay[Number(w.lastKey.slice(8, 10))] = w.index; });
     const wkOfDay = d => (wkIndexAtDay[d] ? meta.weeks[wkIndexAtDay[d] - 1] : null);
 
-    let cols = '<col style="width:36px"/><col style="width:62px"/><col style="width:36px"/>';
+    let cols = '<col style="width:36px"/><col style="width:62px"/><col style="width:34px"/>';
     dayNums.forEach(d => { cols += '<col/>'; if (wkOfDay(d)) cols += '<col style="width:42px"/>'; });
-    cols += '<col style="width:50px"/><col style="width:62px"/>';
+    cols += '<col style="width:58px"/><col style="width:62px"/>';
 
     const wdCls = d => { const w = weekdayOf(dkOf(d)); return w === 0 ? 'sun' : w === 6 ? 'sat' : ''; };
     const dayTh = d => '<th class="' + wdCls(d) + '">' + d + '</th>';
