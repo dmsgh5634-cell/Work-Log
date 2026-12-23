@@ -745,8 +745,8 @@
     .subp-team-meta { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .subp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .subp-card {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-height: 82px;
-      border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 9px 9px; background: #fff;
+      display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 4px; width: 100%;
+      border: 1.5px solid var(--border); border-radius: 11px; padding: 7px 9px; background: #fff;
       color: var(--text); font-family: inherit; text-align: left; cursor: pointer;
     }
     .subp-card:active { background: var(--accent-soft); border-color: var(--accent); }
@@ -754,15 +754,29 @@
     .subp-card[disabled], .subp-card.blocked {
       background: #f8fafc; border: 1.5px dashed #fca5a5; cursor: not-allowed; opacity: 1; box-shadow: none;
     }
-    .subp-card-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 4px; }
-    .subp-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
+    .subp-card-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 5px; }
+    .subp-card-right { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+    .subp-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .subp-card.blocked .subp-name { color: #64748b; }
     .subp-check { color: var(--accent); font-weight: 900; font-size: 12px; flex: 0 0 auto; }
+    .subp-card-line2 { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; min-width: 0; }
     .subp-tags { display: flex; flex-wrap: wrap; gap: 3px; }
     .subp-tag { font-size: 9.5px; font-weight: 800; border-radius: 5px; padding: 1px 5px; white-space: nowrap; line-height: 1.35; }
     .subp-tag.off { background: #e5e7eb; color: #475569; }
     .subp-tag.work { background: #dbeafe; color: #1d4ed8; }
     .subp-card.blocked .subp-tag { opacity: 0.55; }
+    .subp-wk {
+      display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 7px; padding: 2px 7px; line-height: 1.25;
+      white-space: nowrap; font-variant-numeric: tabular-nums; flex: 0 0 auto;
+    }
+    .subp-wk.ok { color: #047857; background: #d1fae5; }
+    .subp-wk.warn { color: #92400e; background: #fef3c7; }
+    .subp-wk.over { color: #b91c1c; background: #fee2e2; border: 1px solid #fca5a5; }
+    .subp-wk.opp { color: #7f1d1d; background: #fee2e2; border: 1px dashed #fca5a5; }
+    .subp-st { font-size: 10px; font-weight: 800; white-space: nowrap; line-height: 1.35; }
+    .subp-st.warn { color: #b45309; }
+    .subp-st.over { color: #b91c1c; }
+    .subp-st.opp { color: #7f1d1d; }
     .subp-pj {
       display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 4px; max-width: 100%;
       font-size: 10.5px; font-weight: 800; border-radius: 7px; padding: 2px 6px; line-height: 1.3; margin-top: auto;
@@ -1405,6 +1419,8 @@
       .subp-team-meta { font-size: 11.5px; }
       .subp-name { font-size: 16.5px; }
       .subp-tag { font-size: 11px; }
+      .subp-wk { font-size: 13.5px; padding: 3px 9px; }
+      .subp-st { font-size: 11.5px; }
       .subp-pj { font-size: 12px; }
       .subp-note { font-size: 11.5px; }
       .memo-toggle { font-size: 13px; }
@@ -4375,16 +4391,22 @@
     state.dayDraft = draft;
     openSheet(daySheetHtml());
   }
-  /* 대근자 후보 카드 한 장 — 이름·그날 상태 태그·주간 시간 흐름(현재 → 대근 후 +증가분, 정상/주의/초과 불가)
-     반대 근무조(24시간 연속 근무) 불가는 '반대 조 · 24h 불가' 배지를 우선 표시하고 주간 흐름을 함께 보여줍니다. */
+  /* 대근자 후보 카드 한 장 — 2줄 컴팩트 카드
+     1줄: 이름 + 이름 옆 이번 주 현재 시간 배지(색은 대근을 넣었을 때 기준 — 정상 초록 / 주의 노랑 / 64h 초과 빨강 / 반대 조 점선 빨강)
+     2줄: 그날 상태 태그(오프·모닝 12h 등) + 짧은 사유(주의 / 초과 불가 / 반대 조 · 24h 불가)
+     data-before/after/delta/state 와 차단·정렬 로직은 기존 그대로입니다. */
   function subCardHtml(c, testId) {
     const f = weekFlowInfo(c.pj);
     const st = c.oppositeBlocked ? 'opp' : f.st;
-    const badgeHtml = c.oppositeBlocked
-      ? '<span class="subp-pj opp" data-before="' + fmtNum(c.pj.weekTotal) + '" data-after="' + fmtNum(c.pj.projected) + '" data-delta="' + f.deltaStr + '" data-state="opp">반대 조 · 24h 불가' + (c.over64 ? ' · 64h 초과' : '') + '</span>' +
-        '<span class="subp-opp-note">주간 ' + esc(f.plain) + '</span>'
-      : weekFlowBadgeHtml(c.pj);
-    const pjTxt = c.oppositeBlocked ? ('반대 조 · 24h 불가' + (c.over64 ? ' · 64h 초과' : '') + ' · 주간 ' + f.plain) : f.plain;
+    const wkBadge = '<span class="subp-wk ' + st + '" data-before="' + fmtNum(c.pj.weekTotal) + '" data-after="' + fmtNum(c.pj.projected) + '" data-delta="' + f.deltaStr + '" data-state="' + st + '">' + esc(fmtNum(c.pj.weekTotal)) + 'h</span>';
+    const reason = c.oppositeBlocked
+      ? '<span class="subp-st opp">반대 조 · 24h 불가</span>'
+      : f.st === 'over' ? '<span class="subp-st over">초과 불가</span>'
+      : f.st === 'warn' ? '<span class="subp-st warn">주의</span>'
+      : '';
+    const ariaTxt = c.x.name + ' · ' + c.tag + ' · 이번 주 ' + fmtNum(c.pj.weekTotal) + 'h' +
+      (c.oppositeBlocked ? ' · 반대 근무조(24시간 연속 근무) 선택 불가' : ' · 대근 후 ' + fmtNum(c.pj.projected) + 'h' + (f.st === 'over' ? ' (64h 초과)' : f.st === 'warn' ? ' (주의)' : '')) +
+      (c.blocked ? ' · 선택 불가' : '');
     return '<button type="button" class="subp-card' + (c.sel ? ' on' : '') + (c.blocked ? ' blocked' : '') + '"' +
       ' data-act="subp-pick" data-sub="' + esc(c.x.id) + '" data-team="' + c.x.team + '" data-projected="' + fmtNum(c.pj.projected) + '"' +
       ' data-before="' + fmtNum(c.pj.weekTotal) + '" data-after="' + fmtNum(c.pj.projected) + '" data-delta="' + f.deltaStr + '"' +
@@ -4392,10 +4414,10 @@
       ' data-testid="' + esc(testId) + '"' +
       (c.blocked ? ' disabled aria-disabled="true"' : '') +
       ' aria-pressed="' + (c.sel ? 'true' : 'false') + '"' +
-      ' aria-label="' + esc(c.x.name + ' · ' + c.tag + ' · ' + (c.oppositeBlocked ? '반대 근무조(24시간 연속 근무) 선택 불가 · ' : '') + '주간 ' + pjTxt + (c.blocked ? ' · 선택 불가' : '')) + '">' +
-      '<span class="subp-card-top"><b class="subp-name">' + esc(c.x.name) + '</b>' + (c.sel ? '<span class="subp-check" aria-hidden="true">✓</span>' : '') + '</span>' +
-      '<span class="subp-tags"><span class="subp-tag ' + c.tagCls + '">' + esc(c.tag) + '</span></span>' +
-      badgeHtml +
+      ' aria-label="' + esc(ariaTxt) + '">' +
+      '<span class="subp-card-top"><b class="subp-name">' + esc(c.x.name) + '</b>' +
+        '<span class="subp-card-right">' + (c.sel ? '<span class="subp-check" aria-hidden="true">✓</span>' : '') + wkBadge + '</span></span>' +
+      '<span class="subp-card-line2"><span class="subp-tag ' + c.tagCls + '">' + esc(c.tag) + '</span>' + reason + '</span>' +
       '</button>';
   }
   /* 조별 섹션 그룹핑 — 같은 조원 제외, 반차는 근무 중인 사람 먼저 / 휴가는 오프인 사람 먼저 */
@@ -4459,7 +4481,7 @@
       '<button type="button" class="subp-none' + (!d.subId ? ' on' : '') + '" data-act="subp-pick" data-sub="" data-testid="subp-none" aria-pressed="' + (!d.subId ? 'true' : 'false') + '">' +
         '<span class="subp-none-check" aria-hidden="true">✓</span> 대근자 지정 안 함</button>' +
       subCandidatesHtml(d, m) +
-      '<div class="subp-note">배지의 주간 시간은 그 사람의 이번 주(일~토) 합계가 ‘현재 → 대근 후 (+증가분)’로 바뀌는 값이에요. 60h부터 주의, 64시간을 넘는 사람은 선택할 수 없습니다.' +
+      '<div class="subp-note">이름 옆 배지 숫자는 그 사람의 이번 주(일~토) 현재 합계이고, 색은 이 사람이 대근을 들어갔을 때를 기준으로 정해요 — 초록 정상, 노랑 주의(60h~64h), 빨강 64h 초과 선택 불가. 64시간을 넘는 사람은 선택할 수 없습니다.' +
         (isFullDay ? ' 전일 휴가(+12h)는 반대 근무조(24시간 연속 근무)를 선택할 수 없어 맨 아래에 보여드려요.' : (isHalf ? ' 반차(+4h)는 반대 근무조를 맨 위에 먼저 보여드리고, 오프조도 선택할 수 있습니다.' : '')) +
       '</div>' +
       '</div>';
