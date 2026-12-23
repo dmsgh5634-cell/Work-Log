@@ -1060,6 +1060,12 @@
         min-height: 38px; font-size: 13px; letter-spacing: -0.3px;
       }
     }
+    @media (max-width: 339px) {
+      /* 구형 320px 폰: 3글자 6명이 한 줄에 모이도록 살짝 축소 */
+      .tr-members .tc-mem:not(.ov):not(.absent):not(.half):not(.tr-sub-in) {
+        min-height: 34px; font-size: 11.5px; letter-spacing: -0.3px;
+      }
+    }
 
     /* ---------- 데스크탑 ---------- */
     @media (min-width: 720px) {
