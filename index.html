@@ -1022,8 +1022,22 @@
     .tr-head { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .tr-head .team-chip { margin: 0; }
     .tr-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: auto; white-space: nowrap; }
-    .tr-members { display: flex; flex-wrap: wrap; gap: 4px; }
-    .tr-members .tc-mem { display: inline-flex; align-items: center; gap: 2px; }
+    .tr-members { display: flex; flex-wrap: wrap; gap: 3px 2px; align-items: stretch; }
+    .tr-members .tc-mem { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+    /* 모바일: 오늘 근무인원 정상 이름 칩 — 터치 확대 + 3글자 6명이 한 줄에 꽉 차게(390px 1줄, 360px까지 유지).
+       긴 특수 칩(.ov·.absent·.half·.tr-sub-in)은 flex 없이 자연 줄바꿈 유지 */
+    @media (max-width: 1023px) {
+      .tr-members .tc-mem:not(.ov):not(.absent):not(.half):not(.tr-sub-in) {
+        min-width: 0; justify-content: center;
+        min-height: 40px; padding: 0 2px; border-radius: 10px;
+        font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.15;
+        white-space: nowrap; touch-action: manipulation;
+      }
+      /* 정상 이름뿐인 날: 6칩이 한 줄을 꽉 채우도록 균등 확대(특수 칩이 섞이면 자연 폭 유지 + 줄바꿈) */
+      .tr-members:not(:has(.tc-mem.ov, .tc-mem.absent, .tc-mem.half, .tc-mem.tr-sub-in)) .tc-mem:not(.ov):not(.absent):not(.half):not(.tr-sub-in) {
+        flex: 1 0 auto;
+      }
+    }
     .tc-mem.absent { background: #fff; border-color: #fecdd3; color: #64748b; }
     .tr-strike { text-decoration: line-through; text-decoration-color: #9f1239; text-decoration-thickness: 1.5px; color: #94a3b8; font-weight: 700; }
     .tr-leave-tag { font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: #ffe4e6; color: #9f1239; }
@@ -1042,6 +1056,9 @@
       .tcal-chip { font-size: 8.5px; letter-spacing: -0.45px; padding: 1px 1.5px; }
       .tcal-d { font-size: 10.5px; padding: 0 1px; }
       .tcal-duty { font-size: 9px; }
+      .tr-members .tc-mem:not(.ov):not(.absent):not(.half):not(.tr-sub-in) {
+        min-height: 38px; font-size: 13px; letter-spacing: -0.3px;
+      }
     }
 
     /* ---------- 데스크탑 ---------- */
