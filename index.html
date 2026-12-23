@@ -90,6 +90,22 @@
       font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .gate-name-btn:active { background: #dbeafe; border-color: #93c5fd; }
+    /* 2단계 맨 위 · 읽기 전용 입장 버튼 */
+    .gate-ro-wrap { margin-bottom: 4px; }
+    .gate-ro-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      border: 1.5px solid #93c5fd; background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      color: #1e3a8a; border-radius: 13px; padding: 11px 12px; cursor: pointer; font-family: inherit;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.10);
+    }
+    .gate-ro-btn:active { background: #bfdbfe; border-color: #60a5fa; }
+    .gate-ro-ico { font-size: 22px; line-height: 1; flex: 0 0 auto; }
+    .gate-ro-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+    .gate-ro-body b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.3px; }
+    .gate-ro-body small { font-size: 10.5px; font-weight: 600; color: #3b5b9a; line-height: 1.4; word-break: keep-all; }
+    .gate-ro-arrow { font-size: 20px; font-weight: 700; color: #2563eb; flex: 0 0 auto; }
+    .gate-ro-or { display: flex; align-items: center; gap: 8px; margin: 11px 2px 8px; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+    .gate-ro-or::before, .gate-ro-or::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
     .field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
     .field > label { font-size: 11px; font-weight: 700; color: var(--muted); }
     .field input, .field select {
@@ -120,6 +136,7 @@
       border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #fff;
       border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
+    .user-chip.readonly { background: #e2e8f0; color: #0f172a; border-color: #cbd5e1; }
     .head-gear {
       border: 1px solid rgba(255,255,255,0.32); background: rgba(255,255,255,0.16); color: #fff;
       border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
@@ -199,6 +216,40 @@
       border: none; background: #b45309; color: #fff; font-size: 11px; font-weight: 700;
       padding: 4px 8px; border-radius: 8px; cursor: pointer; margin-left: 2px;
     }
+    /* ---------- 읽기 전용 모드 ---------- */
+    .ro-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #e2e8f0; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 12px;
+      padding: 8px 11px; margin-bottom: 10px; font-size: 12px; font-weight: 700; line-height: 1.4; word-break: keep-all;
+    }
+    .ro-banner b { font-weight: 800; color: #1e3a8a; }
+    .ro-switch {
+      border: 1px solid #94a3b8; background: #fff; color: #1e293b; border-radius: 999px;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; font-family: inherit;
+    }
+    .ro-switch:active { background: #f1f5f9; }
+    .ro-notice {
+      display: flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px dashed #94a3b8;
+      color: #334155; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700;
+      line-height: 1.45; margin-bottom: 8px; word-break: keep-all;
+    }
+    .ro-pick-card { padding: 10px 11px; }
+    .ro-pick-row { display: flex; align-items: center; gap: 8px; }
+    .ro-pick-row label { font-size: 12px; font-weight: 800; color: #1e3a8a; white-space: nowrap; }
+    .ro-pick-row .member-select { flex: 1 1 auto; min-width: 0; }
+    .ro-pick-hint { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 6px; word-break: keep-all; }
+    .ro-sim-note { color: #1e3a8a; font-weight: 700; }
+    /* 편집 시트 · 대근 64시간 초과 경고 */
+    .ot-over-warn {
+      display: flex; flex-direction: column; gap: 3px;
+      background: #fef2f2; border: 1.5px solid #f87171; color: #991b1b;
+      border-radius: 11px; padding: 9px 10px; font-size: 12px; font-weight: 700; line-height: 1.45;
+      margin: 8px 0 2px; word-break: keep-all;
+    }
+    .ot-over-warn b { font-weight: 800; font-size: 12.5px; }
+    .ot-over-sub { font-size: 10.5px; font-weight: 600; color: #b91c1c; line-height: 1.45; }
+    .set-mrow.ro { background: #f8fafc; }
+    .set-mrow.ro .team-mini { flex: 0 0 auto; }
     .me-row { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
     .me-name { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
     .team-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 7px; white-space: nowrap; }
@@ -674,6 +725,7 @@
     .subp-lg.ok { color: #047857; background: #d1fae5; }
     .subp-lg.warn { color: #92400e; background: #fef3c7; }
     .subp-lg.over { color: #b91c1c; background: #fee2e2; border: 1px solid #fca5a5; }
+    .subp-lg.opp { color: #7f1d1d; background: #fee2e2; border: 1px dashed #fca5a5; }
     .subp-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
     .subp-none {
       display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 2px; padding: 11px 12px;
@@ -711,10 +763,21 @@
     .subp-tag.off { background: #e5e7eb; color: #475569; }
     .subp-tag.work { background: #dbeafe; color: #1d4ed8; }
     .subp-card.blocked .subp-tag { opacity: 0.55; }
-    .subp-pj { font-size: 10.5px; font-weight: 800; border-radius: 7px; padding: 2px 6px; line-height: 1.3; white-space: nowrap; margin-top: auto; }
+    .subp-pj {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 4px; max-width: 100%;
+      font-size: 10.5px; font-weight: 800; border-radius: 7px; padding: 2px 6px; line-height: 1.3; margin-top: auto;
+    }
+    .subp-pj > span { white-space: nowrap; }
+    .subp-pj .pj-main { font-variant-numeric: tabular-nums; }
+    .subp-trigger .subp-pj { margin-top: 0; }
     .subp-pj.ok { color: #047857; background: #d1fae5; }
     .subp-pj.warn { color: #92400e; background: #fef3c7; }
     .subp-pj.over { color: #b91c1c; background: #fee2e2; border: 1px solid #fca5a5; }
+    .subp-pj.opp { color: #7f1d1d; background: #fee2e2; border: 1px dashed #fca5a5; }
+    .subp-opp-note { font-size: 9.5px; font-weight: 700; color: #64748b; line-height: 1.3; word-break: keep-all; }
+    .subp-opp-chip { font-size: 9.5px; font-weight: 800; border-radius: 6px; padding: 1px 6px; white-space: nowrap; line-height: 1.4; }
+    .subp-opp-chip.priority { color: #1d4ed8; background: #dbeafe; border: 1px solid #93c5fd; }
+    .subp-opp-chip.blocked { color: #7f1d1d; background: #fee2e2; border: 1px dashed #fca5a5; }
     .subp-note { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.45; word-break: keep-all; }
     .memo-toggle {
       align-self: flex-start; margin-top: 10px; border: 1px dashed #cbd5e1; background: #fff;
@@ -1300,6 +1363,8 @@
       .subp-sub { font-size: 13px; }
       .subp-x { font-size: 15px; width: 32px; height: 32px; }
       .subp-lg { font-size: 11px; }
+      .subp-opp-note { font-size: 11px; }
+      .subp-opp-chip { font-size: 11px; padding: 2px 7px; }
       .subp-none { font-size: 15px; padding: 12px 14px; }
       .subp-team-title { font-size: 15.5px; }
       .subp-team-title .team-mini { font-size: 13px; }
@@ -1337,6 +1402,17 @@
       .gate-note { font-size: 12px; }
       .gate-team-title { font-size: 12px; }
       .gate-name-btn { font-size: 13.5px; padding: 9px 4px; }
+      .gate-ro-body b { font-size: 16px; }
+      .gate-ro-body small { font-size: 12px; }
+      .gate-ro-or { font-size: 12px; }
+      .ro-banner { font-size: 13.5px; }
+      .ro-switch { font-size: 12.5px; }
+      .ro-notice { font-size: 12.5px; }
+      .ro-pick-row label { font-size: 13.5px; }
+      .ro-pick-hint { font-size: 12px; }
+      .ot-over-warn { font-size: 13.5px; }
+      .ot-over-warn b { font-size: 14px; }
+      .ot-over-sub { font-size: 12px; }
       .btn-full { font-size: 16px; }
     }
     /* 1024~1199px: 좁은 2:1 우리팀 달력 칸에 맞춰 칩·근무조 라벨만 완만하게 */
@@ -1381,6 +1457,17 @@
 
       <!-- 2단계: 내 이름 선택 / 직접 입력 -->
       <div id="gateStep2" style="display:none">
+        <div class="gate-ro-wrap">
+          <button type="button" class="gate-ro-btn" data-act="gate-readonly" data-testid="gate-readonly" title="수정·저장 없이 보기만 합니다">
+            <span class="gate-ro-ico" aria-hidden="true">👁</span>
+            <span class="gate-ro-body">
+              <b>읽기 전용으로 들어가기</b>
+              <small>수정·저장 없이 우리팀·전체표·달력을 확인합니다</small>
+            </span>
+            <span class="gate-ro-arrow" aria-hidden="true">›</span>
+          </button>
+          <div class="gate-ro-or"><span>또는 내 이름 선택</span></div>
+        </div>
         <div class="gate-step-label">2단계 · 내 이름 선택</div>
         <div id="gateMemberList" class="gate-name-list"></div>
         <div class="field">
@@ -1587,6 +1674,31 @@
     if (info.quickType === '대근(N)') return 'N';
     return info.letter;
   }
+  /* ===== 반대 근무조(24시간 연속 근무) 판정 =====
+     그 날짜의 실제 사이클 근무(M/N) 기준 — duty 가 M 이면 그날 N 인 조, N 이면 그날 M 인 조가 '반대 조'.
+     조 번호(1↔4 등)를 하드코딩하지 않고 날짜마다 dutyTeamsFor 로 동적으로 판정합니다. */
+  function oppositeTeamFor(duty, dateKey) {
+    const dt = dutyTeamsFor(dateKey);
+    if (duty === 'M') return dt.n || null;
+    if (duty === 'N') return dt.m || null;
+    return null;
+  }
+  function isOppositeDutyTeam(ownerDuty, candidateTeam, dateKey) {
+    const ot = oppositeTeamFor(ownerDuty, dateKey);
+    return !!ot && Number(candidateTeam) === Number(ot);
+  }
+  /* 전일(하루 종일) 휴가·연차 초안인지 — 반차(전반차/후반차 +4h)는 반대 조 예외(24h 차단 미적용) */
+  function isFullDayLeaveDraft(d) {
+    if (!d || !isLeaveDraft(d)) return false;
+    return !(d.quickType === '전반차' || d.quickType === '후반차');
+  }
+  /* 대근자가 반대 근무조라 24시간 연속 근무가 되는지 — 전일 휴가/연차(+12h) 대근자에서만 차단 */
+  function subOppositeBlocked(d, subTeam) {
+    if (!isFullDayLeaveDraft(d)) return false;
+    const owner = memberById(d.memberId);
+    const ownerDuty = owner ? dutyLetterOf(owner, d.dateKey) : '';
+    return isOppositeDutyTeam(ownerDuty, subTeam, d.dateKey);
+  }
   function autoSubTypeFor(member, dateKey) {
     const l = dutyLetterOf(member, dateKey);
     return l === 'M' ? '대근(M)' : l === 'N' ? '대근(N)' : '';
@@ -1598,18 +1710,164 @@
     if (info.kind === '연차') return false;
     return info.letter === 'O' && Number(info.hours) === 0;
   }
-  /* 대근자 후보의 이번 주 합계·예상 합계(대근 시간 반영) 계산 */
+  /* 대근자 후보의 이번 주 합계·예상 합계(대근 시간 반영) 계산 — 달력 월과 무관하게 그 날짜가 속한 주(일~토)로 계산 */
   function subWeekProjection(sub, dateKey, subHours) {
-    const meta = getMonthMeta(state.viewYear, state.viewMonth);
-    const calc = computeMemberMonth(sub, meta, state.overrides);
+    const pj = memberWeekProjection(sub, dateKey, state.overrides, subHours);
+    return { weekTotal: pj.weekTotal, dayHours: pj.dayHours, projected: pj.projected, over64: pj.projected > 64 };
+  }
+  /* 이 사람의 '해당 날짜가 속한 주(일~토 7일)' 주간 합계와, 그 날짜 시간을 바꿨을 때의 예상 합계.
+     달력 편집 시트에서 본인이 직접 대근·전반차 대근·후반차 대근을 넣을 때 64h 초과를 막는 데 씁니다.
+     월 경계 주(예: 12/27~1/2)도 토요일까지 7일을 모두 합산해 회사 주계 기준과 같게 맞춥니다. */
+  function memberWeekProjection(member, dateKey, ovMap, newHours) {
+    if (!member || !dateKey) return { weekTotal: 0, dayHours: 0, projected: 0, over64: false, weekStart: dateKey || '' };
+    ovMap = ovMap || state.overrides;
+    const r1 = v => Math.round(v * 10) / 10;
+    const start = addDaysKey(dateKey, -weekdayOf(dateKey));
     let weekTotal = 0;
-    for (const w of calc.weeks) {
-      if (w.days.includes(dateKey) || w.preDays.includes(dateKey)) { weekTotal = w.total; break; }
+    for (let i = 0; i < 7; i++) {
+      const dk = addDaysKey(start, i);
+      const info = effectiveInfoFor(member.team, dk, member.id, ovMap);
+      weekTotal += Number(info.hours) || 0;
     }
-    const info = calc.dayMap[dateKey];
-    const dayHours = info ? Number(info.hours) || 0 : 0;
-    const projected = Math.round((weekTotal - dayHours + (Number(subHours) || 0)) * 10) / 10;
-    return { weekTotal, dayHours, projected, over64: projected > 64 };
+    weekTotal = r1(weekTotal);
+    const dInfo = effectiveInfoFor(member.team, dateKey, member.id, ovMap);
+    const dayHours = r1(Number(dInfo.hours) || 0);
+    const nh = (newHours === undefined || newHours === null || newHours === '' || !isFinite(Number(newHours))) ? dayHours : clampHours(newHours);
+    const projected = r1(weekTotal - dayHours + nh);
+    return { weekTotal, dayHours, projected, over64: projected > 64, weekStart: start, newHours: nh };
+  }
+  /* 편집 시트에서 지금 입력 중인(또는 인자로 받은) 시간 — 시트가 열려 있으면 입력칸 값을 우선 */
+  function draftSheetHours(d, hoursOverride) {
+    if (hoursOverride !== undefined && hoursOverride !== null) {
+      let h = parseFloat(hoursOverride);
+      if (!isFinite(h)) h = 0;
+      return clampHours(h);
+    }
+    const bd = document.getElementById('sheetBackdrop');
+    const inp = document.getElementById('draftHoursInput');
+    let h;
+    if (inp && bd && bd.classList.contains('open')) h = parseFloat(inp.value);
+    else h = Number(d ? d.hours : 0);
+    if (!isFinite(h)) h = 0;
+    return clampHours(h);
+  }
+  /* 편집 시트 저장 가드 — ① 대근·전반차 대근·후반차 대근 주간 64h 초과 ② 하루 24시간(전일 대근 12+12)
+     ③ 전일 대근 원근무자를 반대 근무조로 연결 ④ 전일 휴가 대근자가 반대 근무조(24시간 연속 근무) */
+  function otDraftGuard(d, hoursOverride) {
+    if (!d) return null;
+    const m = memberById(d.memberId);
+    if (!m) return null;
+    const hours = draftSheetHours(d, hoursOverride);
+    const pj = memberWeekProjection(m, d.dateKey, state.overrides, hours);
+    const isOt = isOvertimeOriginQuick(d.quickType);
+    const over64Blocked = isOt && pj.projected > 64;
+    const block24 = hours >= 24;
+    const shiftLetter = d.quickType === '대근(M)' ? 'M' : d.quickType === '대근(N)' ? 'N' : '';
+    let blockOppOrigin = false, origName = '', origTeam = 0;
+    if (shiftLetter && d.origId) {
+      const orig = memberById(d.origId);
+      if (orig && orig.id !== m.id) {
+        const opp = oppositeTeamFor(shiftLetter, d.dateKey);
+        if (opp && Number(orig.team) === Number(opp)) { blockOppOrigin = true; origName = orig.name; origTeam = orig.team; }
+      }
+    }
+    let blockOppSub = false, subOppName = '';
+    if (isFullDayLeaveDraft(d) && d.subId) {
+      const ssub = memberById(d.subId);
+      if (ssub && subOppositeBlocked(d, ssub.team)) { blockOppSub = true; subOppName = ssub.name; }
+    }
+    const blocked = blockOppOrigin || blockOppSub || block24 || over64Blocked;
+    const reason = blockOppOrigin ? 'opp-origin' : blockOppSub ? 'opp-sub' : block24 ? '24h' : over64Blocked ? 'over64' : '';
+    return { isOt, hours, weekTotal: pj.weekTotal, dayHours: pj.dayHours, projected: pj.projected, over64: pj.projected > 64, over64Blocked, block24, blockOppOrigin, blockOppSub, origName, origTeam, subOppName, blocked, reason };
+  }
+  function otWarnInnerHtml(og) {
+    if (og.reason === 'opp-origin') {
+      return '<b>🚫 원근무자 ' + esc(og.origName) + ' 님은 그날 반대 근무조(' + og.origTeam + '조) — 24시간 연속 근무가 되어 연결할 수 없어요.</b>' +
+        '<span class="ot-over-sub">전일 대근은 같은 근무조·오프 조에서만 원근무자로 연결할 수 있습니다. 다른 원근무자를 고르거나 ‘원근무자 지정 안 함’으로 바꾸면 저장할 수 있습니다.</span>';
+    }
+    if (og.reason === 'opp-sub') {
+      return '<b>🚫 대근자 ' + esc(og.subOppName) + ' 님은 그날 반대 근무조 — 24시간 연속 근무라 저장할 수 없어요.</b>' +
+        '<span class="ot-over-sub">전일 휴가는 반대 근무조를 대근자로 지정할 수 없어요. 대근자 선택을 바꾸거나 ‘대근자 지정 안 함’으로 바꿔 주세요.</span>';
+    }
+    if (og.reason === '24h') {
+      return '<b>🚫 하루 24시간 근무는 설 수 없어요.</b>' +
+        '<span class="ot-over-sub">이미 그날 M/N 근무(12h)가 있는 날에 전일 대근(+12h)을 더하면 12h+12h=24시간이 됩니다. 시간을 줄여(전반차 대근 16h까지) 주세요.</span>';
+    }
+    return '<b>🚫 예상 주계 ' + fmtNum(og.projected) + 'h — 64시간을 초과해 대근을 저장할 수 없어요.</b>' +
+      '<span class="ot-over-sub">이 주 기존 합계 ' + fmtNum(og.weekTotal) + 'h · 이 날 ' + fmtNum(og.dayHours) + 'h → ' + fmtNum(og.hours) + 'h. 시간을 줄이거나(≤ 64h) 다른 유형·‘기본 근무로 되돌리기’로 바꾸면 저장할 수 있습니다.</span>';
+  }
+  /* 시트 안 경고 박스와 저장 버튼을 입력값에 맞춰 실시간 갱신 (포커스 유지를 위해 전체 재렌더 없이) */
+  function updateOtGuard() {
+    const d = state.dayDraft;
+    if (!d) return;
+    const og = otDraftGuard(d);
+    const box = document.getElementById('otOverWarning');
+    if (box) {
+      if (og && og.blocked) {
+        box.style.display = '';
+        box.setAttribute('data-projected', fmtNum(og.projected));
+        box.setAttribute('data-reason', og.reason);
+        box.innerHTML = otWarnInnerHtml(og);
+      } else {
+        box.style.display = 'none';
+        box.removeAttribute('data-projected');
+        box.removeAttribute('data-reason');
+        box.innerHTML = '';
+      }
+    }
+    const saveBtn = document.querySelector('#sheet [data-testid="day-save"]');
+    if (saveBtn) {
+      if (og && og.blocked) {
+        saveBtn.disabled = true;
+        saveBtn.setAttribute('aria-disabled', 'true');
+        saveBtn.title = og.reason === '24h' ? '24시간 근무는 저장할 수 없습니다' : og.reason === 'opp-origin' ? '반대 근무조 원근무자는 연결할 수 없습니다' : og.reason === 'opp-sub' ? '반대 근무조 대근자는 저장할 수 없습니다' : '64시간을 초과해 저장할 수 없습니다';
+      } else {
+        saveBtn.disabled = false;
+        saveBtn.removeAttribute('aria-disabled');
+        saveBtn.removeAttribute('title');
+      }
+    }
+  }
+  /* 대근 시뮬레이션 선택 날짜들을 한꺼번에 반영했을 때 64h를 넘기는 주나 하루 24시간이 되는 날이 있는지 (없으면 null) */
+  function simDatesOver64(member, dates, extra, ovMap) {
+    ovMap = ovMap || state.overrides;
+    const tempOv = Object.assign({}, ovMap);
+    const list = (dates || []).slice().sort();
+    list.forEach(dk => {
+      const info = effectiveInfoFor(member.team, dk, member.id, tempOv);
+      const after = Math.min(24, Math.round((Number(info.hours) + Number(extra)) * 10) / 10);
+      if (after !== info.hours) tempOv[member.id + '|' + dk] = Object.assign({}, tempOv[member.id + '|' + dk] || {}, { hours: after, kind: '대근', memo: info.memo || '' });
+    });
+    let day24 = null, over = null;
+    list.forEach(dk => {
+      const ov = tempOv[member.id + '|' + dk];
+      const info = effectiveInfoFor(member.team, dk, member.id, tempOv);
+      const nh = ov ? Number(ov.hours) : Number(info.hours);
+      if (nh >= 24 && !day24) day24 = { date: dk, hours: nh, projected: nh, weekStart: dk, kind: '24h' };
+      const pj = memberWeekProjection(member, dk, tempOv, nh);
+      if (pj.projected > 64 && (!over || pj.projected > over.projected)) over = { date: dk, projected: pj.projected, weekStart: pj.weekStart, hours: nh, kind: 'over64' };
+    });
+    return day24 || over;
+  }
+  /* 주간 시간 흐름 표기 — '36h → 48h (+12h)' + 상태 꼬리말(주의/초과 불가) */
+  function weekFlowInfo(pj) {
+    const weekTotal = Math.round((Number(pj.weekTotal) || 0) * 10) / 10;
+    const projected = Math.round((Number(pj.projected) || 0) * 10) / 10;
+    const delta = Math.round((projected - weekTotal) * 10) / 10;
+    const deltaStr = (delta >= 0 ? '+' : '') + fmtNum(delta) + 'h';
+    const st = (pj.over64 || projected > 64) ? 'over' : (projected >= 60 ? 'warn' : 'ok');
+    const tail = st === 'over' ? ' · 초과 불가' : st === 'warn' ? ' · 주의' : '';
+    const main = fmtNum(weekTotal) + 'h → ' + fmtNum(projected) + 'h';
+    const deltaPart = '(' + deltaStr + ')';
+    return { st, weekTotal, projected, delta, deltaStr, main, deltaPart, tail, plain: main + ' ' + deltaPart + tail };
+  }
+  function weekFlowBadgeHtml(pj, extraCls) {
+    const f = weekFlowInfo(pj);
+    return '<span class="subp-pj ' + f.st + (extraCls ? ' ' + extraCls : '') + '" data-before="' + fmtNum(f.weekTotal) + '" data-after="' + fmtNum(f.projected) + '" data-delta="' + f.deltaStr + '" data-state="' + f.st + '">' +
+      '<span class="pj-main">' + esc(f.main) + '</span>' +
+      '<span class="pj-delta">' + esc(f.deltaPart) + '</span>' +
+      (f.tail ? '<span class="pj-tail">' + esc(f.tail) + '</span>' : '') +
+      '</span>';
   }
   /* 편집 초안(d)의 대근자 적용 시간 — 시트에서 직접 고친 값(d.subHours)을 우선하고 없으면 유형 기본값 */
   function draftSubHoursValue(d) {
@@ -1626,9 +1884,10 @@
     if (d.kind === '연차') return '연차 +12h';
     return '휴가 +12h';
   }
-  /* 대근자 후보 한 명 평가 — 그날 상태 태그, 예상 주간 합계, 64h 초과 차단 여부.
+  /* 대근자 후보 한 명 평가 — 그날 상태 태그, 예상 주간 합계, 64h 초과 / 반대 근무조(24h) 차단 여부.
      - 휴가·연차: 대근자 적용 시간(+12h 또는 사용자가 고친 값) 기준 / 반차: 그 사람의 그날 근무 + 4h 기준
-     - 이미 이 날짜에 연결된 대근자는 subWeekProjection 이 그날 시간을 빼고 다시 더하므로 중복 가산되지 않음 */
+     - 이미 이 날짜에 연결된 대근자는 subWeekProjection 이 그날 시간을 빼고 다시 더하므로 중복 가산되지 않음
+     - 전일 휴가/연차(+12h)에서 원근무자의 반대 근무조(N↔M)는 24시간 연속 근무라 선택 불가 (반차 +4h는 예외) */
   function evalSubCandidate(d, x) {
     const isHalf = d.quickType === '전반차' || d.quickType === '후반차';
     const info = effectiveInfoFor(x.team, d.dateKey, x.id, state.overrides);
@@ -1647,10 +1906,14 @@
     const curH = draftSubHoursValue(d);
     const candH = (isHalf && !sel) ? defaultSubHoursForSub(d, x, d.dateKey) : curH;
     const pj = subWeekProjection(x, d.dateKey, candH);
-    return { x, off, tag, tagCls, sel, candH, pj, blocked: pj.projected > 64 };
+    const oppositeBlocked = subOppositeBlocked(d, x.team);
+    const over64 = pj.projected > 64;
+    const blockReason = oppositeBlocked ? 'opposite' : over64 ? 'over64' : '';
+    return { x, off, tag, tagCls, sel, candH, pj, oppositeBlocked, over64, blockReason, blocked: oppositeBlocked || over64 };
   }
   /* 자동 연결된 대근자만 안전하게 정리: 대근자 예외 메모에 '<원근무자>근무 대근'(또는 구 '원근무:<이름>')이 있을 때만 기본 근무로 되돌립니다. */
   async function clearAutoSubFor(owner, dateKey, subMember) {
+    if (state.readOnly) return false;
     if (!owner || !subMember) return false;
     const ov = state.overrides[subMember.id + '|' + dateKey];
     if (!ov) return false;
@@ -1671,6 +1934,7 @@
   }
   /* 자동 연동된 원근무자만 안전하게 정리: 원근무자 예외 메모가 '<대근자> | 대근자 ○○○'일 때만 기본 근무로 되돌립니다. */
   async function clearAutoOriginFor(owner, dateKey, origMember) {
+    if (state.readOnly) return false;
     if (!owner || !origMember) return false;
     const ov = state.overrides[origMember.id + '|' + dateKey];
     if (!ov) return false;
@@ -1929,6 +2193,8 @@
     conn: 'checking', connMsg: '', checkedAt: 0, mode: 'local',
     members: [], overrides: {}, config: { share_password_hash: DEFAULT_PW_HASH }, logs: [],
     user: null,
+    readOnly: false,
+    roViewMemberId: null,
     tab: 'home',
     teamDate: todayKey(),
     teamViewYear: nowInit.getFullYear(), teamViewMonth: nowInit.getMonth() + 1,
@@ -1958,10 +2224,29 @@
   function memberById(id) { return state.members.find(m => m.id === id) || null; }
   function myMember() {
     if (!state.user) return null;
+    if (state.readOnly) return null;
     if (state.user.memberId) { const m = memberById(state.user.memberId); if (m) return m; }
     const byName = state.members.find(m => m.name === state.user.name);
     if (byName) { state.user.memberId = byName.id; saveSession(); return byName; }
     return null;
+  }
+  /* 읽기 전용 모드에서 '내 현황'에 보여 줄 팀원 (직접 고른 팀원 → 없으면 첫 번째 팀원) */
+  function roViewMember() {
+    if (!state.readOnly) return myMember();
+    let m = state.roViewMemberId ? memberById(state.roViewMemberId) : null;
+    if (!m) {
+      const sorted = state.members.slice().sort(teamMemberSort);
+      m = sorted[0] || null;
+      state.roViewMemberId = m ? m.id : null;
+    }
+    return m;
+  }
+  const RO_TOAST_MSG = '읽기 전용 모드에서는 수정할 수 없습니다.';
+  /* 쓰기 차단 공통 가드 — 읽기 전용이면 안내 토스트를 띄우고 true를 돌려줍니다. */
+  function writeBlocked() {
+    if (!state.readOnly) return false;
+    toast(RO_TOAST_MSG, 'info');
+    return true;
   }
   function isDesktop() { return window.matchMedia('(min-width: 1024px)').matches; }
   function effectiveTeamFilter() {
@@ -2021,6 +2306,8 @@
      3. Supabase REST 연결 · 라이브 동기화
      ============================================================ */
   async function sbReq(path, opts, timeoutMs) {
+    const method = String((opts && opts.method) || 'GET').toUpperCase();
+    if (state.readOnly && method !== 'GET') throw new Error('읽기 전용 모드에서는 수정할 수 없습니다.');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs || 6000);
     try {
@@ -2121,6 +2408,7 @@
 
   async function seedLiveMembers() {
     const body = SEED_MEMBERS.map(m => ({ id: m.id, name: m.name, team: m.team, sort_order: m.sortOrder }));
+    if (state.readOnly) return SEED_MEMBERS.map(m => Object.assign({}, m));
     try {
       const res = await sbInsert('/rest/v1/shift_members', body);
       if (Array.isArray(res) && res.length) return res.map(normMemberRow);
@@ -2211,6 +2499,7 @@
   function localTempId() { return 't' + Date.now() + Math.floor(Math.random() * 1000); }
 
   async function addLog(entry) {
+    if (state.readOnly) return;
     const row = {
       id: localTempId(), createdAt: new Date().toISOString(),
       actor: (state.user && state.user.name) || '현장',
@@ -2235,6 +2524,7 @@
 
   async function saveOverride(memberId, dateKey, next, opts) {
     opts = opts || {};
+    if (writeBlocked()) return false;
     if (busy) return false;
     const member = memberById(memberId);
     if (!member) { toast('명단에서 찾을 수 없는 이름입니다.', 'error'); return false; }
@@ -2293,6 +2583,7 @@
 
   async function addMember(name, team, opts) {
     opts = opts || {};
+    if (writeBlocked()) return null;
     if (busy) return null;
     name = String(name || '').trim();
     if (!name) { toast('이름을 입력해 주세요.', 'error'); return null; }
@@ -2325,6 +2616,7 @@
   function newOrderValue(v) { return v; }
 
   async function moveMember(memberId, team) {
+    if (writeBlocked()) return;
     if (busy) return;
     team = Number(team); if (!(team >= 1 && team <= 4)) return;
     const m = memberById(memberId);
@@ -2350,6 +2642,7 @@
   }
 
   async function renameMember(memberId, newName) {
+    if (writeBlocked()) return false;
     if (busy) return false;
     newName = String(newName || '').trim();
     const m = memberById(memberId);
@@ -2380,6 +2673,7 @@
   }
 
   async function deleteMember(memberId) {
+    if (writeBlocked()) return false;
     if (busy) return false;
     const m = memberById(memberId);
     if (!m) return false;
@@ -2420,6 +2714,7 @@
     return false;
   }
   async function storePasswordHash(hash) {
+    if (writeBlocked()) return;
     if (state.mode === 'live') {
       await sbUpsert('/rest/v1/app_config', 'key', {
         key: 'share_password_hash', value: hash,
@@ -2434,6 +2729,7 @@
     if (state.mode === 'local') persistLocal();
   }
   async function changePassword(newPass) {
+    if (writeBlocked()) return false;
     if (busy) return false;
     newPass = String(newPass || '').trim();
     if (!/^\d{4}$/.test(newPass)) { toast('4자리 숫자를 입력해 주세요.', 'error'); return false; }
@@ -2641,13 +2937,16 @@
     const cls = conn === 'live' ? 'live' : conn === 'checking' ? 'checking' : 'local';
     const label = conn === 'live' ? '실시간 DB' : conn === 'checking' ? '연결 확인 중' : '로컬 데모';
     const title = conn === 'live' ? 'Supabase 실시간 DB 연결됨' : conn === 'schema_missing' ? '로컬 데모 · Supabase 테이블 없음' : conn === 'offline' ? '로컬 데모 · 서버 연결 불가' : '연결 확인 중';
-    const me = state.user ? myMember() : null;
-    const userTxt = state.user ? (esc(state.user.name) + (me ? ' · ' + me.team + '조' : '')) : '';
+    const ro = !!state.readOnly;
+    const me = (state.user && !ro) ? myMember() : null;
+    const userTxt = ro ? '👁 읽기 전용' : (state.user ? (esc(state.user.name) + (me ? ' · ' + me.team + '조' : '')) : '');
     const activeMain = state.tab === 'sim' ? 'home' : state.tab;
     document.getElementById('headRight').innerHTML =
       '<span class="mode-badge ' + cls + '" data-testid="mode-badge" title="' + esc(title) + '">' + label + '</span>' +
-      (state.user ? '<button class="user-chip" data-act="relock" data-testid="user-chip" title="이름 전환 · 다른 사람으로 변경">' + userTxt + '</button>' : '') +
+      (state.user ? '<button class="user-chip' + (ro ? ' readonly' : '') + '" data-act="relock" data-testid="user-chip" data-readonly="' + (ro ? '1' : '0') + '" title="' + (ro ? '읽기 전용 · 눌러서 이름 선택 화면으로' : '이름 전환 · 다른 사람으로 변경') + '">' + userTxt + '</button>' : '') +
       (state.user ? '<button class="head-gear' + (state.tab === 'settings' ? ' on' : '') + '" data-act="go-settings" data-testid="settings-btn" title="설정" aria-label="설정">⚙️<span class="gear-label"> 설정</span></button>' : '');
+    const subEl = document.querySelector('header.app-head .head-sub');
+    if (subEl) subEl.textContent = ro ? '👁 읽기 전용 모드 · 수정·저장 없이 조회만' : '8일 사이클 · 대근 · 64시간 한도';
     document.getElementById('headTabs').innerHTML = visibleTabs().map(t =>
       '<button class="htab' + (activeMain === t.id ? ' on' : '') + '" data-act="tab" data-tab="' + t.id + '" data-testid="htab-' + t.id + '">' + t.ico + ' ' + t.label + '</button>'
     ).join('');
@@ -2668,14 +2967,34 @@
       '</div></div>';
   }
 
+  /* 읽기 전용 '내 현황' 상단 · 조회할 팀원 선택 */
+  function roMemberSelectHtml(selectedId) {
+    let html = '<select id="roMemberSelect" class="member-select" data-change="ro-member" data-testid="ro-member-select" aria-label="조회할 팀원 선택">';
+    [1, 2, 3, 4].forEach(t => {
+      const ms = state.members.filter(m => Number(m.team) === t).sort(teamMemberSort);
+      if (!ms.length) return;
+      html += '<optgroup label="' + t + '조">' + ms.map(m => '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? ' selected' : '') + '>' + esc(m.name) + ' (' + t + '조)</option>').join('') + '</optgroup>';
+    });
+    html += '</select>';
+    return html;
+  }
+
   function renderHome() {
     const meta = getMonthMeta(state.viewYear, state.viewMonth);
-    const me = myMember();
+    const me = state.readOnly ? roViewMember() : myMember();
     let html = '';
     if (state.conn === 'schema_missing' || state.conn === 'offline') {
       html += '<div class="demo-banner" data-testid="demo-banner">🟡 <b>로컬 데모 모드</b> — 이 기기의 저장공간에만 기록됩니다.</div>';
     }
-    if (!me) return html + monthNavHtml() + noMemberCardHtml();
+    if (state.readOnly) {
+      html += state.members.length
+        ? '<div class="card ro-pick-card" data-testid="ro-member-card">' +
+            '<div class="ro-pick-row"><label for="roMemberSelect">👁 조회할 팀원</label>' + roMemberSelectHtml(me ? me.id : '') + '</div>' +
+            '<div class="ro-pick-hint">읽기 전용 모드 — 팀원을 골라 달력·주계·대근 시뮬레이션(미리보기)을 볼 수 있습니다. 날짜를 누르면 수정할 수 없다는 안내가 나옵니다.</div>' +
+          '</div>'
+        : '';
+    }
+    if (!me) return html + monthNavHtml() + (state.readOnly ? '<div class="card"><div class="empty-state">조회할 인원이 없습니다.</div></div>' : noMemberCardHtml());
 
     const calc = computeMemberMonth(me, meta);
     const today = todayKey();
@@ -2726,7 +3045,9 @@
       '</div>';
 
     const calCard = '<div class="card cal-card" data-testid="home-calendar">' +
-      '<div class="card-title cal-title"><span class="ct-main">내 근무 달력</span><span class="ct-sub">날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)</span></div>' +
+      '<div class="card-title cal-title"><span class="ct-main">내 근무 달력</span><span class="ct-sub">' + (state.readOnly
+        ? '읽기 전용 · 조회만 가능 · 날짜를 누르면 수정할 수 없다는 안내가 나옵니다 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)'
+        : '날짜를 누르면 시간 수정 · M 모닝 / N 야간 / O 오프 · 오른쪽 주계 열은 주간 합계(1주계는 전월 이월 포함)') + '</span></div>' +
       '<div class="cal-legend">' +
         '<span class="lg-chip p-M">M 모닝 · 주간 12h</span>' +
         '<span class="lg-chip p-N">N 야간 · 12h</span>' +
@@ -3055,6 +3376,7 @@
     }).join(', ');
   }
   function teamEditBtnHtml(r, testid) {
+    if (state.readOnly) return '';
     return '<button class="tm-edit" data-act="day-open" data-member="' + esc(r.member.id) + '" data-date="' + esc(r.dateKey) + '" data-testid="' + testid + '" aria-label="' + esc(r.member.name) + ' 편집">✏️</button>';
   }
   function teamLeaveRowHtml(r) {
@@ -3240,7 +3562,7 @@
       '<button class="tnav-btn" data-act="team-next" data-testid="team-next" aria-label="다음 날짜">다음날 ›</button>' +
       '<button class="tnav-today" data-act="team-today" data-testid="team-today">오늘</button>' +
       '</div>';
-    const addBtn = '<button type="button" class="team-quick-add in-hero" data-act="team-quick-add" data-testid="team-quick-add" title="다른 사람의 휴가·대근도 바로 입력">＋ 휴가·대근 입력</button>';
+    const addBtn = state.readOnly ? '' : '<button type="button" class="team-quick-add in-hero" data-act="team-quick-add" data-testid="team-quick-add" title="다른 사람의 휴가·대근도 바로 입력">＋ 휴가·대근 입력</button>';
 
     const mTeam = duty.m, nTeam = duty.n;
     const offNames = offTeams.map(t => t + '조').join('·');
@@ -3321,6 +3643,7 @@
     const extraIsInt = Math.abs(extra - Math.round(extra)) < 1e-9;
     const extraTxt = fmtNum(extra);
     const sim = state.simDates.length ? computeSimulation(member, meta, state.simDates, state.overrides, extra) : null;
+    const simOver64 = sim ? simDatesOver64(member, state.simDates, extra) : null;
 
     let html = simBack + monthNavHtml();
     html += '<div class="sim-grid">';
@@ -3346,7 +3669,8 @@
     html += '<div class="sim-preview-head"><b>미리보기</b><span>' + esc(member.name) + ' (' + member.team + '조)</span></div>';
     if (!sim) {
       html += '<div class="sim-empty" data-testid="sim-empty">날짜를 선택하면 여기에 <b>주계 · 최대주간 변화</b>가 실시간으로 표시됩니다.<br/>현재 최대주간은 <b>' + fmtNum(baseCalc.maxWeek) + 'h (' + baseCalc.maxWeekIndex + '주계)</b> · ' + statusLabel(baseCalc.status) + '입니다.</div>';
-      html += '<div class="sim-actions"><button class="btn-primary" data-act="sim-apply" data-testid="sim-apply" disabled>실제 반영</button><button class="btn-ghost" data-act="sim-clear" data-testid="sim-clear" disabled>선택 해제</button></div>';
+      html += '<div class="sim-actions"><button class="btn-primary" data-act="sim-apply" data-testid="sim-apply" disabled' + (state.readOnly ? ' aria-disabled="true" title="읽기 전용 모드에서는 실제 반영할 수 없습니다"' : '') + '>' + (state.readOnly ? '실제 반영 (읽기 전용 불가)' : '실제 반영') + '</button><button class="btn-ghost" data-act="sim-clear" data-testid="sim-clear" disabled>선택 해제</button></div>';
+      if (state.readOnly) html += '<div class="sheet-note ro-sim-note" data-testid="sim-ro-note">👁 읽기 전용 모드 — 미리보기만 가능하며 실제 반영은 되지 않습니다.</div>';
     } else {
       sim.weekDiffs.forEach(w => {
         const stCls = w.statusAfter === 'over' ? ' over' : w.statusAfter === 'warn' ? ' warn' : '';
@@ -3363,7 +3687,13 @@
         '<span class="sw-after st-text-' + sim.statusAfter + '">' + fmtNum(sim.maxAfter) + 'h</span>' +
         '<span class="badge st-' + sim.statusAfter + '">' + statusLong(sim.statusAfter) + '</span>' +
         '</div>';
-      if (sim.overflow) {
+      if (simOver64) {
+        html += '<div class="sim-warning" data-testid="sim-warning" data-projected="' + fmtNum(simOver64.projected) + '" data-reason="' + simOver64.kind + '">' +
+          (simOver64.kind === '24h'
+            ? '⚠️ <b>24시간 근무 불가!</b> ' + shortMD(simOver64.date) + '은 이미 근무(12h)가 있는 날이라 +' + extraTxt + 'h를 더하면 24시간이 됩니다. 실제 반영할 수 없습니다.'
+            : '⚠️ <b>64시간 초과!</b> 반영하면 ' + shortMD(simOver64.date) + '이 속한 주가 ' + fmtNum(simOver64.projected) + 'h가 되어 주간 한도(64h)를 넘습니다. 실제 반영할 수 없습니다.') +
+          '</div>';
+      } else if (sim.overflow) {
         html += '<div class="sim-warning" data-testid="sim-warning">⚠️ <b>65시간 초과!</b> 반영하면 ' + sim.afterCalc.maxWeekIndex + '주계가 ' + fmtNum(sim.maxAfter) + 'h가 되어 주간 한도(64h)를 넘습니다.</div>';
       } else if (sim.warn) {
         html += '<div class="sim-note-warn" data-testid="sim-warn-limit">⚠️ 64h 한도에 닿습니다 (' + fmtNum(sim.maxAfter) + 'h · 주의). 65h가 되면 초과입니다.</div>';
@@ -3371,10 +3701,14 @@
         html += '<div class="sim-note-good" data-testid="sim-ok">✅ 64h 한도 이내입니다 (최대 ' + fmtNum(sim.maxAfter) + 'h · ' + statusLabel(sim.statusAfter) + ').</div>';
       }
       html += '<div class="sim-actions">' +
-        '<button class="btn-primary" data-act="sim-apply" data-testid="sim-apply">실제 반영 (' + state.simDates.length + '일)</button>' +
+        (state.readOnly
+          ? '<button class="btn-primary" data-act="sim-apply" data-testid="sim-apply" disabled aria-disabled="true" title="읽기 전용 모드에서는 실제 반영할 수 없습니다">실제 반영 (읽기 전용 불가)</button>'
+          : '<button class="btn-primary" data-act="sim-apply" data-testid="sim-apply"' + (simOver64 ? ' disabled aria-disabled="true" title="' + (simOver64.kind === '24h' ? '24시간 근무는 실제 반영할 수 없습니다' : '64시간을 초과해 실제 반영할 수 없습니다') + '"' : '') + '>' + (simOver64 ? (simOver64.kind === '24h' ? '실제 반영 불가 (24시간)' : '실제 반영 불가 (64h 초과)') : '실제 반영 (' + state.simDates.length + '일)') + '</button>') +
         '<button class="btn-ghost" data-act="sim-clear" data-testid="sim-clear">선택 해제</button>' +
         '</div>';
-      html += '<div class="sheet-note">반영하면 선택한 날짜에 기존 시간 + ' + extraTxt + 'h(최대 24h)가 저장되고 구분이 “대근”으로 바뀝니다.</div>';
+      html += state.readOnly
+        ? '<div class="sheet-note ro-sim-note" data-testid="sim-ro-note">👁 읽기 전용 모드 — 미리보기만 가능하며 실제 반영은 되지 않습니다.</div>'
+        : '<div class="sheet-note">반영하면 선택한 날짜에 기존 시간 + ' + extraTxt + 'h(최대 24h)가 저장되고 구분이 “대근”으로 바뀝니다.</div>';
     }
     html += '</div></div></div>';
     return html;
@@ -3403,7 +3737,9 @@
           '<button class="btn-outline" data-act="csv-download" data-testid="csv-btn">⬇ CSV 내려받기</button>' +
         '</div>' +
       '</div>' +
-      '<div class="table-hint">셀을 누르면 그 날 시간을 바로 수정 · <span class="pre-tag">전월</span> 칸을 누르면 전월 이월 보정 · PC(1024px 이상)에서는 엑셀과 같은 <b>4조 전체 월간표</b>로 보입니다.</div>' +
+      '<div class="table-hint">' + (state.readOnly
+        ? '읽기 전용 모드 — 셀을 누르면 수정할 수 없다는 안내가 나옵니다 · PC(1024px 이상)에서는 엑셀과 같은 <b>4조 전체 월간표</b>로 보입니다.'
+        : '셀을 누르면 그 날 시간을 바로 수정 · <span class="pre-tag">전월</span> 칸을 누르면 전월 이월 보정 · PC(1024px 이상)에서는 엑셀과 같은 <b>4조 전체 월간표</b>로 보입니다.') + '</div>' +
       '</div>';
 
     if (!members.length) {
@@ -3669,12 +4005,20 @@
   }
 
   function renderSettings() {
+    const ro = !!state.readOnly;
     let memberRows = '';
     [1, 2, 3, 4].forEach(t => {
       const ms = state.members.filter(m => m.team === t);
       memberRows += '<div class="set-team"><div class="set-team-head">' + t + '조 <small>' + ms.length + '명</small></div>';
       if (!ms.length) memberRows += '<div class="table-hint" style="margin:0 0 6px 2px">아직 인원이 없습니다.</div>';
       ms.forEach(m => {
+        if (ro) {
+          memberRows += '<div class="set-mrow ro" data-testid="settings-row-' + esc(m.name) + '">' +
+            '<span class="set-mname">' + esc(m.name) + '</span>' +
+            '<span class="team-mini t' + m.team + '">' + m.team + '조</span>' +
+            '</div>';
+          return;
+        }
         const editing = state.editingMemberId === m.id;
         memberRows += '<div class="set-mrow" data-testid="settings-row-' + esc(m.name) + '">' +
           (editing
@@ -3691,16 +4035,18 @@
       });
       memberRows += '</div>';
     });
-    const addForm = '<div class="add-form">' +
-      '<input id="addMemberName" type="text" maxlength="30" placeholder="새 이름" data-testid="add-member-name" autocomplete="off" />' +
-      '<select id="addMemberTeam" data-testid="add-member-team" aria-label="추가할 조">' +
-        [1, 2, 3, 4].map(t => '<option value="' + t + '">' + t + '조</option>').join('') +
-      '</select>' +
-      '<button class="btn-primary" style="padding:8px 12px" data-act="member-add" data-testid="member-add-btn">추가</button>' +
-      '</div>';
+    const addForm = ro
+      ? '<div class="ro-notice" data-testid="settings-ro-notice">👁 읽기 전용 모드 — 인원 추가·조 이동·이름 수정·삭제는 할 수 없습니다. 명단만 확인할 수 있습니다.</div>'
+      : '<div class="add-form">' +
+        '<input id="addMemberName" type="text" maxlength="30" placeholder="새 이름" data-testid="add-member-name" autocomplete="off" />' +
+        '<select id="addMemberTeam" data-testid="add-member-team" aria-label="추가할 조">' +
+          [1, 2, 3, 4].map(t => '<option value="' + t + '">' + t + '조</option>').join('') +
+        '</select>' +
+        '<button class="btn-primary" style="padding:8px 12px" data-act="member-add" data-testid="member-add-btn">추가</button>' +
+        '</div>';
 
     const membersCard = '<div class="card" data-testid="settings-members">' +
-      '<div class="card-title">인원 관리 <span class="ct-sub">추가 · 조 이동 · 이름 수정 · 삭제</span></div>' +
+      '<div class="card-title">인원 관리 <span class="ct-sub">' + (ro ? '읽기 전용 · 명단 조회만' : '추가 · 조 이동 · 이름 수정 · 삭제') + '</span></div>' +
       memberRows + addForm +
       '</div>';
 
@@ -3738,6 +4084,12 @@
     else if (state.tab === 'table') body = renderTable();
     else if (state.tab === 'history') body = renderHistory();
     else body = renderSettings();
+    if (state.readOnly) {
+      body = '<div class="ro-banner" data-testid="ro-banner" role="status">' +
+        '<span class="ro-b-txt">👁 <b>읽기 전용 모드</b> · 수정·저장 없이 조회만 합니다</span>' +
+        '<button type="button" class="ro-switch" data-act="relock" data-testid="ro-switch">이름 전환</button>' +
+        '</div>' + body;
+    }
     app.innerHTML = body;
     app.querySelectorAll('[data-history-search]').forEach(inp => inp.addEventListener('input', () => {
       state.historyQuery = inp.value;
@@ -3769,7 +4121,7 @@
     const step = state.gate.step;
     document.getElementById('gateStep1').style.display = step === 1 ? '' : 'none';
     document.getElementById('gateStep2').style.display = step === 2 ? '' : 'none';
-    document.getElementById('gateSub').textContent = step === 1 ? '접속 비밀번호를 입력하세요' : '내 이름을 선택하거나 직접 입력하세요';
+    document.getElementById('gateSub').textContent = step === 1 ? '접속 비밀번호를 입력하세요' : '읽기 전용으로 입장하거나 내 이름을 선택하세요';
     gateErr('gateErr', ''); gateErr('gateErr2', '');
     if (step === 2) {
       let html = '';
@@ -3822,11 +4174,30 @@
     if (row) row.style.display = (name && !found) ? '' : 'none';
   }
   function enterAs(name, memberId) {
-    state.user = { name, memberId };
+    state.readOnly = false;
+    state.roViewMemberId = null;
+    state.user = { name, memberId, readOnly: false };
     saveSession();
     closeGate();
     render();
     toast(name + ' 님, 반갑습니다!');
+  }
+  /* 게이트 2단계 맨 위 `읽기 전용으로 들어가기` — 수정·저장 불가, 조회 전용 모드 */
+  function enterReadOnly() {
+    state.readOnly = true;
+    state.roViewMemberId = null;
+    state.simMemberId = null;
+    state.simDates = [];
+    state.expandedMemberId = null;
+    state.editingMemberId = null;
+    state.user = { name: '읽기 전용', memberId: null, readOnly: true };
+    saveSession();
+    state.tab = 'team';
+    state.returnTab = 'team';
+    closeSheet();
+    closeGate();
+    render();
+    toast('읽기 전용 모드로 입장했습니다. 조회만 가능합니다.', 'info', 2400);
   }
   async function submitGateName() {
     const inp = document.getElementById('gateName');
@@ -3839,6 +4210,9 @@
     if (m) enterAs(m.name, m.id);
   }
   function lockApp() {
+    state.readOnly = false;
+    state.roViewMemberId = null;
+    state.simMemberId = null;
     state.user = null; state.simDates = []; state.expandedMemberId = null; state.editingMemberId = null;
     state.tab = 'home'; state.returnTab = 'home'; state.historyQuery = ''; state.historyType = 'all';
     state.teamDate = todayKey(); teamSyncViewToDate(state.teamDate);
@@ -3856,7 +4230,7 @@
   }
   function bindSheetInputs() {
     const inp = document.getElementById('draftHoursInput');
-    if (inp) inp.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.hours = inp.value; syncDraftChips(); } });
+    if (inp) inp.addEventListener('input', () => { if (state.dayDraft) { state.dayDraft.hours = inp.value; syncDraftChips(); updateOtGuard(); } });
     const memoInp = document.getElementById('draftMemoInput');
     if (memoInp) memoInp.addEventListener('input', () => { if (state.dayDraft) state.dayDraft.memo = memoInp.value; });
     const subH = document.getElementById('draftSubHoursInput');
@@ -3890,6 +4264,7 @@
     document.getElementById('sheet').innerHTML = daySheetHtml();
     bindSheetInputs();
     syncDraftChips();
+    updateOtGuard();
     if (sh) sh.scrollTop = st;
   }
   /* 대근자 선택을 바꾸지 않고 시간·유형만 고칠 때 미리보기와 주간 예상 합계를 바로 갱신 */
@@ -3909,12 +4284,19 @@
     const pt = document.getElementById('subPreviewText');
     if (pt) pt.innerHTML = '<b>' + esc(eff) + ' ' + fmtNum(sh) + 'h</b>';
     const wt = document.getElementById('subWeekText');
-    if (wt) wt.innerHTML = esc(sub.name) + ' 이번 주 합계 ' + fmtNum(pj.weekTotal) + 'h → 예상 ' + fmtNum(pj.projected) + 'h' + (pj.over64 ? ' <b class="sub-warn over">⚠ 64h 초과 · 저장 불가</b>' : '');
+    if (wt) {
+      wt.setAttribute('data-before', fmtNum(pj.weekTotal));
+      wt.setAttribute('data-after', fmtNum(pj.projected));
+      wt.innerHTML = esc(sub.name) + ' 이번 주 ' + esc(weekFlowInfo(pj).plain) + (pj.over64 ? ' <b class="sub-warn over">⚠ 64h 초과 · 저장 불가</b>' : '');
+    }
+    const trigBadge = document.querySelector('#sheet [data-testid="sub-picker-trigger"] .subp-pj');
+    if (trigBadge) trigBadge.outerHTML = weekFlowBadgeHtml(pj);
     const ht = document.getElementById('subHintText');
     if (ht) ht.textContent = '저장하면 ' + sub.name + ' 님은 ' + shortMD(d.dateKey) + ' ' + eff + ' ' + fmtNum(sh) + 'h로 자동 등록됩니다.';
   }
 
   function openDaySheet(memberId, dateKey) {
+    if (writeBlocked()) return;
     const m = memberById(memberId);
     if (!m) return;
     const info = effectiveInfoFor(m.team, dateKey, m.id, state.overrides);
@@ -3954,36 +4336,57 @@
     state.dayDraft = draft;
     openSheet(daySheetHtml());
   }
-  /* 대근자 후보 카드 한 장 — 이름·그날 상태 태그·예상 주간 시간(정상/주의/초과 불가) */
+  /* 대근자 후보 카드 한 장 — 이름·그날 상태 태그·주간 시간 흐름(현재 → 대근 후 +증가분, 정상/주의/초과 불가)
+     반대 근무조(24시간 연속 근무) 불가는 '반대 조 · 24h 불가' 배지를 우선 표시하고 주간 흐름을 함께 보여줍니다. */
   function subCardHtml(c, testId) {
-    const st = c.blocked ? 'over' : (c.pj.projected >= 60 ? 'warn' : 'ok');
-    const pjTxt = c.blocked ? ('예상 ' + fmtNum(c.pj.projected) + 'h · 초과 불가') : ('예상 ' + fmtNum(c.pj.projected) + 'h' + (st === 'warn' ? ' · 주의' : ''));
+    const f = weekFlowInfo(c.pj);
+    const st = c.oppositeBlocked ? 'opp' : f.st;
+    const badgeHtml = c.oppositeBlocked
+      ? '<span class="subp-pj opp" data-before="' + fmtNum(c.pj.weekTotal) + '" data-after="' + fmtNum(c.pj.projected) + '" data-delta="' + f.deltaStr + '" data-state="opp">반대 조 · 24h 불가' + (c.over64 ? ' · 64h 초과' : '') + '</span>' +
+        '<span class="subp-opp-note">주간 ' + esc(f.plain) + '</span>'
+      : weekFlowBadgeHtml(c.pj);
+    const pjTxt = c.oppositeBlocked ? ('반대 조 · 24h 불가' + (c.over64 ? ' · 64h 초과' : '') + ' · 주간 ' + f.plain) : f.plain;
     return '<button type="button" class="subp-card' + (c.sel ? ' on' : '') + (c.blocked ? ' blocked' : '') + '"' +
       ' data-act="subp-pick" data-sub="' + esc(c.x.id) + '" data-team="' + c.x.team + '" data-projected="' + fmtNum(c.pj.projected) + '"' +
+      ' data-before="' + fmtNum(c.pj.weekTotal) + '" data-after="' + fmtNum(c.pj.projected) + '" data-delta="' + f.deltaStr + '"' +
+      ' data-block-reason="' + c.blockReason + '"' +
       ' data-testid="' + esc(testId) + '"' +
       (c.blocked ? ' disabled aria-disabled="true"' : '') +
       ' aria-pressed="' + (c.sel ? 'true' : 'false') + '"' +
-      ' aria-label="' + esc(c.x.name + ' · ' + c.tag + ' · 예상 ' + fmtNum(c.pj.projected) + 'h' + (c.blocked ? ' · 64시간 초과 선택 불가' : '')) + '">' +
+      ' aria-label="' + esc(c.x.name + ' · ' + c.tag + ' · ' + (c.oppositeBlocked ? '반대 근무조(24시간 연속 근무) 선택 불가 · ' : '') + '주간 ' + pjTxt + (c.blocked ? ' · 선택 불가' : '')) + '">' +
       '<span class="subp-card-top"><b class="subp-name">' + esc(c.x.name) + '</b>' + (c.sel ? '<span class="subp-check" aria-hidden="true">✓</span>' : '') + '</span>' +
       '<span class="subp-tags"><span class="subp-tag ' + c.tagCls + '">' + esc(c.tag) + '</span></span>' +
-      '<span class="subp-pj ' + st + '">' + esc(pjTxt) + '</span>' +
+      badgeHtml +
       '</button>';
   }
   /* 조별 섹션 그룹핑 — 같은 조원 제외, 반차는 근무 중인 사람 먼저 / 휴가는 오프인 사람 먼저 */
   function subCandidatesHtml(d, m) {
     const isHalf = d.quickType === '전반차' || d.quickType === '후반차';
+    const ownerDuty = dutyLetterOf(m, d.dateKey);
+    const oppTeam = oppositeTeamFor(ownerDuty, d.dateKey);
     const teams = {};
     state.members.forEach(x => {
       if (!x || x.id === m.id || x.team === m.team) return;
       (teams[x.team] = teams[x.team] || []).push(evalSubCandidate(d, x));
     });
+    const allTeams = Object.keys(teams).map(Number);
+    const otherTeams = allTeams.filter(t => t !== oppTeam).sort((a, b) => a - b);
+    // 반차(+4h): 반대 근무조를 맨 위(우선) → 오프조들 / 전일 휴가(+12h): 오프조들 먼저 → 반대 근무조 맨 아래(전원 24h 불가)
+    let teamOrder;
+    if (!oppTeam) teamOrder = allTeams.sort((a, b) => a - b);
+    else if (isHalf) teamOrder = [oppTeam].concat(otherTeams);
+    else teamOrder = otherTeams.concat([oppTeam]);
     let html = '';
-    Object.keys(teams).map(Number).sort((a, b) => a - b).forEach(t => {
-      const list = teams[t];
+    teamOrder.forEach(t => {
+      const list = teams[t] || [];
       const offList = list.filter(c => c.off), busyList = list.filter(c => !c.off);
       const ordered = isHalf ? busyList.concat(offList) : offList.concat(busyList);
-      html += '<section class="subp-team" data-testid="subp-team-' + t + '" data-team-name="' + t + '조">' +
-        '<div class="subp-team-head"><span class="subp-team-title"><span class="team-mini t' + t + '">' + t + '조</span></span>' +
+      const isOppSec = !!oppTeam && Number(t) === Number(oppTeam);
+      const chip = isOppSec
+        ? '<span class="subp-opp-chip ' + (isHalf ? 'priority' : 'blocked') + '" data-testid="subp-opp-chip-' + t + '">' + (isHalf ? '반대 근무조 · 우선' : '반대 근무조 · 24h 불가') + '</span>'
+        : '';
+      html += '<section class="subp-team' + (isOppSec ? ' opposite' : '') + '" data-testid="subp-team-' + t + '" data-team-name="' + t + '조"' + (isOppSec ? ' data-opposite="1"' : '') + '>' +
+        '<div class="subp-team-head"><span class="subp-team-title"><span class="team-mini t' + t + '">' + t + '조</span>' + chip + '</span>' +
         '<span class="subp-team-meta">오프 ' + offList.length + '명 · 다른 근무 ' + busyList.length + '명</span></div>' +
         '<div class="subp-grid">' + ordered.map(c => subCardHtml(c, 'subp-cand-' + c.x.name)).join('') + '</div>' +
         '</section>';
@@ -4003,19 +4406,23 @@
     const m = memberById(d.memberId); if (!m) return '';
     const wd = WEEKDAYS[weekdayOf(d.dateKey)];
     const dateLabel = Number(d.dateKey.slice(5, 7)) + '월 ' + Number(d.dateKey.slice(8, 10)) + '일 (' + wd + ')';
+    const isHalf = d.quickType === '전반차' || d.quickType === '후반차';
+    const isFullDay = isFullDayLeaveDraft(d);
     return '<div class="subp-head-wrap">' +
       '<div class="subp-handle"></div>' +
       '<div class="subp-head"><div>' +
         '<div class="subp-title" id="subPickerTitle">대근자 선택</div>' +
         '<div class="subp-sub" data-testid="subp-sub">' + esc(dateLabel) + ' · <b>' + esc(leaveNeedLabel(d)) + '</b> · 같은 조원 제외</div>' +
       '</div><button type="button" class="subp-x" id="subPickerClose" data-act="subp-close" data-testid="subp-close" aria-label="닫기">✕</button></div>' +
-      '<div class="subp-legend"><span class="subp-lg ok">~59h 정상</span><span class="subp-lg warn">60~64h 주의</span><span class="subp-lg over">64h 초과 · 선택 불가</span></div>' +
+      '<div class="subp-legend"><span class="subp-lg ok">~59h 정상</span><span class="subp-lg warn">60~64h 주의</span><span class="subp-lg over">64h 초과 · 선택 불가</span>' + (isFullDay ? '<span class="subp-lg opp">반대 조 · 24h 불가</span>' : '') + '</div>' +
       '</div>' +
       '<div class="subp-body">' +
       '<button type="button" class="subp-none' + (!d.subId ? ' on' : '') + '" data-act="subp-pick" data-sub="" data-testid="subp-none" aria-pressed="' + (!d.subId ? 'true' : 'false') + '">' +
         '<span class="subp-none-check" aria-hidden="true">✓</span> 대근자 지정 안 함</button>' +
       subCandidatesHtml(d, m) +
-      '<div class="subp-note">예상 주간 시간은 이 대근을 넣었을 때 그 사람의 이번 주(일~토) 합계예요. 64시간을 넘는 사람은 선택할 수 없습니다.</div>' +
+      '<div class="subp-note">배지의 주간 시간은 그 사람의 이번 주(일~토) 합계가 ‘현재 → 대근 후 (+증가분)’로 바뀌는 값이에요. 60h부터 주의, 64시간을 넘는 사람은 선택할 수 없습니다.' +
+        (isFullDay ? ' 전일 휴가(+12h)는 반대 근무조(24시간 연속 근무)를 선택할 수 없어 맨 아래에 보여드려요.' : (isHalf ? ' 반차(+4h)는 반대 근무조를 맨 위에 먼저 보여드리고, 오프조도 선택할 수 있습니다.' : '')) +
+      '</div>' +
       '</div>';
   }
   function openSubPicker() {
@@ -4047,9 +4454,9 @@
     let trigInner = '<span class="subp-trigger-none">대근자 지정 안 함</span>';
     if (savedSub) {
       const pjT = subWeekProjection(savedSub, d.dateKey, curH);
-      const stT = pjT.projected > 64 ? 'over' : pjT.projected >= 60 ? 'warn' : 'ok';
+      const oppB = subOppositeBlocked(d, savedSub.team);
       trigInner = '<b>' + esc(savedSub.name) + '</b> <span class="team-mini t' + savedSub.team + '">' + savedSub.team + '조</span>' +
-        '<span class="subp-pj ' + stT + '">' + (pjT.projected > 64 ? '예상 ' + fmtNum(pjT.projected) + 'h · 초과' : '예상 ' + fmtNum(pjT.projected) + 'h') + '</span>';
+        (oppB ? '<span class="subp-pj opp" data-state="opp">반대 조 · 24h 불가</span>' : weekFlowBadgeHtml(pjT));
     }
     let html = '<div class="field sub-field" data-testid="sub-section">' +
       '<label id="subFieldLabel">대근자 지정 (선택) <span style="font-weight:600">— ' + (isHalf ? '다른 조 근무 중인 인원을 먼저 보여드려요' : '이날 오프인 인원을 먼저 보여드려요') + ' · 같은 조원 제외</span></label>';
@@ -4069,8 +4476,12 @@
     const effType = autoType || d.subType || '대근(M)';
     const subDefH = defaultSubHoursForSub(d, sub, d.dateKey);
     const pj = subWeekProjection(sub, d.dateKey, curH);
+    const oppSub = isFullDayLeaveDraft(d) && subOppositeBlocked(d, sub.team);
+    if (oppSub) {
+      html += '<div class="sub-guide sub-over-guide" data-testid="sub-opposite-selected">' + esc(sub.name) + ' 님은 그날 반대 근무조(' + sub.team + '조) — 전일 대근을 서면 24시간 연속 근무가 되어 저장할 수 없어요. 다른 대근자를 고르거나 ‘대근자 지정 안 함’으로 바꿔 주세요.</div>';
+    }
     if (pj.over64) {
-      html += '<div class="sub-guide sub-over-guide" data-testid="sub-over-selected">' + esc(sub.name) + ' 님 예상 ' + fmtNum(pj.projected) + 'h · 64h 초과라 이대로는 저장할 수 없어요. 다른 대근자를 고르거나 ‘대근자 지정 안 함’으로 바꿔 주세요.</div>';
+      html += '<div class="sub-guide sub-over-guide" data-testid="sub-over-selected">' + esc(sub.name) + ' 님 주간 ' + esc(weekFlowInfo(pj).plain) + ' — 64h 초과라 이대로는 저장할 수 없어요. 다른 대근자를 고르거나 ‘대근자 지정 안 함’으로 바꿔 주세요.</div>';
     }
     if (!autoType) {
       html += '<div class="sub-type-row"><label for="draftSubTypeSelect">대근 유형 직접 선택</label>' +
@@ -4085,7 +4496,7 @@
       '<div class="hours-direct sub-hours-row"><label for="draftSubHoursInput">대근자 적용 시간</label>' +
       '<input id="draftSubHoursInput" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="' + esc(fmtNum(curH)) + '" data-testid="sub-hours-input" aria-label="대근자 적용 시간" /><b>h</b>' +
       '<small>기본 ' + fmtNum(subDefH) + 'h · 0~24 · 0.5 단위 수정 가능</small></div>' +
-      '<div class="sub-week" data-testid="sub-week"><span id="subWeekText">' + esc(sub.name) + ' 이번 주 합계 ' + fmtNum(pj.weekTotal) + 'h → 예상 ' + fmtNum(pj.projected) + 'h' + (pj.over64 ? ' <b class="sub-warn over">⚠ 64h 초과 · 저장 불가</b>' : '') + '</span></div>' +
+      '<div class="sub-week" data-testid="sub-week"><span id="subWeekText" data-before="' + fmtNum(pj.weekTotal) + '" data-after="' + fmtNum(pj.projected) + '">' + esc(sub.name) + ' 이번 주 ' + esc(weekFlowInfo(pj).plain) + (pj.over64 ? ' <b class="sub-warn over">⚠ 64h 초과 · 저장 불가</b>' : '') + '</span></div>' +
       overwriteNote +
       '<div class="sub-hint" id="subHintText">저장하면 ' + esc(sub.name) + ' 님은 ' + esc(shortMD(d.dateKey)) + ' ' + esc(effType) + ' ' + fmtNum(curH) + 'h로 자동 등록됩니다.</div>';
     return html + '</div>';
@@ -4098,6 +4509,8 @@
     if (!isOvertimeOriginDraft(d)) return '';
     const isHalfOt = d.quickType === '전반차 대근' || d.quickType === '후반차 대근';
     const shiftLetter = d.quickType === '대근(M)' ? 'M' : d.quickType === '대근(N)' ? 'N' : '';
+    // 전일 대근(M/N): 반대 근무조(그날 반대 교대)는 원근무자로 연결 불가(24시간). 반차 대근은 예외(반대 조 연결이 정상).
+    const oppTeam = isHalfOt ? null : oppositeTeamFor(shiftLetter, d.dateKey);
     const dutyList = [], otherList = [];
     state.members.forEach(x => {
       if (!x || x.id === m.id) return;
@@ -4109,12 +4522,14 @@
       else if (info.quickType === '전반차' || info.quickType === '후반차') dayTxt = '이날 ' + info.quickType;
       else if (info.quickType === '교육') dayTxt = '이날 교육';
       else dayTxt = works ? '이날 ' + works + ' ' + fmtNum(info.hours) + 'h' : '이날 오프';
-      const item = { id: x.id, label: x.team + '조 · ' + x.name + ' · ' + dayTxt };
-      const preferred = isHalfOt ? (works === 'M' || works === 'N') : (works === shiftLetter);
+      const blockedOpp = !!oppTeam && Number(x.team) === Number(oppTeam);
+      const item = { id: x.id, team: x.team, blockedOpp, label: x.team + '조 · ' + x.name + ' · ' + dayTxt };
+      const preferred = !blockedOpp && (isHalfOt ? (works === 'M' || works === 'N') : (works === shiftLetter));
       if (preferred) dutyList.push(item); else otherList.push(item);
     });
-    const opt = it => '<option value="' + esc(it.id) + '"' + (d.origId === it.id ? ' selected' : '') + '>' + esc(it.label) + '</option>';
+    const opt = it => '<option value="' + esc(it.id) + '"' + (d.origId === it.id ? ' selected' : '') + (it.blockedOpp ? ' disabled aria-disabled="true"' : '') + '>' + esc(it.label) + (it.blockedOpp ? ' · 반대 조 · 24h 불가' : '') + '</option>';
     const savedOrig = d.origId ? memberById(d.origId) : null;
+    const savedOppBlocked = !!(savedOrig && oppTeam && Number(savedOrig.team) === Number(oppTeam));
     const savedSameTeam = !!(savedOrig && (savedOrig.team === m.team || savedOrig.id === m.id) && savedOrig.id !== m.id);
     const savedGroup = savedSameTeam
       ? '<optgroup label="기존 지정 · 같은 조원 (' + savedOrig.team + '조)" data-testid="orig-group-same-team">' +
@@ -4132,7 +4547,9 @@
         '<option value=""' + (!d.origId ? ' selected' : '') + '>원근무자 지정 안 함</option>' +
         dutyGroup + otherGroup + savedGroup +
       '</select>';
-    if (savedSameTeam) {
+    if (savedOppBlocked) {
+      html += '<div class="sub-guide sub-over-guide" data-testid="origin-opposite-blocked">' + esc(savedOrig.name) + ' 님은 그날 반대 근무조(' + savedOrig.team + '조) — 24시간 연속 근무가 되어 원근무자로 연결할 수 없어요. 다른 원근무자를 고르거나 ‘원근무자 지정 안 함’으로 바꿔 주세요.</div>';
+    } else if (savedSameTeam) {
       html += '<div class="sub-guide" data-testid="origin-same-team-note">기존에 같은 조원(' + esc(savedOrig.name) + ')이 원근무자로 적혀 있어요. 같은 조원은 새로 지정할 수 없으며, 다른 조원으로 바꾸거나 ‘원근무자 지정 안 함’으로 저장하면 정리됩니다.</div>';
     } else if (savedOrig) {
       html += '<div class="sub-hint" data-testid="origin-hint">저장하면 메모가 <b>' + esc(d.quickType) + ' | ' + esc(savedOrig.name) + '근무 대근</b> 형식으로 남고, ' + esc(savedOrig.name) + ' 님 시간표에 <b>' + esc(linkLabel) + '</b>가 자동 연동돼요.</div>';
@@ -4164,6 +4581,10 @@
         '<span>' + esc(q.label) + '</span><small>' + subTxt + '</small></button>';
     }).join('');
     const subHtml = subSectionHtml(d, m) + originSectionHtml(d, m);
+    // 대근·전반차 대근·후반차 대근이 이 주 64h를 넘기면 빨간 경고 + 저장 버튼 비활성화
+    const ogOt = otDraftGuard(d, d.hours);
+    const otBlocked = !!(ogOt && ogOt.blocked);
+    const otWarn = '<div id="otOverWarning" class="ot-over-warn" data-testid="ot-over-warning" role="alert" data-projected="' + (otBlocked ? fmtNum(ogOt.projected) : '') + '"' + (otBlocked ? ' data-reason="' + ogOt.reason + '"' : ' style="display:none"') + '>' + (otBlocked ? otWarnInnerHtml(ogOt) : '') + '</div>';
     const memoOpen = d.memoOpen || !!String(d.memo || '').trim();
     const memberPicker = d.teamMode
       ? '<div class="field" data-testid="day-member-field"><label for="draftMemberSelect">대상자 선택 <span style="font-weight:600">— 우리팀에서 다른 사람의 휴가·대근도 바로 입력</span></label>' + dayMemberSelectHtml(d.memberId) + '</div>'
@@ -4182,6 +4603,7 @@
         '<div class="quick-types">' + quickBtns + '</div>' +
         (isOffDay ? '<div class="qt-off-guide" data-testid="qt-off-guide">오프(O)날은 휴가·반차를 선택할 수 없습니다.</div>' : '') +
       '</div>' +
+      otWarn +
       subHtml +
       '<div class="field"><label>근무 시간</label>' +
         '<div class="chip-row">' + chips.map(v => '<button class="time-chip' + (Number(d.hours) === v ? ' on' : '') + '" data-act="draft-hours" data-value="' + v + '" data-testid="chip-' + v + 'h">' + v + 'h</button>').join('') + '</div>' +
@@ -4190,11 +4612,12 @@
       memoField +
       '<div class="sheet-actions">' +
         (showReset ? '<button class="btn-ghost" data-act="day-reset" data-testid="day-reset">기본 근무로 되돌리기</button>' : '') +
-        '<button class="btn-primary" data-act="day-save" data-testid="day-save">저장</button>' +
+        '<button class="btn-primary" data-act="day-save" data-testid="day-save"' + (otBlocked ? ' disabled aria-disabled="true" title="저장할 수 없습니다 — 시트 안 경고를 확인해 주세요"' : '') + '>' + (otBlocked ? '저장 불가' : '저장') + '</button>' +
       '</div>' +
       '<div class="sheet-note">유형을 고르면 시간이 자동으로 채워집니다(전반차 대근 16h · 전반차·후반차 8h · 휴가 0h · 교육 8h · 대근 12h). 전반차·후반차·휴가에는 대근자를, 대근·전반차 대근·후반차 대근에는 원근무자를 골라 서로 시간표에 자동 반영할 수 있습니다(반차 대근자는 그날 근무+4h). 시간을 고친 뒤 저장하세요. 기본 근무로 저장하면 예외가 삭제됩니다.</div>';
   }
   async function saveDaySheet() {
+    if (writeBlocked()) return;
     const d = state.dayDraft; if (!d) return;
     const m = memberById(d.memberId); if (!m) return;
     const inp = document.getElementById('draftHoursInput');
@@ -4207,6 +4630,18 @@
     const letter = patternLetterFor(m.team, d.dateKey);
     const def = PATTERN_HOURS[letter];
     const curQuick = d.quickType || '';
+    // 저장 재가드: ① 대근·전반차 대근·후반차 대근 64h 초과 ② 하루 24시간(전일 대근 12+12)
+    // ③ 전일 대근 원근무자 반대 조 연결 ④ 전일 휴가 대근자 반대 조 — 버튼 비활성화와 이중 가드
+    const ogNow = otDraftGuard(d, hours);
+    if (ogNow && ogNow.blocked) {
+      const msg = ogNow.reason === 'opp-origin' ? ('원근무자 ' + ogNow.origName + ' 님은 반대 근무조라 24시간 연속 근무가 되어 저장할 수 없어요.')
+        : ogNow.reason === 'opp-sub' ? ('대근자 ' + ogNow.subOppName + ' 님은 반대 근무조라 24시간 연속 근무가 되어 저장할 수 없어요.')
+        : ogNow.reason === '24h' ? '하루 24시간 근무는 저장할 수 없어요. 전일 대근(+12h)은 이미 근무가 있는 날에는 설 수 없습니다.'
+        : ('예상 주계 ' + fmtNum(ogNow.projected) + 'h — 64시간을 초과해 대근을 저장할 수 없어요.');
+      toast(msg, 'error', 3400);
+      updateOtGuard();
+      return;
+    }
 
     // 저장 전 기존 예외에 적힌 자동 연결 대근자('대근:<이름>') / 원근무자('<이름>근무 대근')
     const prevOv = state.overrides[m.id + '|' + d.dateKey];
@@ -4229,6 +4664,10 @@
       let shv = parseFloat(shInp ? shInp.value : d.subHours);
       if (!isFinite(shv)) shv = defaultSubHoursForSub(d, sub, d.dateKey);
       subHours = clampHours(shv);
+      if (subOppositeBlocked(d, sub.team)) {
+        toast(sub.name + ' 님은 그날 반대 근무조라 전일 대근(24시간 연속 근무)으로 저장할 수 없어요.', 'error', 3400);
+        return;
+      }
       const typeSel = document.getElementById('draftSubTypeSelect');
       if (typeSel && typeSel.value) d.subType = typeSel.value;
       subType = autoSubTypeFor(m, d.dateKey) || d.subType || '대근(M)';
@@ -4314,6 +4753,7 @@
     toast((m ? m.name + ' · ' : '') + shortMD(d.dateKey) + ' ' + label + ' 저장' + counterpartToast);
   }
   async function resetDaySheet() {
+    if (writeBlocked()) return;
     const d = state.dayDraft; if (!d) return;
     const m = memberById(d.memberId); if (!m) return;
     const letter = patternLetterFor(m.team, d.dateKey);
@@ -4340,6 +4780,7 @@
   }
 
   function openPreMonthModal(memberId) {
+    if (writeBlocked()) return;
     const m = memberById(memberId); if (!m) return;
     const meta = getMonthMeta(state.viewYear, state.viewMonth);
     const pre = meta.preDays;
@@ -4449,12 +4890,21 @@
     render();
   }
   async function applySim() {
+    if (writeBlocked()) return;
     if (busy) return;
     const meta = getMonthMeta(state.viewYear, state.viewMonth);
     const member = memberById(state.simMemberId) || myMember() || state.members[0];
     if (!member || !state.simDates.length) return;
     const dates = state.simDates.slice().sort();
     const extra = clampExtraHours(state.simHours);
+    // 대근 시뮬레이션도 주간 64h를 넘기면 실제 반영 차단
+    const simOver64 = simDatesOver64(member, dates, extra);
+    if (simOver64) {
+      toast(simOver64.kind === '24h'
+        ? ('하루 24시간 근무가 되어 대근을 반영할 수 없어요 (' + shortMD(simOver64.date) + ').')
+        : ('예상 주계 ' + fmtNum(simOver64.projected) + 'h — 64시간을 초과해 대근을 반영할 수 없어요.'), 'error', 3400);
+      return;
+    }
     busy = true;
     let okCount = 0;
     try {
@@ -4473,6 +4923,7 @@
     if (okCount) toast(member.name + ' 님 대근 ' + okCount + '일을 실제로 반영했습니다.');
   }
   async function handleMemberAdd() {
+    if (writeBlocked()) return;
     const nameEl = document.getElementById('addMemberName');
     const teamEl = document.getElementById('addMemberTeam');
     const name = (nameEl ? nameEl.value : '').trim();
@@ -4482,6 +4933,7 @@
     if (m) { render(); toast(m.name + ' 님을 ' + team + '조에 추가했습니다.'); }
   }
   async function handlePasswordChange() {
+    if (writeBlocked()) return;
     const el = document.getElementById('newPassword');
     const v = (el ? el.value : '').trim();
     if (!/^\d{4}$/.test(v)) { toast('4자리 숫자를 입력해 주세요.', 'error'); return; }
@@ -4503,6 +4955,7 @@
       case 'gate-pass-submit': submitGatePass(); break;
       case 'gate-pick': { const m = memberById(el.getAttribute('data-member')); if (m) enterAs(m.name, m.id); break; }
       case 'gate-name-submit': submitGateName(); break;
+      case 'gate-readonly': enterReadOnly(); break;
       case 'gate-back': state.gate.step = 1; renderGate(); break;
 
       case 'tab': setTab(el.getAttribute('data-tab')); break;
@@ -4520,7 +4973,7 @@
         break;
       }
       case 'team-member-open': openDaySheet(el.getAttribute('data-member'), el.getAttribute('data-date') || state.teamDate || todayKey()); break;
-      case 'go-sim': if (MAIN_TAB_IDS.includes(state.tab)) state.returnTab = state.tab; setTab('sim'); break;
+      case 'go-sim': if (MAIN_TAB_IDS.includes(state.tab)) state.returnTab = state.tab; if (state.readOnly && state.roViewMemberId) state.simMemberId = state.roViewMemberId; setTab('sim'); break;
       case 'go-settings': if (MAIN_TAB_IDS.includes(state.tab)) state.returnTab = state.tab; setTab('settings'); break;
       case 'go-back': setTab(state.returnTab || 'home'); break;
       case 'go-home': setTab('home'); break;
@@ -4567,6 +5020,7 @@
           state.dayDraft.hours = Number(el.getAttribute('data-value'));
           const inp = document.getElementById('draftHoursInput'); if (inp) inp.value = state.dayDraft.hours;
           syncDraftChips();
+          updateOtGuard();
         } break;
       case 'draft-quick': if (state.dayDraft) {
           if (el.disabled) break;
@@ -4670,6 +5124,7 @@
     if (!el) return;
     const ch = el.getAttribute('data-change');
     if (ch === 'member-move') moveMember(el.getAttribute('data-member'), Number(el.value));
+    else if (ch === 'ro-member') { state.roViewMemberId = el.value; render(); }
     else if (ch === 'day-member') { if (state.dayDraft) openDaySheet(el.value, state.dayDraft.dateKey); }
     else if (ch === 'sim-member') { state.simMemberId = el.value; state.simDates = []; render(); }
     else if (ch === 'sim-hours') { state.simHours = clampExtraHours(el.value); render(); }
@@ -4739,9 +5194,15 @@
     loadLocal();
     const sess = readSession();
     if (sess && sess.name) {
-      state.user = { name: String(sess.name), memberId: sess.memberId || null };
-      const me = myMember();
-      if (me) { state.user.memberId = me.id; saveSession(); }
+      state.readOnly = !!sess.readOnly;
+      state.user = { name: String(sess.name), memberId: sess.memberId || null, readOnly: state.readOnly };
+      if (state.readOnly) {
+        state.tab = 'team';
+        state.returnTab = 'team';
+      } else {
+        const me = myMember();
+        if (me) { state.user.memberId = me.id; saveSession(); }
+      }
     }
     lastDesktop = isDesktop();
     bindEvents();
@@ -4762,7 +5223,7 @@
     draftSubHoursValue, leaveNeedLabel, evalSubCandidate, subPickerHtml, openSubPicker, closeSubPicker,
     buildCsv, snapshot: () => JSON.parse(JSON.stringify({
       members: state.members, overrides: state.overrides, config: state.config, logs: state.logs,
-      user: state.user, conn: state.conn, mode: state.mode, tab: state.tab,
+      user: state.user, readOnly: state.readOnly, roViewMemberId: state.roViewMemberId, conn: state.conn, mode: state.mode, tab: state.tab,
       viewYear: state.viewYear, viewMonth: state.viewMonth, simDates: state.simDates, simHours: state.simHours,
       teamDate: state.teamDate, teamViewYear: state.teamViewYear, teamViewMonth: state.teamViewMonth
     })),
