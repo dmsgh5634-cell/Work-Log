@@ -852,7 +852,9 @@
     .team-hero-pair .m { color: #15803d; }
     .team-hero-pair .n { color: #1d4ed8; }
     .team-hero-pair .slash { color: #64748b; font-weight: 700; font-size: 0.62em; margin: 0 1px; }
-    .team-hero-caption { min-width: 0; }
+    .team-hero-caption { flex: 1 1 auto; min-width: 0; }
+    .team-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .team-hero-head .team-hero-title { flex: 0 1 auto; min-width: 0; }
     .team-hero-title { font-size: 13.5px; font-weight: 800; color: #1e293b; line-height: 1.35; word-break: keep-all; }
     .team-hero-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
     .team-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
@@ -906,7 +908,10 @@
     .tchg-nosub { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; }
     .tchg-note { font-size: 10.5px; color: var(--muted); word-break: keep-all; }
     .tchg-base { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
-    .tm-edit { border: 1px solid var(--border); background: #f8fafc; border-radius: 7px; padding: 3px 6px; font-size: 11px; cursor: pointer; color: #334155; line-height: 1.2; flex: 0 0 auto; }
+    .tchg-row[data-act] { cursor: pointer; transition: background 0.12s ease, box-shadow 0.12s ease; }
+    .tchg-row[data-act]:hover { background: #f8fafc; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+    .tchg-row[data-act]:active { background: #eef2f7; }
+    .tchg-row[data-act]:focus-visible, .tm-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
     .team-normal { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 5px; }
     .tn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11.5px; }
     .tn-tag { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
@@ -920,7 +925,9 @@
       display: flex; align-items: center; gap: 5px 6px; padding: 7px 8px; border: 1px solid var(--border);
       border-radius: 10px; background: #fff; cursor: pointer; font-size: 11.5px; flex-wrap: wrap; min-width: 0;
     }
-    .tm-row:active { background: #f1f5f9; }
+    .tm-row { transition: background 0.12s ease, box-shadow 0.12s ease; }
+    .tm-row:hover { background: #f8fafc; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+    .tm-row:active { background: #eef2f7; }
     .tm-row.leave { border-left: 3px solid #9f1239; }
     .tm-row.solo { border-left: 3px solid #2563eb; }
     .tm-date { font-size: 11px; font-weight: 800; color: #16294a; min-width: 62px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1013,9 +1020,9 @@
     .team-roster-card { padding: 10px 10px 12px; }
     .team-roster-card .team-datenav { margin-bottom: 8px; }
     .team-roster-card .team-hero-card { padding: 0; }
-    .team-roster-card .team-hero-top { flex-wrap: wrap; gap: 8px 10px; }
+    .team-roster-card .team-hero-top { flex-wrap: nowrap; gap: 8px 12px; align-items: center; }
     .hero-ct { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
-    .team-quick-add.in-hero { width: auto; margin-left: auto; padding: 8px 10px; font-size: 12px; border-radius: 10px; white-space: nowrap; flex: 0 0 auto; }
+    .team-quick-add.in-hero { width: auto; margin-left: auto; padding: 6px 8px; font-size: 11.5px; line-height: 1.2; border-radius: 9px; white-space: nowrap; flex: 0 0 auto; min-width: 0; }
     .team-roster-sec { border-radius: 12px; padding: 8px 9px; margin-top: 9px; border: 1px solid var(--border); }
     .team-roster-sec.m { background: #f0fdf4; border-color: #bbf7d0; }
     .team-roster-sec.n { background: #eff6ff; border-color: #bfdbfe; }
@@ -1048,9 +1055,12 @@
     .tc-mem.tr-sub-in { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 800; }
     .tc-mem.tr-sub-in i { font-style: normal; font-size: 9.5px; color: #1d4ed8; }
     .tc-mem.tr-sub-in .team-mini { font-size: 9px; padding: 0 4px; }
-    .team-roster-off { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+    .team-roster-off { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 9px; min-width: 0; }
     .team-roster-off .team-chip.o { flex: 0 0 auto; }
-    .tr-off-names { font-size: 10.5px; font-weight: 600; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .tr-off-lines { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+    .tr-off-line { display: flex; align-items: flex-start; gap: 5px; min-width: 0; }
+    .tr-off-line .team-mini { flex: 0 0 auto; margin-top: 1px; }
+    .tr-off-names { font-size: 11px; font-weight: 600; color: #475569; white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
     .tr-off-names b { font-weight: 800; color: #475569; }
     @media (max-width: 379px) {
       .tcal-chip { font-size: 8.5px; letter-spacing: -0.45px; padding: 1px 1.5px; }
@@ -1065,6 +1075,7 @@
       .tr-members .tc-mem:not(.ov):not(.absent):not(.half):not(.tr-sub-in) {
         min-height: 34px; font-size: 11.5px; letter-spacing: -0.3px;
       }
+      .team-quick-add.in-hero { font-size: 10.5px; padding: 5px 6px; }
     }
 
     /* ---------- 데스크탑 ---------- */
@@ -1257,7 +1268,7 @@
       .team-cal-foot { font-size: 13px; }
       .team-quick-add { font-size: 15px; padding: 10px 10px; }
       .team-quick-add span { font-size: 12px; }
-      .team-quick-add.in-hero { font-size: 13.5px; padding: 9px 11px; }
+      .team-quick-add.in-hero { font-size: 13px; padding: 7px 10px; }
       /* 우리팀: 오늘 근무인원·변동 현황 */
       .tnav-btn { font-size: 13.5px; padding: 7px 9px; }
       .tnav-label { font-size: 18px; }
@@ -1276,7 +1287,8 @@
       .tr-sub-name { font-size: 11.5px; }
       .tc-mem.tr-sub-in i { font-size: 11px; }
       .tc-mem.tr-sub-in .team-mini { font-size: 10.5px; }
-      .tr-off-names { font-size: 12.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+      .tr-off-names { font-size: 12.5px; line-height: 1.4; }
+      .tr-off-line .team-mini { font-size: 11px; }
       .team-sec-title { font-size: 15px; }
       .team-sec-title .ct-sub { font-size: 12.5px; }
       .tchg-empty { font-size: 14px; }
@@ -1289,7 +1301,6 @@
       .tchg-sub { font-size: 13.5px; padding: 2px 7px; }
       .tchg-nosub { font-size: 12px; }
       .tchg-note, .tchg-base { font-size: 12px; }
-      .tm-edit { font-size: 13px; padding: 3px 7px; }
       .tm-row { font-size: 13.5px; padding: 8px 9px; }
       .tm-date { font-size: 12.5px; min-width: 70px; }
       .tn-row { font-size: 13.5px; }
@@ -3398,9 +3409,8 @@
       return esc(m.name) + (inf && inf.isOverride ? ' (' + esc(teamShortTag(inf)) + ')' : '');
     }).join(', ');
   }
-  function teamEditBtnHtml(r, testid) {
-    if (state.readOnly) return '';
-    return '<button class="tm-edit" data-act="day-open" data-member="' + esc(r.member.id) + '" data-date="' + esc(r.dateKey) + '" data-testid="' + testid + '" aria-label="' + esc(r.member.name) + ' 편집">✏️</button>';
+  function teamEditRowAttrs(r) {
+    return ' data-act="team-member-open" data-member="' + esc(r.member.id) + '" data-date="' + esc(r.dateKey) + '" role="button" tabindex="0" aria-label="' + esc(r.member.name + ' ' + shortMD(r.dateKey) + ' 근무 편집') + '"';
   }
   function teamLeaveRowHtml(r) {
     const m = r.member;
@@ -3415,12 +3425,12 @@
       link = '<span class="tchg-nosub" data-testid="team-nosub-' + esc(m.name) + '">대근 미지정</span>' +
         (r.subMissing ? '<span class="tchg-note">메모의 대근자 ' + esc(r.subName) + ' 님을 명단에서 찾지 못했습니다.</span>' : '');
     }
-    return '<div class="tchg-row leave" data-testid="team-leave-' + esc(m.name) + '" data-sub="' + (r.sub ? '1' : '0') + '">' +
+    return '<div class="tchg-row leave"' + teamEditRowAttrs(r) + ' data-testid="team-leave-' + esc(m.name) + '" data-sub="' + (r.sub ? '1' : '0') + '">' +
       '<span class="tchg-out"><b class="tchg-who">' + esc(m.name) + '</b>' +
       '<span class="team-mini t' + m.team + '">' + m.team + '조</span>' +
       '<span class="tchg-type" data-testid="team-leave-type-' + esc(m.name) + '">' + esc(teamLeaveTypeLabel(r.info)) + '</span>' +
       '<span class="tchg-hours" data-testid="team-leave-hours-' + esc(m.name) + '">' + fmtNum(r.info.hours) + 'h</span></span>' +
-      link + teamEditBtnHtml(r, 'team-edit-' + m.name) +
+      link +
       '</div>';
   }
   function teamSoloRowHtml(r) {
@@ -3429,13 +3439,12 @@
     if (Number(r.info.hours) !== Number(r.info.defaultHours)) meta.push('<span class="tchg-base">기본 ' + fmtNum(r.info.defaultHours) + 'h</span>');
     if (r.originName) meta.push('원근무 <b>' + esc(r.originName) + '</b>');
     if (r.note) meta.push(esc(r.note));
-    return '<div class="tchg-row solo" data-testid="team-solo-' + esc(m.name) + '">' +
+    return '<div class="tchg-row solo"' + teamEditRowAttrs(r) + ' data-testid="team-solo-' + esc(m.name) + '">' +
       '<span class="tchg-out"><b class="tchg-who">' + esc(m.name) + '</b>' +
       '<span class="team-mini t' + m.team + '">' + m.team + '조</span>' +
       '<span class="tchg-type solo" data-testid="team-solo-type-' + esc(m.name) + '">' + esc(r.typeLabel) + '</span>' +
       '<span class="tchg-hours" data-testid="team-solo-hours-' + esc(m.name) + '">' + fmtNum(r.info.hours) + 'h</span>' +
       '</span>' + (meta.length ? '<span class="tchg-note">' + meta.join(' · ') + '</span>' : '') +
-      teamEditBtnHtml(r, 'team-edit-' + m.name) +
       '</div>';
   }
   function teamMonthRowHtml(r) {
@@ -3443,21 +3452,20 @@
     const wd = WEEKDAYS[weekdayOf(r.dateKey)];
     const dt = '<span class="tm-date">' + shortMD(r.dateKey) + ' (' + wd + ')</span>';
     const who = '<b class="tchg-who">' + esc(m.name) + '</b><span class="team-mini t' + m.team + '">' + m.team + '조</span>';
-    const editBtn = teamEditBtnHtml(r, 'team-month-edit-' + r.dateKey + '-' + m.name);
     if (r.kind === 'leave') {
       const link = r.sub
         ? '<span class="tchg-arrow">←</span><b>' + esc(r.sub.name) + '</b><span class="team-mini t' + r.sub.team + '">' + r.sub.team + '조</span><span class="tchg-hours">' + esc(teamSubTypeLabel(r.subInfo)) + ' ' + fmtNum(r.subInfo.hours) + 'h</span>'
         : '<span class="tchg-nosub">대근 미지정</span>';
-      return '<div class="tm-row leave" data-act="team-jump" data-date="' + esc(r.dateKey) + '" data-testid="team-month-row-' + esc(r.dateKey) + '-leave-' + esc(m.name) + '">' + dt +
-        '<span class="tm-body">' + who + '<span class="tchg-type">' + esc(teamLeaveTypeLabel(r.info)) + '</span><span class="tchg-hours">' + fmtNum(r.info.hours) + 'h</span>' + link + '</span>' + editBtn + '</div>';
+      return '<div class="tm-row leave"' + teamEditRowAttrs(r) + ' data-testid="team-month-row-' + esc(r.dateKey) + '-leave-' + esc(m.name) + '">' + dt +
+        '<span class="tm-body">' + who + '<span class="tchg-type">' + esc(teamLeaveTypeLabel(r.info)) + '</span><span class="tchg-hours">' + fmtNum(r.info.hours) + 'h</span>' + link + '</span>' + '</div>';
     }
     const meta = [];
     if (Number(r.info.hours) !== Number(r.info.defaultHours)) meta.push('기본 ' + fmtNum(r.info.defaultHours) + 'h');
     if (r.originName) meta.push('원근무 ' + r.originName);
     if (r.note) meta.push(r.note);
-    return '<div class="tm-row solo" data-act="team-jump" data-date="' + esc(r.dateKey) + '" data-testid="team-month-row-' + esc(r.dateKey) + '-solo-' + esc(m.name) + '">' + dt +
+    return '<div class="tm-row solo"' + teamEditRowAttrs(r) + ' data-testid="team-month-row-' + esc(r.dateKey) + '-solo-' + esc(m.name) + '">' + dt +
       '<span class="tm-body">' + who + '<span class="tchg-type solo">' + esc(r.typeLabel) + '</span><span class="tchg-hours">' + fmtNum(r.info.hours) + 'h</span>' +
-      (meta.length ? '<span class="tchg-note">' + esc(meta.join(' · ')) + '</span>' : '') + '</span>' + editBtn + '</div>';
+      (meta.length ? '<span class="tchg-note">' + esc(meta.join(' · ')) + '</span>' : '') + '</span>' + '</div>';
   }
   /* 대근(단독 변동)이 어느 근무조(모닝 M / 야간 N)에 투입되는지 판정 */
   function teamOtShiftLetter(r, dk) {
@@ -3557,11 +3565,16 @@
   }
   function teamRosterOffHtml(offTeams, offNames, teamCount) {
     const total = offTeams.reduce((s, t) => s + teamCount(t), 0);
-    const names = offTeams.map(t => '<b>' + t + '조</b> ' + state.members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort).map(m => esc(m.name)).join(', ')).join(' / ');
-    const plain = offTeams.map(t => t + '조 ' + state.members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort).map(m => m.name).join(', ')).join(' / ');
+    const lines = offTeams.map(t => {
+      const ms = state.members.filter(m => Number(m.team) === Number(t)).sort(teamMemberSort);
+      const plain = t + '조 ' + ms.map(m => m.name).join(', ');
+      return '<div class="tr-off-line" data-testid="team-off-team-' + t + '">' +
+        '<span class="team-mini t' + t + '">' + t + '조</span>' +
+        '<span class="tr-off-names" title="' + esc(plain) + '">' + ms.map(m => esc(m.name)).join(', ') + '</span></div>';
+    }).join('');
     return '<div class="team-roster-off" data-testid="team-roster-o" data-teams="' + offTeams.join(',') + '">' +
       '<span class="team-chip o" data-testid="team-chip-o">오프 ' + esc(offNames) + ' · ' + total + '명</span>' +
-      '<span class="tr-off-names" title="' + esc(plain) + '">' + names + '</span></div>';
+      '<div class="tr-off-lines" data-testid="team-off-lines">' + (lines || '<span class="tchg-note">인원 없음</span>') + '</div></div>';
   }
   function renderTeam() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(state.teamDate || ''))) state.teamDate = todayKey();
@@ -3594,10 +3607,13 @@
       '<div class="team-hero-top">' +
         '<div class="team-hero-pair" data-testid="team-duty-pair"><b class="m" data-testid="team-duty-m">' + (mTeam || '-') + '</b><span class="slash">/</span><b class="n" data-testid="team-duty-n">' + (nTeam || '-') + '</b></div>' +
         '<div class="team-hero-caption">' +
-          '<div class="team-hero-title">오늘 근무인원 <span class="hero-ct">모닝 <span style="color:#15803d">' + (mTeam ? mTeam + '조' : '-') + '</span> · 야간 <span style="color:#1d4ed8">' + (nTeam ? nTeam + '조' : '-') + '</span></span></div>' +
+          '<div class="team-hero-head">' +
+            '<div class="team-hero-title">오늘 근무인원</div>' +
+            addBtn +
+          '</div>' +
+          '<div class="hero-ct">모닝 <span style="color:#15803d">' + (mTeam ? mTeam + '조' : '-') + '</span> · 야간 <span style="color:#1d4ed8">' + (nTeam ? nTeam + '조' : '-') + '</span></div>' +
           '<div class="team-hero-sub">오프 ' + esc(offNames) + ' · ' + esc(dk) + ' (' + wd + ') 근무조</div>' +
         '</div>' +
-        addBtn +
       '</div>' +
       '</div>';
 
@@ -5167,6 +5183,14 @@
         else if (state.gate.step === 2 && document.activeElement && document.activeElement.id === 'gateName') { e.preventDefault(); submitGateName(); }
       }
       return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      const ae = document.activeElement;
+      if (ae && ae.tagName !== 'BUTTON' && ae.tagName !== 'A' && ae.tagName !== 'INPUT' && ae.tagName !== 'SELECT' && ae.tagName !== 'TEXTAREA' && ae.getAttribute('role') === 'button' && ae.hasAttribute('data-act')) {
+        e.preventDefault();
+        ae.click();
+        return;
+      }
     }
     if (state.gate.step === 1 && document.activeElement && document.activeElement.id === 'gatePass' && /^[0-9]$/.test(e.key)) {
       e.preventDefault(); gateKey(e.key);
